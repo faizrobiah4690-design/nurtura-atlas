@@ -18,6 +18,17 @@ const EDGE_TTS_BIN =
 const CONCURRENCY = 3;
 const MIN_BYTES = 8 * 1024;
 
+const GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+const GEMINI_VOICE = 'Sadaltager';
+const GEMINI_MIN_BYTES = 15 * 1024;
+const GEMINI_MANIFEST_PATH = path.join(SCRATCH_DIR, 'sadaltager-manifest.json');
+const GEMINI_PACING_MS = 3500;
+
+const GEMINI_STYLE_PREFIX = {
+  bm: 'Dry close-mic studio vocal ONLY, strictly ZERO background music, ZERO ambient sound, ZERO room hum. Speak as a warm, unhurried, heartfelt Malaysian (Kuala Lumpur) parenting mentor sharing practical wisdom calmly with a close friend (santai dan sopan, standard conversational KL Malay without regional dialect), gentle natural micro-pauses, soft compassionate cadence, never upbeat, never radio broadcaster, never preachy. Speak ONLY the exact text provided with zero added greetings or extra words:',
+  en: 'Dry close-mic studio vocal ONLY, strictly ZERO background music, ZERO ambient sound, ZERO room hum. Speak as a warm, unhurried, compassionate parenting mentor sharing practical wisdom calmly with a close friend, gentle natural micro-pauses, soft grounded cadence, never upbeat, never radio broadcaster, never preachy. Speak ONLY the exact text provided with zero added greetings or extra words:',
+};
+
 const VOICES = {
   en: 'en-US-AriaNeural',
   bm: 'ms-MY-YasminNeural',
@@ -311,21 +322,299 @@ async function runPool(jobs, concurrency) {
   return results;
 }
 
+function parseCliArgs(argv) {
+  const opts = {
+    engine: 'edge-tts',
+    lang: 'all',
+    only: '',
+    force: false,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--engine') opts.engine = (argv[++i] ?? 'edge-tts').toLowerCase();
+    else if (a === '--lang') opts.lang = (argv[++i] ?? 'all').toLowerCase();
+    else if (a === '--only') opts.only = argv[++i] ?? '';
+    else if (a === '--force') opts.force = true;
+  }
+  return opts;
+}
+
+function loadGeminiApiKey() {
+  for (const envName of ['.env.local', '.env']) {
+    const envPath = path.join(ROOT_DIR, envName);
+    if (fs.existsSync(envPath)) {
+      const raw = fs.readFileSync(envPath, 'utf8');
+      for (const line of raw.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        const m = trimmed.match(/^(?:GEMINI_API_KEY|GOOGLE_API_KEY)\s*=\s*(.+)$/);
+        if (m) {
+          const val = m[1].trim().replace(/^["']|["']$/g, '').trim();
+          if (val) return val;
+        }
+      }
+    }
+  }
+  return process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
+}
+
+function loadGeminiManifest() {
+  if (!fs.existsSync(GEMINI_MANIFEST_PATH)) return {};
+  try {
+    return JSON.parse(fs.readFileSync(GEMINI_MANIFEST_PATH, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function saveGeminiManifest(manifest) {
+  fs.mkdirSync(path.dirname(GEMINI_MANIFEST_PATH), { recursive: true });
+  fs.writeFileSync(GEMINI_MANIFEST_PATH, JSON.stringify(manifest, null, 2), 'utf8');
+}
+
+async function probeDurationSec(filePath) {
+  const { stdout } = await execFileAsync(
+    'ffprobe',
+    ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', filePath],
+    { encoding: 'utf8', timeout: 15000, windowsHide: true }
+  );
+  return Number.parseFloat(stdout.trim());
+}
+
+async function callGeminiSadaltager({ apiKey, lang, text }) {
+  const prefix = GEMINI_STYLE_PREFIX[lang] ?? GEMINI_STYLE_PREFIX.bm;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body = {
+    contents: [{ parts: [{ text: `${prefix} ${text}` }] }],
+    generationConfig: {
+      responseModalities: ['AUDIO'],
+      speechConfig: {
+        voiceConfig: {
+          prebuiltVoiceConfig: { voiceName: GEMINI_VOICE },
+        },
+      },
+    },
+  };
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const raw = await res.text();
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status} from ${GEMINI_TTS_MODEL}: ${raw.slice(0, 400)}`);
+    err.status = res.status;
+    err.rawBody = raw;
+    throw err;
+  }
+
+  const json = JSON.parse(raw);
+  const parts = json?.candidates?.[0]?.content?.parts || [];
+  const audioPart = parts.find((p) => p?.inlineData?.data);
+  if (!audioPart) {
+    throw new Error(`No inline audio returned from ${GEMINI_TTS_MODEL}: ${raw.slice(0, 300)}`);
+  }
+
+  return {
+    mimeType: audioPart.inlineData.mimeType || 'audio/L16;codec=pcm;rate=24000',
+    buffer: Buffer.from(audioPart.inlineData.data, 'base64'),
+  };
+}
+
+function isHardDailyQuotaError(err) {
+  const msg = `${err?.message ?? ''} ${err?.rawBody ?? ''}`;
+  return /PerDay|daily|GenerateRequestsPerDay/i.test(msg);
+}
+
+async function generateOneGemini(job, apiKey, manifest, force) {
+  const { trackId, lang, text } = job;
+  const key = `${trackId}-${lang}`;
+  const outMp3Path = path.join(AUDIO_OUT_DIR, `${key}.mp3`);
+
+  if (!force && manifest[key]?.voice === GEMINI_VOICE && fs.existsSync(outMp3Path)) {
+    const existing = fs.statSync(outMp3Path);
+    if (existing.size > GEMINI_MIN_BYTES) {
+      return { trackId, lang, size: existing.size, outMp3Path, skipped: true };
+    }
+  }
+
+  const tmpRaw = path.join(SCRATCH_DIR, `${key}-raw.pcm`);
+  const tmpMp3 = path.join(SCRATCH_DIR, `${key}-tmp.mp3`);
+  const waitDelays = [15000, 35000];
+  let lastErr = null;
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const { mimeType, buffer } = await callGeminiSadaltager({ apiKey, lang, text });
+      const lowerMime = String(mimeType).toLowerCase();
+      const isPcm = lowerMime.includes('l16') || lowerMime.includes('pcm');
+      const rateMatch = lowerMime.match(/rate=(\d+)/);
+      const sampleRate = rateMatch ? rateMatch[1] : '24000';
+
+      const rawPath = isPcm ? tmpRaw : path.join(SCRATCH_DIR, `${key}-raw.audio`);
+      fs.writeFileSync(rawPath, buffer);
+
+      const inputArgs = isPcm
+        ? ['-f', 's16le', '-ar', sampleRate, '-ac', '1', '-i', rawPath]
+        : ['-i', rawPath];
+
+      const filter = [
+        'silenceremove=start_periods=1:start_duration=0:start_threshold=-50dB',
+        'areverse',
+        'silenceremove=start_periods=1:start_duration=0:start_threshold=-50dB',
+        'areverse',
+        'apad=pad_dur=0.06',
+        'loudnorm=I=-16:TP=-1.5:LRA=11',
+      ].join(',');
+
+      await execFileAsync(
+        'ffmpeg',
+        [
+          '-y',
+          '-loglevel',
+          'error',
+          ...inputArgs,
+          '-af',
+          filter,
+          '-c:a',
+          'libmp3lame',
+          '-b:a',
+          '64k',
+          '-ac',
+          '1',
+          '-ar',
+          '24000',
+          tmpMp3,
+        ],
+        { timeout: 45000, windowsHide: true }
+      );
+
+      const stat = fs.statSync(tmpMp3);
+      const durationSec = await probeDurationSec(tmpMp3);
+      if (stat.size <= GEMINI_MIN_BYTES || !Number.isFinite(durationSec) || durationSec <= 5 || durationSec >= 240) {
+        throw new Error(`Invalid Sadaltager MP3 (${stat.size} bytes, ${durationSec}s)`);
+      }
+
+      fs.renameSync(tmpMp3, outMp3Path);
+      fs.rmSync(rawPath, { force: true });
+
+      manifest[key] = {
+        voice: GEMINI_VOICE,
+        model: GEMINI_TTS_MODEL,
+        bytes: stat.size,
+        durationSec: Number(durationSec.toFixed(2)),
+        updatedAt: new Date().toISOString(),
+      };
+      saveGeminiManifest(manifest);
+
+      return { trackId, lang, size: stat.size, durationSec, outMp3Path };
+    } catch (err) {
+      lastErr = err;
+      fs.rmSync(tmpRaw, { force: true });
+      fs.rmSync(tmpMp3, { force: true });
+      if (isHardDailyQuotaError(err)) {
+        err.hardQuota = true;
+        throw err;
+      }
+      const status = err?.status ?? 0;
+      if (attempt <= 2 && (status === 429 || status === 500 || status === 503 || status === 0)) {
+        const delay = waitDelays[attempt - 1];
+        console.warn(`[audio] Retry ${attempt}/2 for ${key} in ${delay / 1000}s (${err.message.slice(0, 120)})`);
+        await new Promise((r) => setTimeout(r, delay));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
+function getPriorityRank(trackId) {
+  if (trackId === 'family-brief') return 0;
+  if (trackId.startsWith('curriculum-module-')) return 1;
+  if (trackId.startsWith('playbook-')) return 2;
+  if (trackId.startsWith('single-parent-')) return 3;
+  return 4; // wisdom-audio-*
+}
+
 async function main() {
+  const opts = parseCliArgs(process.argv.slice(2));
+  fs.mkdirSync(AUDIO_OUT_DIR, { recursive: true });
+  fs.mkdirSync(SCRATCH_DIR, { recursive: true });
+
+  let tracks = buildTrackScripts();
+  if (opts.only) {
+    tracks = tracks.filter((t) => t.id === opts.only);
+    if (!tracks.length) {
+      throw new Error(`No track matched --only "${opts.only}"`);
+    }
+  }
+
+  if (opts.engine === 'gemini') {
+    const apiKey = loadGeminiApiKey();
+    if (!apiKey) {
+      throw new Error('GEMINI_API_KEY not found in .env.local, .env, or process.env');
+    }
+
+    const sortedTracks = [...tracks].sort((a, b) => getPriorityRank(a.id) - getPriorityRank(b.id));
+    const langs = opts.lang === 'all' ? ['bm', 'en'] : [opts.lang];
+    const jobs = [];
+    for (const t of sortedTracks) {
+      for (const l of langs) {
+        jobs.push({ trackId: t.id, lang: l, text: t[l] });
+      }
+    }
+
+    console.log(
+      `[audio] Gemini TTS (${GEMINI_TTS_MODEL} / ${GEMINI_VOICE}) starting ${jobs.length} job(s) sequentially...`
+    );
+
+    const manifest = loadGeminiManifest();
+    const results = [];
+    for (let i = 0; i < jobs.length; i++) {
+      const job = jobs[i];
+      try {
+        const res = await generateOneGemini(job, apiKey, manifest, opts.force);
+        results.push(res);
+        const tag = res.skipped ? 'SKIP(cached)' : `${res.durationSec?.toFixed(1)}s`;
+        console.log(
+          `[audio] (${i + 1}/${jobs.length}) ${res.trackId}-${res.lang}.mp3 -> ${(res.size / 1024).toFixed(1)} KB [${tag}]`
+        );
+        if (!res.skipped && i + 1 < jobs.length) {
+          await new Promise((r) => setTimeout(r, GEMINI_PACING_MS));
+        }
+      } catch (err) {
+        if (err.hardQuota) {
+          console.error(
+            `[audio] Daily quota limit reached after ${results.length}/${jobs.length} tracks. Existing non-upgraded MP3s remain intact.`
+          );
+          process.exitCode = 2;
+          return;
+        }
+        throw err;
+      }
+    }
+
+    const totalBytes = results.reduce((sum, r) => sum + r.size, 0);
+    console.log(
+      `[audio] SUCCESS (Gemini ${GEMINI_VOICE}): ${results.length}/${jobs.length} tracks verified (${(totalBytes / (1024 * 1024)).toFixed(2)} MB).`
+    );
+    return;
+  }
+
   if (!fs.existsSync(EDGE_TTS_BIN)) {
     throw new Error(`edge-tts binary not found at ${EDGE_TTS_BIN}`);
   }
 
-  fs.mkdirSync(AUDIO_OUT_DIR, { recursive: true });
-  fs.mkdirSync(SCRATCH_DIR, { recursive: true });
-
-  const tracks = buildTrackScripts();
   console.log(`[audio] Prepared ${tracks.length} tracks (${tracks.length * 2} MP3 files).`);
 
+  const langs = opts.lang === 'all' ? ['en', 'bm'] : [opts.lang];
   const jobs = [];
   for (const t of tracks) {
-    jobs.push({ trackId: t.id, lang: 'en', text: t.en });
-    jobs.push({ trackId: t.id, lang: 'bm', text: t.bm });
+    for (const l of langs) {
+      jobs.push({ trackId: t.id, lang: l, text: t[l] });
+    }
   }
 
   try {
