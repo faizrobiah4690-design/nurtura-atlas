@@ -269,3 +269,15 @@ export interface LovePathwayComparison {
   protectiveGuidance: BilingualText[];
 }
 
+export interface CuratedVideo {
+  id: string;
+  youtubeId: string;
+  pillar: Pillar;
+  title: string;
+  channel: string;
+  durationLabel: string;
+  videoLang: 'en' | 'bm';
+  whyItHelps: BilingualText;
+  relatedBookNumbers: number[];
+}
+

@@ -105,6 +105,14 @@ export function LoveEmotionLab({
 
     const isHighHijack = pfcScore < 40;
     const isMediumHijack = pfcScore >= 40 && pfcScore < 70;
+    const conflictBucket: 'high-parent' | 'high-child' | 'medium' | 'low' =
+      isHighHijack
+        ? subject === 'parent'
+          ? 'high-parent'
+          : 'high-child'
+        : isMediumHijack
+          ? 'medium'
+          : 'low';
 
     const statusLabel: BilingualText = isHighHijack
       ? {
@@ -166,6 +174,7 @@ export function LoveEmotionLab({
       pfcScore,
       refractoryRisk,
       motivatedReasoningRisk,
+      conflictBucket,
       statusLabel,
       alertNote,
       deescalationScript,
@@ -230,7 +239,7 @@ export function LoveEmotionLab({
 
   const handleListenConflict = () => {
     onPlayAudio({
-      id: `neurobiology-conflict-${subject}-${depletion}-${trigger}`,
+      id: `neurobiology-conflict-${conflictMetrics.conflictBucket}`,
       title: {
         en: 'Conflict & Emotional Hijack Reset',
         bm: 'Penetapan Semula Konflik & Rampasan Emosi',

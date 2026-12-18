@@ -1,129 +1,117 @@
 import type { Lang } from '../types/parenting';
+import { CURRICULUM_MODULES } from './curriculum';
+import { SACRED_WISDOM } from './sacredWisdom';
+import { CRISIS_PLAYBOOKS } from './playbooks';
+import { ABI_UMMI_GUIDE } from './abiUmmi';
+import { AGE_STAGES } from './stages';
+import { ALL_BOOKS } from './books';
+import {
+  BRAIN_STATE_ZONES,
+  SCENARIO_DILEMMAS,
+  SCRIPT_TRANSLATIONS,
+  TARBIYAH_WEDGES,
+} from './interactiveLabs';
+import {
+  LOVE_PATHWAYS,
+  NEUROBIOLOGY_THINKERS,
+  SEX_ED_STAGES,
+} from './neurobiologyLove';
 
-const AUDIO_CACHE_VERSION = 'sadaltager3';
+const AUDIO_CACHE_VERSION = 'full392v1';
 
-export const AUDIO_TRACK_URLS: Record<string, { en: string; bm: string }> = {
-  'family-brief': {
-    en: '/media/audio/family-brief-en.mp3',
-    bm: '/media/audio/family-brief-bm.mp3',
-  },
-  'curriculum-module-step-1-understand-yourself-first': {
-    en: '/media/audio/curriculum-module-step-1-understand-yourself-first-en.mp3',
-    bm: '/media/audio/curriculum-module-step-1-understand-yourself-first-bm.mp3',
-  },
-  'curriculum-module-step-2-child-brain-and-heart': {
-    en: '/media/audio/curriculum-module-step-2-child-brain-and-heart-en.mp3',
-    bm: '/media/audio/curriculum-module-step-2-child-brain-and-heart-bm.mp3',
-  },
-  'curriculum-module-step-3-unshakable-security-warmth': {
-    en: '/media/audio/curriculum-module-step-3-unshakable-security-warmth-en.mp3',
-    bm: '/media/audio/curriculum-module-step-3-unshakable-security-warmth-bm.mp3',
-  },
-  'curriculum-module-step-4-boundaries-without-yelling': {
-    en: '/media/audio/curriculum-module-step-4-boundaries-without-yelling-en.mp3',
-    bm: '/media/audio/curriculum-module-step-4-boundaries-without-yelling-bm.mp3',
-  },
-  'curriculum-module-step-5-rhythm-sleep-play-environment': {
-    en: '/media/audio/curriculum-module-step-5-rhythm-sleep-play-environment-en.mp3',
-    bm: '/media/audio/curriculum-module-step-5-rhythm-sleep-play-environment-bm.mp3',
-  },
-  'curriculum-module-step-6-resilient-honest-capable-humans': {
-    en: '/media/audio/curriculum-module-step-6-resilient-honest-capable-humans-en.mp3',
-    bm: '/media/audio/curriculum-module-step-6-resilient-honest-capable-humans-bm.mp3',
-  },
-  'curriculum-module-step-7-character-purpose-timeless-wisdom': {
-    en: '/media/audio/curriculum-module-step-7-character-purpose-timeless-wisdom-en.mp3',
-    bm: '/media/audio/curriculum-module-step-7-character-purpose-timeless-wisdom-bm.mp3',
-  },
-  'wisdom-audio-quran-25-74': {
-    en: '/media/audio/wisdom-audio-quran-25-74-en.mp3',
-    bm: '/media/audio/wisdom-audio-quran-25-74-bm.mp3',
-  },
-  'wisdom-audio-quran-31-13-19': {
-    en: '/media/audio/wisdom-audio-quran-31-13-19-en.mp3',
-    bm: '/media/audio/wisdom-audio-quran-31-13-19-bm.mp3',
-  },
-  'wisdom-audio-quran-17-23-24': {
-    en: '/media/audio/wisdom-audio-quran-17-23-24-en.mp3',
-    bm: '/media/audio/wisdom-audio-quran-17-23-24-bm.mp3',
-  },
-  'wisdom-audio-quran-14-40-41': {
-    en: '/media/audio/wisdom-audio-quran-14-40-41-en.mp3',
-    bm: '/media/audio/wisdom-audio-quran-14-40-41-bm.mp3',
-  },
-  'wisdom-audio-quran-3-159': {
-    en: '/media/audio/wisdom-audio-quran-3-159-en.mp3',
-    bm: '/media/audio/wisdom-audio-quran-3-159-bm.mp3',
-  },
-  'wisdom-audio-quran-46-15': {
-    en: '/media/audio/wisdom-audio-quran-46-15-en.mp3',
-    bm: '/media/audio/wisdom-audio-quran-46-15-bm.mp3',
-  },
-  'wisdom-audio-quran-19-13-14': {
-    en: '/media/audio/wisdom-audio-quran-19-13-14-en.mp3',
-    bm: '/media/audio/wisdom-audio-quran-19-13-14-bm.mp3',
-  },
-  'wisdom-audio-dua-protection-bukhari-3371': {
-    en: '/media/audio/wisdom-audio-dua-protection-bukhari-3371-en.mp3',
-    bm: '/media/audio/wisdom-audio-dua-protection-bukhari-3371-bm.mp3',
-  },
-  'wisdom-audio-dua-calmness-bukhari-6369': {
-    en: '/media/audio/wisdom-audio-dua-calmness-bukhari-6369-en.mp3',
-    bm: '/media/audio/wisdom-audio-dua-calmness-bukhari-6369-bm.mp3',
-  },
-  'wisdom-audio-prophetic-mercy-bukhari-5997': {
-    en: '/media/audio/wisdom-audio-prophetic-mercy-bukhari-5997-en.mp3',
-    bm: '/media/audio/wisdom-audio-prophetic-mercy-bukhari-5997-bm.mp3',
-  },
-  'wisdom-audio-quran-30-21': {
-    en: '/media/audio/wisdom-audio-quran-30-21-en.mp3',
-    bm: '/media/audio/wisdom-audio-quran-30-21-bm.mp3',
-  },
-  'wisdom-audio-quran-24-58': {
-    en: '/media/audio/wisdom-audio-quran-24-58-en.mp3',
-    bm: '/media/audio/wisdom-audio-quran-24-58-bm.mp3',
-  },
-  'wisdom-audio-quran-39-53-mercy-taubah': {
-    en: '/media/audio/wisdom-audio-quran-39-53-mercy-taubah-en.mp3',
-    bm: '/media/audio/wisdom-audio-quran-39-53-mercy-taubah-bm.mp3',
-  },
-  'playbook-tantrums-meltdowns': {
-    en: '/media/audio/playbook-tantrums-meltdowns-en.mp3',
-    bm: '/media/audio/playbook-tantrums-meltdowns-bm.mp3',
-  },
-  'playbook-sleep-exhaustion': {
-    en: '/media/audio/playbook-sleep-exhaustion-en.mp3',
-    bm: '/media/audio/playbook-sleep-exhaustion-bm.mp3',
-  },
-  'playbook-discipline-without-yelling': {
-    en: '/media/audio/playbook-discipline-without-yelling-en.mp3',
-    bm: '/media/audio/playbook-discipline-without-yelling-bm.mp3',
-  },
-  'playbook-substance-vape-addiction': {
-    en: '/media/audio/playbook-substance-vape-addiction-en.mp3',
-    bm: '/media/audio/playbook-substance-vape-addiction-bm.mp3',
-  },
-  'playbook-bullying-aggressor-and-victim': {
-    en: '/media/audio/playbook-bullying-aggressor-and-victim-en.mp3',
-    bm: '/media/audio/playbook-bullying-aggressor-and-victim-bm.mp3',
-  },
-  'playbook-repairing-after-losing-temper': {
-    en: '/media/audio/playbook-repairing-after-losing-temper-en.mp3',
-    bm: '/media/audio/playbook-repairing-after-losing-temper-bm.mp3',
-  },
-  'single-parent-single-mother-son': {
-    en: '/media/audio/single-parent-single-mother-son-en.mp3',
-    bm: '/media/audio/single-parent-single-mother-son-bm.mp3',
-  },
-  'single-parent-single-father-daughter': {
-    en: '/media/audio/single-parent-single-father-daughter-en.mp3',
-    bm: '/media/audio/single-parent-single-father-daughter-bm.mp3',
-  },
-  'single-parent-solo-village': {
-    en: '/media/audio/single-parent-solo-village-en.mp3',
-    bm: '/media/audio/single-parent-solo-village-bm.mp3',
-  },
-};
+const CONFLICT_BUCKETS = ['high-parent', 'high-child', 'medium', 'low'] as const;
+
+function makeTrackUrls(id: string): { en: string; bm: string } {
+  return {
+    en: `/media/audio/${id}-en.mp3`,
+    bm: `/media/audio/${id}-bm.mp3`,
+  };
+}
+
+function buildAudioTrackUrls(): Record<string, { en: string; bm: string }> {
+  const urls: Record<string, { en: string; bm: string }> = {
+    'family-brief': makeTrackUrls('family-brief'),
+  };
+
+  for (const mod of CURRICULUM_MODULES) {
+    const id = `curriculum-module-${mod.id}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const item of SACRED_WISDOM) {
+    const id = `wisdom-audio-${item.id}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const pb of CRISIS_PLAYBOOKS) {
+    const id = `playbook-${pb.id}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const track of ABI_UMMI_GUIDE.singleParentGuide.tracks) {
+    const id = `single-parent-${track.id}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const stage of AGE_STAGES) {
+    const id = `stage-audio-${stage.id}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const book of ALL_BOOKS) {
+    const id = `book-audio-${book.number}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const zone of BRAIN_STATE_ZONES) {
+    const id = `brain-zone-${zone.id}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const dilemma of SCENARIO_DILEMMAS) {
+    for (const choice of dilemma.choices) {
+      const id = `scenario-${dilemma.id}-${choice.id}`;
+      urls[id] = makeTrackUrls(id);
+    }
+  }
+
+  for (const item of SCRIPT_TRANSLATIONS) {
+    const id = `script-translator-${item.id}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const wedge of TARBIYAH_WEDGES) {
+    for (const stage of AGE_STAGES) {
+      const id = `tarbiyah-${wedge.id}-${stage.id}`;
+      urls[id] = makeTrackUrls(id);
+    }
+  }
+
+  for (const pathway of LOVE_PATHWAYS) {
+    const id = `love-pathway-${pathway.id}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const stage of SEX_ED_STAGES) {
+    const id = `sexed-${stage.id}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const thinker of NEUROBIOLOGY_THINKERS) {
+    const id = `thinker-${thinker.id}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  for (const bucket of CONFLICT_BUCKETS) {
+    const id = `neurobiology-conflict-${bucket}`;
+    urls[id] = makeTrackUrls(id);
+  }
+
+  return urls;
+}
+
+export const AUDIO_TRACK_URLS: Record<string, { en: string; bm: string }> =
+  buildAudioTrackUrls();
 
 const PLAYBOOK_STAGE_SUFFIX_RE = /-(all|newborn|toddler|early|middle|teen|adult)$/;
 

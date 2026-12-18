@@ -12,7 +12,9 @@ import type {
 import type { AudioTrack } from '../audio/speechEngine';
 import { buildPlaybookPoster, type SharePosterPayload } from '../data/sharePosterCopy';
 import { EDITORIAL_PHOTOS } from '../data/mediaCatalog';
+import { PLAYBOOK_VIDEOS } from '../data/videoCatalog';
 import { AGE_STAGE_LABELS, PILLAR_LABELS, UI_COPY, t } from '../data/uiCopy';
+import { CuratedVideoSection } from '../components/CuratedVideoSection';
 import { ScriptPair } from '../components/ScriptPair';
 import { BookCitationLinks, getPillarColorVar } from '../components/pillarMeta';
 
@@ -71,6 +73,7 @@ export function PlaybooksPage({
   isPlaybookSaved,
   onSavePlaybook,
   onPlayAudio,
+  onStopAudio,
   onSharePoster,
   onOpenStudioReset,
   onOpenHelplines,
@@ -87,6 +90,7 @@ export function PlaybooksPage({
   isPlaybookSaved: (id: string) => boolean;
   onSavePlaybook: (playbook: CrisisPlaybook) => void;
   onPlayAudio: (track: AudioTrack) => void;
+  onStopAudio: () => void;
   onSharePoster: (payload: SharePosterPayload) => void;
   onOpenStudioReset: () => void;
   onOpenHelplines: () => void;
@@ -686,6 +690,18 @@ export function PlaybooksPage({
                       ))}
                     </div>
                   </div>
+
+                  <CuratedVideoSection
+                    videos={PLAYBOOK_VIDEOS[active.id] ?? []}
+                    contextKey={active.id}
+                    lang={lang}
+                    traditionLens={profile.traditionLens}
+                    booksByNumber={booksByNumber}
+                    onSelectBook={onSelectBook}
+                    onBeforePlay={onStopAudio}
+                    heading={UI_COPY.videos.playbookSectionHeading}
+                    subtitle={UI_COPY.videos.playbookSectionSubtitle}
+                  />
 
                   <div className="prose-measure">
                     <h3 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">

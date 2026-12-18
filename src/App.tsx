@@ -178,6 +178,10 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const handlePlayAudio = useCallback((track: AudioTrack) => {
+    setActiveTrack({ ...track });
+  }, []);
+
   const handleSaveBook = useCallback(
     (book: BookEntry) => {
       addNote({
@@ -254,7 +258,7 @@ export function App() {
             totalBooks={ALL_BOOKS.length}
             isSaved={isBookSaved(activeBook.number)}
             onSaveBook={handleSaveBook}
-            onPlayAudio={setActiveTrack}
+            onPlayAudio={handlePlayAudio}
             onSharePoster={setActivePoster}
           />
         ) : activeView === 'atlas' ? (
@@ -285,7 +289,7 @@ export function App() {
             onSelectStage={openStage}
             onSelectPlaybook={openPlaybook}
             onSelectBook={openBookDossier}
-            onPlayAudio={setActiveTrack}
+            onPlayAudio={handlePlayAudio}
           />
         ) : activeView === 'start' ? (
           <StartHerePage
@@ -296,7 +300,8 @@ export function App() {
             onSelectBook={openBookDossier}
             onOpenPlaybook={openPlaybook}
             onOpenStudioTab={openStudioTab}
-            onPlayAudio={setActiveTrack}
+            onPlayAudio={handlePlayAudio}
+            onStopAudio={() => setActiveTrack(null)}
             onSharePoster={setActivePoster}
             onStepCompleted={momentum.recordCurriculumStep}
           />
@@ -307,18 +312,20 @@ export function App() {
             activeChild={activeChild}
             initialTab={studioTab}
             onOpenBook={openBookDossier}
-            onPlayAudio={setActiveTrack}
+            onPlayAudio={handlePlayAudio}
             onOpenProfile={() => setProfileOpen(true)}
           />
         ) : activeView === 'compass' ? (
           <CompassPage
             lang={lang}
+            profile={profile}
             stages={AGE_STAGES}
             selectedStageId={selectedStageId}
             onSelectStage={setSelectedStageId}
             booksByNumber={booksByNumber}
             onSelectBook={openBookDossier}
-            onPlayAudio={setActiveTrack}
+            onPlayAudio={handlePlayAudio}
+            onStopAudio={() => setActiveTrack(null)}
           />
         ) : activeView === 'playbooks' ? (
           <PlaybooksPage
@@ -333,7 +340,8 @@ export function App() {
             onSelectBook={openBookDossier}
             isPlaybookSaved={isPlaybookSaved}
             onSavePlaybook={handleSavePlaybook}
-            onPlayAudio={setActiveTrack}
+            onPlayAudio={handlePlayAudio}
+            onStopAudio={() => setActiveTrack(null)}
             onSharePoster={setActivePoster}
             onOpenStudioReset={() => openStudioTab('reset')}
             onOpenHelplines={() => {
@@ -354,7 +362,7 @@ export function App() {
             selectedPillar={selectedPillar}
             onSelectPillar={setSelectedPillar}
             onSelectBook={openBookDossier}
-            onPlayAudio={setActiveTrack}
+            onPlayAudio={handlePlayAudio}
           />
         ) : activeView === 'abi-ummi' ? (
           <AbiUmmiPage
@@ -365,7 +373,7 @@ export function App() {
             initialTrackId={selectedSingleParentTrackId}
             onSelectBook={openBookDossier}
             onSavePrompt={handleSavePrompt}
-            onPlayAudio={setActiveTrack}
+            onPlayAudio={handlePlayAudio}
           />
         ) : (
           <ConvergencePage

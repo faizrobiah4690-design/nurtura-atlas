@@ -11,18 +11,7 @@ import {
 } from 'lucide-react';
 import type { Lang } from '../types/parenting';
 import { getPreRenderedAudioUrl } from '../data/audioCatalog';
-import { playBreathChime } from '../audio/soundEngine';
-import {
-  jumpToSegment,
-  pauseSpeech,
-  playTrack,
-  resumeSpeech,
-  setSpeechSpeed,
-  stopSpeech,
-  type AudioTrack,
-  type SpeechPlaybackState,
-  type SpeechSpeed,
-} from '../audio/speechEngine';
+import type { AudioTrack, SpeechSpeed } from '../audio/speechEngine';
 
 const SPEEDS: SpeechSpeed[] = [0.85, 1, 1.15, 1.25];
 
@@ -32,6 +21,13 @@ function formatSeconds(sec: number): string {
   const mins = Math.floor(whole / 60);
   const rem = whole % 60;
   return `${mins}:${String(rem).padStart(2, '0')}`;
+}
+
+function getErrorName(err: unknown): string {
+  if (err && typeof err === 'object' && 'name' in err) {
+    return String((err as { name?: unknown }).name);
+  }
+  return '';
 }
 
 export function AudioPlayerBar({
@@ -46,182 +42,131 @@ export function AudioPlayerBar({
   onOpenBook?: (n: number) => void;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const guidedTimerRef = useRef<number | null>(null);
 
   const [segmentIndex, setSegmentIndex] = useState(0);
-  const [speechState, setSpeechState] = useState<SpeechPlaybackState>('idle');
   const [speed, setSpeed] = useState<SpeechSpeed>(1);
-
-  const [mp3Failed, setMp3Failed] = useState(false);
-  const [mp3Playing, setMp3Playing] = useState(false);
   const [muted, setMuted] = useState(false);
+
+  const [mp3Playing, setMp3Playing] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [audioError, setAudioError] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [guidedPlaying, setGuidedPlaying] = useState(false);
+
+  const speedRef = useRef<SpeechSpeed>(speed);
+  const mutedRef = useRef<boolean>(muted);
+  speedRef.current = speed;
+  mutedRef.current = muted;
 
   const preRenderedUrl = track
     ? (track.audioUrl?.[lang] ?? getPreRenderedAudioUrl(track.id, lang))
     : null;
-  const usingMp3 = Boolean(preRenderedUrl && !mp3Failed);
-
-  const clearGuidedTimer = () => {
-    if (guidedTimerRef.current !== null) {
-      window.clearInterval(guidedTimerRef.current);
-      guidedTimerRef.current = null;
-    }
-  };
 
   useEffect(() => {
-    clearGuidedTimer();
-    setGuidedPlaying(false);
     setSegmentIndex(0);
     setCurrentTime(0);
     setDuration(0);
-    setMp3Failed(false);
     setMp3Playing(false);
+    setIsBuffering(false);
+    setAutoplayBlocked(false);
+    setAudioError(false);
 
-    if (!track) {
-      stopSpeech();
-      setSpeechState('idle');
+    if (!track || !preRenderedUrl) {
       return;
     }
 
-    if (preRenderedUrl) {
-      stopSpeech();
-      setSpeechState('idle');
-      const el = audioRef.current;
-      if (el) {
-        el.playbackRate = speed;
-        el.muted = muted;
-        el.currentTime = 0;
-        const playPromise = el.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise
-            .then(() => {
-              setMp3Playing(true);
-            })
-            .catch(() => {
-              // Browser autoplay gate: stay cleanly paused until user presses Play/Main
-              setMp3Playing(false);
-            });
-        }
-      }
-      return;
-    }
+    const el = audioRef.current;
+    if (!el) return;
 
-    playTrack(
-      track,
-      lang,
-      speed,
-      {
-        onSegmentChange: (idx) => setSegmentIndex(idx),
-        onStateChange: (state) => setSpeechState(state),
-      },
-      0
-    );
+    let cancelled = false;
+    setIsBuffering(true);
+    el.playbackRate = speedRef.current;
+    el.muted = mutedRef.current;
+    if (el.error || el.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+      el.load();
+    }
+    el.currentTime = 0;
+
+    const playPromise = el.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          if (cancelled) return;
+          setMp3Playing(true);
+          setAutoplayBlocked(false);
+          setAudioError(false);
+          setIsBuffering(false);
+        })
+        .catch((err: unknown) => {
+          if (cancelled) return;
+          setMp3Playing(false);
+          setIsBuffering(false);
+          const name = getErrorName(err);
+          if (name === 'NotAllowedError') {
+            setAutoplayBlocked(true);
+          } else if (name !== 'AbortError') {
+            setAudioError(true);
+          }
+        });
+    } else {
+      setIsBuffering(false);
+    }
 
     return () => {
-      stopSpeech();
-      clearGuidedTimer();
+      cancelled = true;
+      el.pause();
     };
-    // Restart cleanly when track ID, preRenderedUrl, or active language changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [track?.id, lang, preRenderedUrl]);
-
-  useEffect(() => {
-    if (!usingMp3 && mp3Failed && track) {
-      playTrack(
-        track,
-        lang,
-        speed,
-        {
-          onSegmentChange: (idx) => setSegmentIndex(idx),
-          onStateChange: (state) => setSpeechState(state),
-        },
-        0
-      );
-    }
-    // Fall back cleanly if an MP3 fails to load
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mp3Failed]);
-
-  useEffect(() => {
-    if (!guidedPlaying || !track) {
-      clearGuidedTimer();
-      return;
-    }
-    const intervalMs = Math.round(8000 / speed);
-    guidedTimerRef.current = window.setInterval(() => {
-      setSegmentIndex((prev) => {
-        if (prev + 1 < track.segments.length) {
-          playBreathChime('hold');
-          return prev + 1;
-        }
-        setGuidedPlaying(false);
-        return prev;
-      });
-    }, intervalMs);
-
-    return () => clearGuidedTimer();
-  }, [guidedPlaying, speed, track]);
+  }, [track, lang, preRenderedUrl]);
 
   if (!track) return null;
 
   const totalSegments = Math.max(1, track.segments.length);
   const activeSegment = track.segments[segmentIndex] ?? track.segments[0];
-  const isGuided = !usingMp3 && speechState === 'guided';
-  const isPlaying = usingMp3
-    ? mp3Playing
-    : isGuided
-      ? guidedPlaying
-      : speechState === 'playing';
+  const isPlaying = Boolean(preRenderedUrl && mp3Playing);
 
   const handleTogglePlay = () => {
-    if (usingMp3) {
-      const el = audioRef.current;
-      if (!el) return;
-      if (mp3Playing) {
-        el.pause();
-        setMp3Playing(false);
-      } else {
-        el.playbackRate = speed;
-        el.muted = muted;
-        void el
-          .play()
-          .then(() => setMp3Playing(true))
-          .catch(() => setMp3Playing(false));
-      }
+    const el = audioRef.current;
+    if (!el || !preRenderedUrl) return;
+
+    if (mp3Playing) {
+      el.pause();
+      setMp3Playing(false);
+      setIsBuffering(false);
       return;
     }
 
-    if (isGuided) {
-      if (guidedPlaying) {
-        setGuidedPlaying(false);
-      } else {
-        if (segmentIndex >= totalSegments - 1) {
-          setSegmentIndex(0);
-        }
-        playBreathChime('inhale');
-        setGuidedPlaying(true);
-      }
-      return;
+    setAutoplayBlocked(false);
+    setIsBuffering(true);
+    el.playbackRate = speed;
+    el.muted = muted;
+
+    if (audioError) {
+      setAudioError(false);
+      el.load();
     }
 
-    if (speechState === 'playing') {
-      pauseSpeech();
-    } else if (speechState === 'paused') {
-      resumeSpeech();
+    const playPromise = el.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          setMp3Playing(true);
+          setAutoplayBlocked(false);
+          setAudioError(false);
+          setIsBuffering(false);
+        })
+        .catch((err: unknown) => {
+          setMp3Playing(false);
+          setIsBuffering(false);
+          const name = getErrorName(err);
+          if (name === 'NotAllowedError') {
+            setAutoplayBlocked(true);
+          } else if (name !== 'AbortError') {
+            setAudioError(true);
+          }
+        });
     } else {
-      playTrack(
-        track,
-        lang,
-        speed,
-        {
-          onSegmentChange: (idx) => setSegmentIndex(idx),
-          onStateChange: (state) => setSpeechState(state),
-        },
-        speechState === 'ended' ? 0 : segmentIndex
-      );
+      setIsBuffering(false);
     }
   };
 
@@ -229,38 +174,22 @@ export function AudioPlayerBar({
     const prevIdx = Math.max(0, segmentIndex - 1);
     setSegmentIndex(prevIdx);
 
-    if (usingMp3 && audioRef.current && duration > 0) {
+    if (preRenderedUrl && audioRef.current && duration > 0) {
       const targetTime = (prevIdx / totalSegments) * duration;
       audioRef.current.currentTime = targetTime;
       setCurrentTime(targetTime);
-      return;
     }
-
-    if (isGuided) {
-      playBreathChime('exhale');
-      return;
-    }
-
-    jumpToSegment(prevIdx);
   };
 
   const handleNext = () => {
     const nextIdx = Math.min(totalSegments - 1, segmentIndex + 1);
     setSegmentIndex(nextIdx);
 
-    if (usingMp3 && audioRef.current && duration > 0) {
+    if (preRenderedUrl && audioRef.current && duration > 0) {
       const targetTime = (nextIdx / totalSegments) * duration;
       audioRef.current.currentTime = targetTime;
       setCurrentTime(targetTime);
-      return;
     }
-
-    if (isGuided) {
-      playBreathChime('hold');
-      return;
-    }
-
-    jumpToSegment(nextIdx);
   };
 
   const handleCycleSpeed = () => {
@@ -268,13 +197,8 @@ export function AudioPlayerBar({
     const nextSpeed = SPEEDS[(currentIdx + 1) % SPEEDS.length];
     setSpeed(nextSpeed);
 
-    if (usingMp3 && audioRef.current) {
+    if (audioRef.current) {
       audioRef.current.playbackRate = nextSpeed;
-      return;
-    }
-
-    if (!isGuided) {
-      setSpeechSpeed(nextSpeed, isPlaying);
     }
   };
 
@@ -301,31 +225,60 @@ export function AudioPlayerBar({
   };
 
   const handleClose = () => {
-    clearGuidedTimer();
-    setGuidedPlaying(false);
     if (audioRef.current) {
       audioRef.current.pause();
     }
-    stopSpeech();
+    setMp3Playing(false);
+    setIsBuffering(false);
     onClose();
   };
+
+  const statusMessage = !preRenderedUrl
+    ? lang === 'bm'
+      ? 'Audio belum tersedia untuk segmen ini.'
+      : 'Audio is unavailable for this track.'
+    : audioError
+      ? lang === 'bm'
+        ? 'Audio gagal dimuatkan. Tekan Main untuk cuba semula.'
+        : 'Audio failed to load. Press Play to retry.'
+      : autoplayBlocked
+        ? lang === 'bm'
+          ? 'Tekan Main untuk mendengar audio.'
+          : 'Press Play to listen.'
+        : null;
 
   return (
     <aside
       aria-label={lang === 'bm' ? 'Pemain audio panduan' : 'Audio brief player'}
       className="fixed inset-x-0 bottom-[64px] z-40 border-t border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[var(--ink-primary)] shadow-md sm:px-6 lg:sticky lg:bottom-0"
     >
-      {usingMp3 && preRenderedUrl && (
+      {preRenderedUrl && (
         <audio
+          key={preRenderedUrl}
           ref={audioRef}
           src={preRenderedUrl}
           preload="auto"
-          onPlay={() => setMp3Playing(true)}
-          onPause={() => setMp3Playing(false)}
+          onPlay={() => {
+            setMp3Playing(true);
+            setAutoplayBlocked(false);
+            setAudioError(false);
+          }}
+          onPlaying={() => {
+            setMp3Playing(true);
+            setIsBuffering(false);
+            setAutoplayBlocked(false);
+            setAudioError(false);
+          }}
+          onWaiting={() => setIsBuffering(true)}
+          onCanPlay={() => setIsBuffering(false)}
+          onPause={() => {
+            setMp3Playing(false);
+            setIsBuffering(false);
+          }}
           onLoadedMetadata={(e) => {
             setDuration(e.currentTarget.duration || 0);
-            e.currentTarget.playbackRate = speed;
-            e.currentTarget.muted = muted;
+            e.currentTarget.playbackRate = speedRef.current;
+            e.currentTarget.muted = mutedRef.current;
           }}
           onTimeUpdate={(e) => {
             const cur = e.currentTarget.currentTime;
@@ -342,12 +295,14 @@ export function AudioPlayerBar({
           }}
           onEnded={() => {
             setMp3Playing(false);
+            setIsBuffering(false);
             setSegmentIndex(0);
             setCurrentTime(0);
           }}
           onError={() => {
-            setMp3Failed(true);
             setMp3Playing(false);
+            setIsBuffering(false);
+            setAudioError(true);
           }}
         />
       )}
@@ -386,15 +341,20 @@ export function AudioPlayerBar({
               </p>
             )}
 
-            {isGuided && (
-              <p className="mt-0.5 text-xs font-medium text-[var(--pillar-islamic)]">
-                {lang === 'bm'
-                  ? 'Mod Bacaan Berpandu: tekan Main untuk rentak lembut setiap langkah.'
-                  : 'Guided Reading Mode: press Play to pace through each step gently.'}
+            {statusMessage && (
+              <p
+                role={audioError ? 'alert' : 'status'}
+                className={`mt-0.5 text-xs font-medium ${
+                  audioError
+                    ? 'text-[var(--accent-primary)]'
+                    : 'text-[var(--pillar-islamic)]'
+                }`}
+              >
+                {statusMessage}
               </p>
             )}
 
-            {usingMp3 && (
+            {preRenderedUrl && (
               <div className="mt-1.5 flex items-center gap-2">
                 <input
                   type="range"
@@ -439,6 +399,8 @@ export function AudioPlayerBar({
           <button
             type="button"
             onClick={handleTogglePlay}
+            disabled={!preRenderedUrl}
+            aria-busy={isBuffering}
             aria-label={
               isPlaying
                 ? lang === 'bm'
@@ -448,7 +410,7 @@ export function AudioPlayerBar({
                   ? 'Mainkan audio'
                   : 'Play audio'
             }
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--on-accent)]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-40"
           >
             {isPlaying ? (
               <Pause className="h-4 w-4" aria-hidden="true" />
@@ -476,7 +438,7 @@ export function AudioPlayerBar({
             <SkipForward className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          {usingMp3 && (
+          {preRenderedUrl && (
             <button
               type="button"
               onClick={handleToggleMute}

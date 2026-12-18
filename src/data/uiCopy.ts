@@ -604,4 +604,58 @@ export const UI_COPY = {
       bm: 'Kurikulum & Panduan Keibubapaan Hidup Nurtura Atlas. Mengukuhkan akar, membebaskan sayap dengan kasih sayang dan rahmah.',
     },
   },
+  videos: {
+    sectionHeading: {
+      en: 'Watch & deepen this topic',
+      bm: 'Tonton & dalami topik ini',
+    },
+    sectionSubtitle: {
+      en: 'Verified talks across all three traditions. Play right inside the app or open on YouTube.',
+      bm: 'Video sahih merangkumi ketiga-tiga tradisi. Mainkan terus di dalam aplikasi ini atau buka di YouTube.',
+    },
+    playbookSectionHeading: {
+      en: 'Watch real examples for this situation',
+      bm: 'Tonton contoh sebenar bagi situasi ini',
+    },
+    playbookSectionSubtitle: {
+      en: 'Three verified, practical talks across science, everyday practice, and Islamic wisdom so you can see these tips applied step by step.',
+      bm: 'Tiga video sahih dan praktikal merangkumi sains, amalan harian, dan hikmah Islam supaya Ibu & Ayah dapat melihat contoh penerapan setiap tip secara langsung.',
+    },
+    filterAll: {
+      en: 'All 3 Traditions',
+      bm: 'Semua 3 Tradisi',
+    },
+    playHere: {
+      en: 'Play here',
+      bm: 'Mainkan di sini',
+    },
+    nowPlaying: {
+      en: 'Now playing',
+      bm: 'Sedang dimainkan',
+    },
+    closePlayer: {
+      en: 'Close player',
+      bm: 'Tutup pemain',
+    },
+    openYouTube: {
+      en: 'Open on YouTube',
+      bm: 'Buka di YouTube',
+    },
+    langNoteEn: {
+      en: 'English talk (YouTube CC available)',
+      bm: 'Bahasa Inggeris (sarikata CC di YouTube)',
+    },
+    langNoteBm: {
+      en: 'Malay talk',
+      bm: 'Bahasa Melayu',
+    },
+    whyItHelpsLabel: {
+      en: 'How this deepens what you are reading',
+      bm: 'Bagaimana video ini membantu pemahaman anda',
+    },
+    embedFallbackHint: {
+      en: 'If the embedded player is blocked on your network, open the video directly on YouTube.',
+      bm: 'Jika pemain terbenam disekat oleh rangkaian anda, buka video terus di YouTube.',
+    },
+  },
 } as const;

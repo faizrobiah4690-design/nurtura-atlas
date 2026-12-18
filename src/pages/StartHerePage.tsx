@@ -22,8 +22,10 @@ import { startAmbient, stopAmbient } from '../audio/soundEngine';
 import { buildWisdomPoster, type SharePosterPayload } from '../data/sharePosterCopy';
 import { CURRICULUM_MODULES, QUICK_ISSUE_LINKS } from '../data/curriculum';
 import { SACRED_WISDOM } from '../data/sacredWisdom';
+import { CURRICULUM_VIDEOS } from '../data/videoCatalog';
 import { UI_COPY, t } from '../data/uiCopy';
 import { BookCitationLinks } from '../components/pillarMeta';
+import { CuratedVideoSection } from '../components/CuratedVideoSection';
 import { useLocalStorageState } from '../hooks/usePersistentState';
 
 function buildModuleAudioTrack(mod: CurriculumModule): AudioTrack {
@@ -91,6 +93,7 @@ export function StartHerePage({
   onOpenPlaybook,
   onOpenStudioTab,
   onPlayAudio,
+  onStopAudio,
   onSharePoster,
   onStepCompleted,
 }: {
@@ -102,6 +105,7 @@ export function StartHerePage({
   onOpenPlaybook: (playbookId: string) => void;
   onOpenStudioTab: (tab: StudioTab) => void;
   onPlayAudio: (track: AudioTrack) => void;
+  onStopAudio?: () => void;
   onSharePoster: (payload: SharePosterPayload) => void;
   onStepCompleted?: (stepNumber: number) => void;
 }) {
@@ -343,6 +347,17 @@ export function StartHerePage({
             </div>
           )}
         </div>
+
+        <CuratedVideoSection
+          videos={CURRICULUM_VIDEOS[mod.id] ?? []}
+          contextKey={mod.id}
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          compact={focusMode}
+          booksByNumber={booksByNumber}
+          onSelectBook={onSelectBook}
+          onBeforePlay={onStopAudio}
+        />
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-4">
           <BookCitationLinks

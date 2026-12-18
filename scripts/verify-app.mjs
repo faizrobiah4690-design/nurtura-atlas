@@ -7,8 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const SRC_DIR = path.join(ROOT, 'src');
-const SCREENSHOT_DIR =
-  'C:\\Users\\sklei\\.gemini\\antigravity\\brain\\1702d7d0-2a89-4717-ad66-a9c548978ecb\\screenshots';
+const SCREENSHOT_DIR = 'D:\\AntigravityStorage\\scratch\\nurtura-atlas-verify-screenshots';
 
 const args = new Set(process.argv.slice(2));
 const DATA_ONLY = args.has('--data-only');
@@ -888,12 +887,52 @@ async function runDataChecks() {
       fail('Missing src/data/curriculum.ts');
     }
 
-    // AUDIO CATALOG (60/60 Neural MP3s on disk > 8 KB)
+    // AUDIO CATALOG (196 tracks = 392/392 Neural EN/BM MP3s on disk > 8 KB + exhaustive 15-family parity)
     if (fs.existsSync(path.join(SRC_DIR, 'data/audioCatalog.ts'))) {
-      const { AUDIO_TRACK_URLS } = await vite.ssrLoadModule('/src/data/audioCatalog.ts');
+      const { AUDIO_TRACK_URLS, getPreRenderedAudioUrl } = await vite.ssrLoadModule('/src/data/audioCatalog.ts');
+      const { CURRICULUM_MODULES } = await vite.ssrLoadModule('/src/data/curriculum.ts');
+      const { SACRED_WISDOM } = await vite.ssrLoadModule('/src/data/sacredWisdom.ts');
+      const { CRISIS_PLAYBOOKS } = await vite.ssrLoadModule('/src/data/playbooks.ts');
+      const { ABI_UMMI_GUIDE } = await vite.ssrLoadModule('/src/data/abiUmmi.ts');
+      const { AGE_STAGES } = await vite.ssrLoadModule('/src/data/stages.ts');
+      const { ALL_BOOKS } = await vite.ssrLoadModule('/src/data/books/index.ts');
+      const {
+        BRAIN_STATE_ZONES,
+        SCENARIO_DILEMMAS,
+        SCRIPT_TRANSLATIONS,
+        TARBIYAH_WEDGES,
+      } = await vite.ssrLoadModule('/src/data/interactiveLabs.ts');
+      const {
+        LOVE_PATHWAYS,
+        NEUROBIOLOGY_THINKERS,
+        SEX_ED_STAGES,
+      } = await vite.ssrLoadModule('/src/data/neurobiologyLove.ts');
+
+      const expectedTrackIds = [
+        ...AGE_STAGES.map((s) => `stage-audio-${s.id}`),
+        ...ALL_BOOKS.map((b) => `book-audio-${b.number}`),
+        ...CRISIS_PLAYBOOKS.map((p) => `playbook-${p.id}`),
+        ...CURRICULUM_MODULES.map((m) => `curriculum-module-${m.id}`),
+        ...SACRED_WISDOM.map((w) => `wisdom-audio-${w.id}`),
+        ...ABI_UMMI_GUIDE.singleParentGuide.tracks.map((t) => `single-parent-${t.id}`),
+        ...BRAIN_STATE_ZONES.map((z) => `brain-zone-${z.id}`),
+        ...SCENARIO_DILEMMAS.flatMap((d) => d.choices.map((c) => `scenario-${d.id}-${c.id}`)),
+        ...SCRIPT_TRANSLATIONS.map((s) => `script-translator-${s.id}`),
+        ...TARBIYAH_WEDGES.flatMap((w) => AGE_STAGES.map((s) => `tarbiyah-${w.id}-${s.id}`)),
+        ...['high-parent', 'high-child', 'medium', 'low'].map((b) => `neurobiology-conflict-${b}`),
+        ...LOVE_PATHWAYS.map((p) => `love-pathway-${p.id}`),
+        ...SEX_ED_STAGES.map((s) => `sexed-${s.id}`),
+        ...NEUROBIOLOGY_THINKERS.map((t) => `thinker-${t.id}`),
+        'family-brief',
+      ];
+
+      if (expectedTrackIds.length !== 196) {
+        fail(`Expected 196 canonical track IDs across 15 families, computed ${expectedTrackIds.length}`);
+      }
+
       const entries = Object.entries(AUDIO_TRACK_URLS || {});
-      if (entries.length !== 30) {
-        fail(`AUDIO_TRACK_URLS: expected 30 tracks (60 EN/BM MP3s), got ${entries.length}`);
+      if (entries.length !== 196) {
+        fail(`AUDIO_TRACK_URLS: expected 196 tracks (392 EN/BM MP3s), got ${entries.length}`);
       } else {
         let mp3Count = 0;
         for (const [trackId, urls] of entries) {
@@ -913,9 +952,44 @@ async function runDataChecks() {
             }
           }
         }
-        if (mp3Count === 60) {
-          pass('Validated audioCatalog.ts and all 60/60 neural EN/BM MP3s on disk (> 8 KB)');
+        if (mp3Count === 392) {
+          pass('Validated audioCatalog.ts and all 392/392 neural EN/BM MP3s on disk (> 8 KB)');
         }
+      }
+
+      // Exhaustive 15-family parity & getPreRenderedAudioUrl check
+      const catalogKeys = new Set(Object.keys(AUDIO_TRACK_URLS || {}));
+      const expectedSet = new Set(expectedTrackIds);
+      const missingFromCatalog = expectedTrackIds.filter((id) => !catalogKeys.has(id));
+      const extraInCatalog = [...catalogKeys].filter((id) => !expectedSet.has(id));
+      if (missingFromCatalog.length > 0) {
+        fail(`AUDIO_TRACK_URLS missing expected IDs: ${missingFromCatalog.slice(0, 10).join(', ')}`);
+      }
+      if (extraInCatalog.length > 0) {
+        fail(`AUDIO_TRACK_URLS has unexpected extra IDs: ${extraInCatalog.slice(0, 10).join(', ')}`);
+      }
+
+      let parityVerified = 0;
+      for (const id of expectedTrackIds) {
+        for (const langKey of ['bm', 'en']) {
+          const resolved = getPreRenderedAudioUrl(id, langKey);
+          if (typeof resolved !== 'string' || !/^\/media\/audio\/.+\.mp3\?v=.+$/.test(resolved)) {
+            fail(`getPreRenderedAudioUrl('${id}', '${langKey}') returned invalid URL: ${resolved}`);
+            continue;
+          }
+          const pathname = new URL(resolved, 'http://localhost').pathname;
+          const diskPath = path.join(ROOT, 'public', pathname.replace(/^\//, ''));
+          if (!fs.existsSync(diskPath)) {
+            fail(`getPreRenderedAudioUrl('${id}', '${langKey}') -> missing on disk: ${pathname}`);
+          } else if (fs.statSync(diskPath).size <= 8 * 1024) {
+            fail(`getPreRenderedAudioUrl('${id}', '${langKey}') -> file <= 8KB: ${pathname}`);
+          } else {
+            parityVerified++;
+          }
+        }
+      }
+      if (parityVerified === 392 && missingFromCatalog.length === 0 && extraInCatalog.length === 0) {
+        pass('Verified 15-family exhaustive parity: all 196 track IDs (392 BM/EN URLs) resolve via getPreRenderedAudioUrl() to >8KB MP3s on disk');
       }
     } else {
       fail('Missing src/data/audioCatalog.ts');
@@ -991,6 +1065,106 @@ async function runDataChecks() {
       const labsMod = await vite.ssrLoadModule('/src/data/interactiveLabs.ts');
       checkNoAbiUmmiRecursive(labsMod, 'interactiveLabs');
       pass('Validated interactiveLabs.ts (0 em-dashes, 0 Abi/Ummi)');
+    }
+
+    // VIDEO CATALOG (7 curriculum modules x 3 pillars + 6 stages x 3 pillars + 18 playbooks x 3 pillars = 93 unique videos)
+    if (fs.existsSync(path.join(SRC_DIR, 'data/videoCatalog.ts'))) {
+      const {
+        CURRICULUM_VIDEOS,
+        STAGE_VIDEOS,
+        PLAYBOOK_VIDEOS,
+        getYouTubeEmbedUrl,
+        getYouTubeThumbUrl,
+        getYouTubeWatchUrl,
+      } = await vite.ssrLoadModule('/src/data/videoCatalog.ts');
+      const { CURRICULUM_MODULES } = await vite.ssrLoadModule('/src/data/curriculum.ts');
+      const { AGE_STAGES } = await vite.ssrLoadModule('/src/data/stages.ts');
+      const { CRISIS_PLAYBOOKS } = await vite.ssrLoadModule('/src/data/playbooks.ts');
+
+      const ytIdPattern = /^[A-Za-z0-9_-]{11}$/;
+      const requiredPillars = ['science', 'practice', 'islamic'];
+      const seenVideoIds = new Set();
+      const seenYouTubeIds = new Set();
+      let totalVideos = 0;
+
+      const validateSlotVideos = (slotMap, slotIds, label) => {
+        for (const slotId of slotIds) {
+          const list = slotMap?.[slotId];
+          const slotCtx = `${label}['${slotId}']`;
+          if (!Array.isArray(list) || list.length !== 3) {
+            fail(`${slotCtx}: expected 3 videos (science, practice, islamic), got ${list?.length}`);
+            continue;
+          }
+          const foundPillars = new Set();
+          list.forEach((v, idx) => {
+            const vCtx = `${slotCtx}[${idx}] (${v?.pillar ?? '?'})`;
+            totalVideos++;
+            if (!v?.id || typeof v.id !== 'string') fail(`${vCtx}: missing id`);
+            else if (seenVideoIds.has(v.id)) fail(`${vCtx}: duplicate id '${v.id}'`);
+            else seenVideoIds.add(v.id);
+
+            if (!ytIdPattern.test(v?.youtubeId || '')) {
+              fail(`${vCtx}: invalid 11-char youtubeId '${v?.youtubeId}'`);
+            } else if (seenYouTubeIds.has(v.youtubeId)) {
+              fail(`${vCtx}: duplicate youtubeId '${v.youtubeId}'`);
+            } else {
+              seenYouTubeIds.add(v.youtubeId);
+            }
+
+            if (!requiredPillars.includes(v?.pillar)) {
+              fail(`${vCtx}: invalid pillar '${v?.pillar}'`);
+            } else {
+              foundPillars.add(v.pillar);
+            }
+
+            if (typeof v?.title !== 'string' || !v.title.trim()) fail(`${vCtx}: missing title`);
+            if (typeof v?.channel !== 'string' || !v.channel.trim()) fail(`${vCtx}: missing channel`);
+            if (typeof v?.durationLabel !== 'string' || !v.durationLabel.trim()) fail(`${vCtx}: missing durationLabel`);
+            if (v?.videoLang !== 'en' && v?.videoLang !== 'bm') fail(`${vCtx}: invalid videoLang '${v?.videoLang}'`);
+
+            checkBilingual(v?.whyItHelps, `${vCtx}.whyItHelps`);
+            checkBookNumbers(v?.relatedBookNumbers, `${vCtx}.relatedBookNumbers`);
+            checkNoAbiUmmiRecursive(v, vCtx);
+          });
+
+          for (const p of requiredPillars) {
+            if (!foundPillars.has(p)) fail(`${slotCtx}: missing pillar '${p}'`);
+          }
+        }
+      };
+
+      validateSlotVideos(
+        CURRICULUM_VIDEOS,
+        (CURRICULUM_MODULES || []).map((m) => m.id),
+        'CURRICULUM_VIDEOS'
+      );
+      validateSlotVideos(
+        STAGE_VIDEOS,
+        (AGE_STAGES || []).map((s) => s.id),
+        'STAGE_VIDEOS'
+      );
+      validateSlotVideos(
+        PLAYBOOK_VIDEOS,
+        (CRISIS_PLAYBOOKS || []).map((p) => p.id),
+        'PLAYBOOK_VIDEOS'
+      );
+
+      if (totalVideos !== 93 || seenYouTubeIds.size !== 93) {
+        fail(`videoCatalog.ts: expected 93 unique videos (7x3 + 6x3 + 18x3), got total=${totalVideos}, uniqueIds=${seenYouTubeIds.size}`);
+      } else {
+        const sampleId = '65xT8w5H-Sw';
+        if (
+          getYouTubeWatchUrl(sampleId) !== `https://www.youtube.com/watch?v=${sampleId}` ||
+          getYouTubeEmbedUrl(sampleId) !== `https://www.youtube-nocookie.com/embed/${sampleId}?autoplay=1&rel=0&modestbranding=1` ||
+          getYouTubeThumbUrl(sampleId) !== `https://i.ytimg.com/vi/${sampleId}/hqdefault.jpg`
+        ) {
+          fail('videoCatalog.ts: YouTube URL helpers returned unexpected format');
+        } else {
+          pass('Validated videoCatalog.ts (7 curriculum x 3 + 6 stages x 3 + 18 playbooks x 3 = 93 unique YouTube videos, bilingual whyItHelps, 0 em-dashes/Abi/Ummi)');
+        }
+      }
+    } else {
+      fail('Missing src/data/videoCatalog.ts');
     }
   } finally {
     await vite.close();
@@ -1247,6 +1421,228 @@ async function runBrowserAudit() {
       await page.locator('header nav[aria-label="Primary navigation"] button', { hasText: labelText }).last().click();
     }
 
+    const audioBar = page.locator('aside[aria-label="Audio brief player"], aside[aria-label="Pemain audio panduan"]');
+
+    async function assertActiveAudioPlayback(label, expectedSrcFragment, langCode) {
+      await audioBar.waitFor({ state: 'visible' });
+      await page.waitForFunction(
+        () => {
+          const el = document.querySelector('aside audio');
+          return Boolean(el && el.getAttribute('src') && el.readyState >= 1 && Number.isFinite(el.duration) && el.duration > 2);
+        },
+        null,
+        { timeout: 10000 }
+      );
+
+      const audioInfo = await page.evaluate(() => {
+        const bar = document.querySelector('aside[aria-label="Audio brief player"], aside[aria-label="Pemain audio panduan"]');
+        const el = bar?.querySelector('audio');
+        if (!el) return null;
+        return {
+          src: el.getAttribute('src'),
+          currentSrc: el.currentSrc,
+          error: el.error ? el.error.code : null,
+          duration: el.duration,
+          currentTime: el.currentTime,
+          paused: el.paused,
+          barText: bar?.innerText ?? '',
+        };
+      });
+
+      const parsedPathname = audioInfo?.src ? new URL(audioInfo.src, baseUrl).pathname : '';
+      if (!audioInfo || !parsedPathname.endsWith('.mp3') || !audioInfo.src?.includes('?v=')) {
+        fail(`${label}: expected mounted <audio> with /media/audio/...mp3?v=..., got ${JSON.stringify(audioInfo)}`);
+      } else if (expectedSrcFragment && !audioInfo.src.includes(expectedSrcFragment)) {
+        fail(`${label}: expected src containing "${expectedSrcFragment}", got "${audioInfo.src}"`);
+      } else if (!audioInfo.src.includes(`-${langCode}.mp3`)) {
+        fail(`${label}: expected -${langCode}.mp3 track, got "${audioInfo.src}"`);
+      } else if (audioInfo.error !== null) {
+        fail(`${label}: <audio> element error code=${audioInfo.error} for ${audioInfo.src}`);
+      } else if (!(audioInfo.duration > 2)) {
+        fail(`${label}: expected duration > 2s, got ${audioInfo.duration}`);
+      } else if (/Mod Bacaan Berpandu|Guided Reading Mode/i.test(audioInfo.barText)) {
+        fail(`${label}: AudioPlayerBar rendered forbidden Guided Reading Mode text: ${audioInfo.barText}`);
+      } else {
+        const mp3Resp = await page.request.get(new URL(audioInfo.src, baseUrl).toString());
+        const ctype = (mp3Resp.headers()['content-type'] || '').toLowerCase();
+        if (mp3Resp.status() !== 200 || !ctype.includes('audio/mpeg')) {
+          fail(`${label}: HTTP ${mp3Resp.status()} (content-type=${ctype}) for ${audioInfo.src}`);
+        } else {
+          await page.waitForTimeout(300);
+          let curTime = await page.evaluate(() => document.querySelector('aside audio')?.currentTime ?? 0);
+          if (!(curTime > 0)) {
+            const playBtn = audioBar.locator('button[aria-label="Mainkan audio"], button[aria-label="Play audio"]');
+            if (await playBtn.isVisible()) {
+              await playBtn.click();
+            }
+            await page.waitForFunction(
+              () => {
+                const el = document.querySelector('aside audio');
+                return Boolean(el && el.currentTime > 0);
+              },
+              null,
+              { timeout: 5000 }
+            );
+            curTime = await page.evaluate(() => document.querySelector('aside audio')?.currentTime ?? 0);
+          }
+          if (!(curTime > 0)) {
+            fail(`${label}: playback currentTime did not advance > 0 for ${audioInfo.src}`);
+          } else {
+            pass(`${label}: MP3 OK (${audioInfo.src}, HTTP 200 audio/mpeg, dur=${audioInfo.duration.toFixed(1)}s, t=${curTime.toFixed(2)}s)`);
+          }
+        }
+      }
+
+      await audioBar.locator('button[aria-label="Close audio player"], button[aria-label="Tutup pemain audio"]').click();
+      await audioBar.waitFor({ state: 'hidden' });
+    }
+
+    async function verifyAllPagesAudio(langCode) {
+      const isBm = langCode === 'bm';
+      const tag = langCode.toUpperCase();
+
+      // 1. Atlas: Family Brief + Featured Book + MoodCheckInBar
+      await clickDesktopNav('Atlas');
+      await page.locator('main button', { hasText: isBm ? 'Dengar Ringkasan 90s' : 'Listen to 90s Family Brief' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Atlas Family Brief`, 'family-brief', langCode);
+
+      await page.locator('main button', { hasText: isBm ? /^Dengar$/ : /^Listen$/ }).first().click();
+      await assertActiveAudioPlayback(`[${tag}] Atlas Featured Book`, 'book-audio-', langCode);
+
+      await page
+        .locator('main section[aria-labelledby="mood-checkin-heading"] button', {
+          hasText: isBm ? 'Letih / Kurang Tenaga' : 'Tired / Low Energy',
+        })
+        .click();
+      await page
+        .locator('main section[aria-labelledby="mood-checkin-heading"] button', {
+          hasText: isBm ? 'Dengar Ringkasan 90 Saat' : 'Listen to 90s Brief',
+        })
+        .click();
+      await assertActiveAudioPlayback(`[${tag}] Atlas MoodCheckInBar Tired`, 'family-brief', langCode);
+
+      // 2. Mula / Start Here: Curriculum Step 1 + Sacred Wisdom
+      await clickDesktopNav(isBm ? 'Mula' : 'Start');
+      await page.waitForSelector('#curriculum-step-1');
+      await page.locator('main section article button', { hasText: isBm ? 'Dengar langkah' : 'Listen to step' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Start Here Step 1`, 'curriculum-module-step-1', langCode);
+
+      await page
+        .locator('main header div[role="tablist"] button[role="tab"]', {
+          hasText: isBm ? /Ayat & Doa/i : /Verses & Prayers/i,
+        })
+        .click();
+      await page.locator('main article button', { hasText: isBm ? /^Dengar$/ : /^Listen$/ }).first().click();
+      await assertActiveAudioPlayback(`[${tag}] Start Here Sacred Wisdom`, 'wisdom-audio-', langCode);
+
+      // 3. Krisis / Playbooks: Everyday #1 + High-Stakes (#13+)
+      await clickDesktopNav(isBm ? 'Krisis' : 'Playbooks');
+      await page
+        .locator('div[role="tablist"][aria-label*="severity"], div[role="tablist"][aria-label*="Playbook"], div[role="tablist"][aria-label*="Penapis"]')
+        .or(page.locator('main div[role="tablist"]').first())
+        .first()
+        .locator('button[role="tab"]')
+        .first()
+        .click();
+      await page.locator('main nav button').first().click();
+      await page.locator('main article button', { hasText: isBm ? 'Bimbing Saya Sekarang' : 'Talk Me Through This' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Playbooks Everyday #1`, 'playbook-', langCode);
+
+      await page
+        .locator('div[role="tablist"][aria-label="Playbook severity filter"] button[role="tab"]', {
+          hasText: isBm ? /Krisis Berisiko Tinggi/i : /High-Stakes/i,
+        })
+        .click();
+      await page.locator('main nav button').first().click();
+      await page.locator('main article button', { hasText: isBm ? 'Bimbing Saya Sekarang' : 'Talk Me Through This' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Playbooks High-Stakes`, 'playbook-', langCode);
+
+      await page
+        .locator('div[role="tablist"][aria-label="Playbook severity filter"] button[role="tab"]', {
+          hasText: isBm ? /^Semua/i : /^All/i,
+        })
+        .click();
+
+      // 4. Studio: All 5 voice-audio tabs + BreathingResetWidget ambient toggle
+      await clickDesktopNav('Studio');
+      await page.locator('main nav button', { hasText: isBm ? 'Keadaan Otak' : 'Brain State' }).click();
+      await page.locator('main section button', { hasText: isBm ? 'Dengar Panduan Zon Ini' : 'Listen to Zone Guide' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Studio BrainStateLab`, 'brain-zone-', langCode);
+
+      await page.locator('main nav button', { hasText: isBm ? 'Simulator Situasi' : 'Scenario Simulator' }).click();
+      await page.locator('main section div.space-y-2\\.5 button').first().click();
+      await page.locator('main section button', { hasText: isBm ? 'Dengar Skrip' : 'Listen to Script' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Studio ScenarioSimulatorLab`, 'scenario-', langCode);
+
+      await page.locator('main nav button', { hasText: isBm ? 'Roda 7 Teras' : '7-Pillar Wheel' }).click();
+      await page.locator('main section button', { hasText: isBm ? 'Dengar Teras Ini' : 'Listen to Pillar' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Studio TarbiyahWheelLab`, 'tarbiyah-', langCode);
+
+      await page.locator('main nav button', { hasText: isBm ? 'Penterjemah Skrip' : 'Script Translator' }).click();
+      await page.locator('main section button', { hasText: isBm ? 'Dengar Skrip Tenang' : 'Play Calm Script' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Studio ScriptTranslatorLab`, 'script-translator-', langCode);
+
+      await page.locator('main nav button', { hasText: isBm ? 'Emosi, Cinta & Maruah' : 'Emotion, Love & Dignity' }).click();
+      await page.locator('main section button', { hasText: isBm ? 'Konflik & Rampasan Emosi' : 'Conflict & Hijack' }).click();
+      await page.locator('main section button', { hasText: isBm ? 'Dengar Panduan' : /^Listen$/ }).click();
+      await assertActiveAudioPlayback(`[${tag}] Studio LoveEmotion Conflict`, 'neurobiology-conflict-', langCode);
+
+      await page.locator('main section button', { hasText: isBm ? 'Biologi Cinta' : 'Biology of Love' }).click();
+      await page.locator('main section button', { hasText: isBm ? 'Dengar Perbandingan' : 'Listen to Pathway' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Studio LoveEmotion Biology`, 'love-pathway-', langCode);
+
+      await page.locator('main section button', { hasText: isBm ? 'Maruah & Pendidikan Seksual' : 'Modesty & Sex Ed' }).click();
+      await page.locator('main section button', { hasText: isBm ? 'Dengar Panduan Usia' : 'Listen to Stage Guide' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Studio LoveEmotion SexEd`, 'sexed-', langCode);
+
+      await page.locator('main section button', { hasText: isBm ? '10 Perintis Neurobiologi' : '10 Neurobiology Pioneers' }).click();
+      await page
+        .locator(isBm ? 'main section button[aria-label^="Dengar ringkasan"]' : 'main section button[aria-label^="Listen to summary"]')
+        .first()
+        .click();
+      await assertActiveAudioPlayback(`[${tag}] Studio LoveEmotion Pioneer`, 'thinker-', langCode);
+
+      await page.locator('main nav button', { hasText: isBm ? 'Jeda 60s & Bunyi' : '60s Reset & Sound' }).click();
+      const rainBtn = page.locator('main button', { hasText: isBm ? 'Hujan Malam' : 'Night Rain' });
+      await rainBtn.click();
+      const rainPressed = await rainBtn.getAttribute('aria-pressed');
+      if (rainPressed !== 'true') {
+        fail(`[${tag}] BreathingResetWidget ambient sound toggle failed (aria-pressed=${rainPressed})`);
+      } else {
+        pass(`[${tag}] Studio BreathingResetWidget ambient sound toggle activated cleanly`);
+      }
+      await page.locator('main button', { hasText: isBm ? 'Ruang senyap' : 'Silent room' }).first().click();
+
+      // 5. 50 Buku / 50 Books: Card audio + BookDossierView audio
+      await clickDesktopNav(isBm ? '50 Buku' : '50 Books');
+      await page.locator('main button', { hasText: isBm ? /^Dengar$/ : /^Listen$/ }).first().click();
+      await assertActiveAudioPlayback(`[${tag}] Library Card Audio`, 'book-audio-', langCode);
+
+      await page.locator('main button', { hasText: isBm ? 'Buka ringkasan' : 'Open dossier' }).first().click();
+      await page.waitForSelector('main h1');
+      await page.locator('main button', { hasText: isBm ? 'Dengar Ringkasan Audio' : 'Listen to Audio Brief' }).click();
+      await assertActiveAudioPlayback(`[${tag}] BookDossierView Audio`, 'book-audio-', langCode);
+      await page.locator('main button', { hasText: isBm ? 'Kembali ke 50 Buku' : 'Back to 50 Books' }).click();
+
+      // 6. Ibu & Ayah / Parents: Single-parent track audio
+      await clickDesktopNav(isBm ? 'Ibu & Ayah' : 'Parents');
+      await page.locator('#single-parent-companion button', { hasText: isBm ? 'Dengar panduan ini' : 'Listen to track guide' }).click();
+      await assertActiveAudioPlayback(`[${tag}] Parents Single-Parent Track`, 'single-parent-', langCode);
+
+      // 7. Kompas Usia / Age Compass: ALL 6 age stages
+      await clickDesktopNav(isBm ? 'Kompas Usia' : 'Age Compass');
+      const stageTabs = page.locator('main div[role="tablist"]').first().locator('button[role="tab"]');
+      const stageCount = await stageTabs.count();
+      if (stageCount !== VALID_STAGES.length) {
+        fail(`[${tag}] CompassPage expected ${VALID_STAGES.length} stage tabs, got ${stageCount}`);
+      }
+      for (let i = 0; i < stageCount; i++) {
+        await stageTabs.nth(i).click();
+        await page.locator('main button', { hasText: isBm ? 'Dengar Panduan Usia' : 'Listen to Stage Guide' }).click();
+        await assertActiveAudioPlayback(`[${tag}] Compass Stage (${VALID_STAGES[i]})`, `stage-audio-${VALID_STAGES[i]}`, langCode);
+      }
+    }
+
     async function assertLabSvgSize(label) {
       const dims = await page.evaluate(() => {
         const svgs = Array.from(document.querySelectorAll('main svg')).filter((svg) => {
@@ -1266,7 +1662,7 @@ async function runBrowserAudit() {
       }
     }
 
-    // Desktop 1440x900
+    // Desktop 1440x900 (starts in default BM)
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     const titleText = await page.title();
     if (!titleText.includes('Nurtura Atlas') || /Roots\s*&\s*Wings/i.test(titleText) || /\b(Abi|Ummi)\b/.test(titleText)) {
@@ -1274,6 +1670,28 @@ async function runBrowserAudit() {
     } else {
       pass(`Page title verified: "${titleText}"`);
     }
+    const defaultHtmlLang = await page.evaluate(() => document.documentElement.lang);
+    if (defaultHtmlLang !== 'ms') {
+      fail(`Expected default <html lang="ms"> for BM default, got ${defaultHtmlLang}`);
+    } else {
+      pass('Default language verified as BM (<html lang="ms">)');
+    }
+
+    // Exhaustive E2E audio audit across EVERY page in default BM
+    await verifyAllPagesAudio('bm');
+
+    // Switch to EN for full EN audio audit + EN UI/axe/responsive checks
+    await page.locator('header button[aria-label*="English"]').click();
+    const enHtmlLang = await page.evaluate(() => document.documentElement.lang);
+    if (enHtmlLang !== 'en') {
+      fail(`Expected <html lang="en"> after switching to English, got ${enHtmlLang}`);
+    } else {
+      pass('Switched to EN (<html lang="en">)');
+    }
+    await verifyAllPagesAudio('en');
+    await clickDesktopNav('Atlas');
+    await page.evaluate(() => window.scrollTo(0, 0));
+
     await auditScreen('Desktop Atlas (top)', 'desktop-01-atlas-top.png');
 
     await page.evaluate(() => window.scrollTo(0, 900));
@@ -1337,17 +1755,16 @@ async function runBrowserAudit() {
 
     // AudioPlayerBar MP3 test from Atlas
     await page.locator('main button', { hasText: 'Listen to 90s Family Brief' }).click();
-    const audioBar = page.locator('aside[aria-label="Audio brief player"]');
     await audioBar.waitFor({ state: 'visible' });
     const audioInfo = await page.evaluate(async () => {
-      const el = document.querySelector('aside[aria-label="Audio brief player"] audio');
+      const el = document.querySelector('aside[aria-label="Audio brief player"] audio, aside[aria-label="Pemain audio panduan"] audio');
       if (!el) return null;
       return { src: el.getAttribute('src'), currentSrc: el.currentSrc, error: el.error ? el.error.code : null };
     });
-    if (!audioInfo || !audioInfo.src?.endsWith('.mp3') || audioInfo.error !== null) {
+    if (!audioInfo || !audioInfo.src || !new URL(audioInfo.src, baseUrl).pathname.endsWith('.mp3') || audioInfo.error !== null) {
       fail(`AudioPlayerBar expected real MP3 <audio> without error, got ${JSON.stringify(audioInfo)}`);
     } else {
-      const mp3Resp = await page.request.get(`${baseUrl}${audioInfo.src}`);
+      const mp3Resp = await page.request.get(new URL(audioInfo.src, baseUrl).toString());
       if (mp3Resp.status() !== 200) {
         fail(`AudioPlayerBar MP3 HTTP ${mp3Resp.status()} for ${audioInfo.src}`);
       } else {
@@ -1416,6 +1833,40 @@ async function runBrowserAudit() {
       fail(`Start Here default expected 1 focused step article, got ${initialStepArticles}`);
     } else {
       pass('Start Here focuses 1 step card by default (no 16-card scroll clutter)');
+    }
+
+    // CuratedVideoSection check on Start Here Step 1 (all 3 tradition filters + click-to-load iframe + close)
+    const startVideoSection = page.locator('[data-curated-videos="step-1-understand-yourself-first"]');
+    await startVideoSection.waitFor({ state: 'visible' });
+    const startFilterTabs = startVideoSection.locator('div[role="tablist"] button[role="tab"]');
+    const startFilterCount = await startFilterTabs.count();
+    const startFilterText = await startVideoSection.locator('div[role="tablist"]').innerText();
+    if (
+      startFilterCount !== 4 ||
+      !startFilterText.includes('All 3 Traditions') ||
+      !startFilterText.includes('Brain & Developmental Science') ||
+      !startFilterText.includes('Practical Global Craft') ||
+      !startFilterText.includes('Islamic Tarbiyah & Prophetic Wisdom')
+    ) {
+      fail(`Start Here CuratedVideoSection expected 4 tradition filter tabs, got count=${startFilterCount} (${startFilterText})`);
+    } else if ((await startVideoSection.locator('iframe').count()) !== 0) {
+      fail('Start Here CuratedVideoSection mounted an <iframe> before clicking Play here');
+    } else {
+      await startVideoSection.locator('button', { hasText: 'Play here' }).first().click();
+      const startIframe = startVideoSection.locator('iframe[src*="youtube-nocookie.com/embed/"]');
+      await startIframe.waitFor({ state: 'visible' });
+      const startIframeTitle = (await startIframe.getAttribute('title')) || '';
+      if (!startIframeTitle.trim()) {
+        fail('Start Here CuratedVideoSection iframe missing non-empty title attribute');
+      } else {
+        pass(`Start Here CuratedVideoSection mounted YouTube theater iframe cleanly ("${startIframeTitle.slice(0, 48)}")`);
+      }
+      await startVideoSection.locator('button', { hasText: 'Close player' }).click();
+      if ((await startVideoSection.locator('iframe').count()) !== 0) {
+        fail('Start Here CuratedVideoSection iframe did not unmount after Close player');
+      } else {
+        pass('Start Here CuratedVideoSection closed theater player cleanly');
+      }
     }
 
     // Listen to step -> assert real MP3 loads + segment stays 1 (no 1/4 -> 4/4 silent skip)
@@ -1577,6 +2028,30 @@ async function runBrowserAudit() {
 
     // Age Compass (via More dropdown at 1440px)
     await clickDesktopNav('Age Compass');
+    const compassVideoSection = page.locator('[data-curated-videos]').first();
+    await compassVideoSection.waitFor({ state: 'visible' });
+    const compassTabCount = await compassVideoSection.locator('div[role="tablist"] button[role="tab"]').count();
+    if (compassTabCount !== 4) {
+      fail(`CompassPage CuratedVideoSection expected 4 tradition filter tabs, got ${compassTabCount}`);
+    } else if ((await compassVideoSection.locator('iframe').count()) !== 0) {
+      fail('CompassPage CuratedVideoSection mounted an <iframe> before clicking Play here');
+    } else {
+      await compassVideoSection.locator('button', { hasText: 'Play here' }).first().click();
+      const compassIframe = compassVideoSection.locator('iframe[src*="youtube-nocookie.com/embed/"]');
+      await compassIframe.waitFor({ state: 'visible' });
+      const compassIframeTitle = (await compassIframe.getAttribute('title')) || '';
+      if (!compassIframeTitle.trim()) {
+        fail('CompassPage CuratedVideoSection iframe missing non-empty title attribute');
+      } else {
+        pass(`CompassPage CuratedVideoSection mounted YouTube theater iframe cleanly ("${compassIframeTitle.slice(0, 48)}")`);
+      }
+      await compassVideoSection.locator('button', { hasText: 'Close player' }).click();
+      if ((await compassVideoSection.locator('iframe').count()) !== 0) {
+        fail('CompassPage CuratedVideoSection iframe did not unmount after Close player');
+      } else {
+        pass('CompassPage CuratedVideoSection closed theater player cleanly');
+      }
+    }
     await auditScreen('Desktop Age Compass', 'desktop-09-compass.png');
 
     // Playbooks + Newborn Sleep Exhaustion regression + 2 AM Rescue + High-Stakes (6)
@@ -1593,15 +2068,44 @@ async function runBrowserAudit() {
     await auditScreen('Desktop Playbooks 2AM Rescue', 'desktop-10-playbooks-rescue.png');
     await page.locator('main button', { hasText: /Full 3-Pillar View/i }).first().click();
     await page.locator('#playbook-age-filter').selectOption('all');
+
+    const playbookVideoSection = page.locator('main article [data-curated-videos]').first();
+    await playbookVideoSection.waitFor({ state: 'visible' });
+    const pbTabCount = await playbookVideoSection.locator('div[role="tablist"] button[role="tab"]').count();
+    const pbCardCount = await playbookVideoSection.locator('button', { hasText: 'Play here' }).count();
+    if (pbTabCount !== 4 || pbCardCount !== 3) {
+      fail(`PlaybooksPage CuratedVideoSection expected 4 tabs and 3 cards, got tabs=${pbTabCount}, cards=${pbCardCount}`);
+    } else if ((await playbookVideoSection.locator('iframe').count()) !== 0) {
+      fail('PlaybooksPage CuratedVideoSection mounted an <iframe> before clicking Play here');
+    } else {
+      await playbookVideoSection.locator('button', { hasText: 'Play here' }).first().click();
+      const pbIframe = playbookVideoSection.locator('iframe[src*="youtube-nocookie.com/embed/"]');
+      await pbIframe.waitFor({ state: 'visible' });
+      await playbookVideoSection.locator('button', { hasText: 'Close player' }).click();
+      if ((await playbookVideoSection.locator('iframe').count()) !== 0) {
+        fail('PlaybooksPage CuratedVideoSection iframe did not unmount after Close player');
+      } else {
+        pass('PlaybooksPage CuratedVideoSection verified (4 tabs, 3 cards, lazy iframe mount & close)');
+      }
+    }
+
     await auditScreen('Desktop Playbooks Full', 'desktop-11-playbooks.png');
 
     await page.locator('div[role="tablist"][aria-label="Playbook severity filter"] button[role="tab"]', { hasText: /High-Stakes/i }).click();
     const highStakesButtons = await page.locator('main nav button').count();
     const highStakesListText = await page.locator('main nav').innerText();
-    if (highStakesButtons !== 6 || !/Vape|Drugs/i.test(highStakesListText) || !/Bullying/i.test(highStakesListText)) {
-      fail(`Playbooks High-Stakes Crisis filter expected 6 crisis playbooks incl. Drugs/Vape & Bullying, got count=${highStakesButtons}`);
+    const highStakesVideoSection = page.locator('main article [data-curated-videos]').first();
+    await highStakesVideoSection.waitFor({ state: 'visible' });
+    const highStakesVideoCards = await highStakesVideoSection.locator('button', { hasText: 'Play here' }).count();
+    if (
+      highStakesButtons !== 6 ||
+      !/Vape|Drugs/i.test(highStakesListText) ||
+      !/Bullying/i.test(highStakesListText) ||
+      highStakesVideoCards !== 3
+    ) {
+      fail(`Playbooks High-Stakes Crisis filter expected 6 crisis playbooks incl. Drugs/Vape & Bullying and 3 curated videos, got count=${highStakesButtons}, videos=${highStakesVideoCards}`);
     } else {
-      pass('Playbooks High-Stakes Crisis filter verified (6 crisis playbooks incl. Drugs/Vape & Bullying)');
+      pass('Playbooks High-Stakes Crisis filter verified (6 crisis playbooks incl. Drugs/Vape & Bullying + 3 curated videos)');
     }
     await auditScreen('Desktop Playbooks High-Stakes Crisis', 'desktop-11b-playbooks-high-stakes.png');
     await page.locator('div[role="tablist"][aria-label="Playbook severity filter"] button[role="tab"]', { hasText: /^All/i }).click();

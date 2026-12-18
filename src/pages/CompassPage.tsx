@@ -1,8 +1,16 @@
 import { Headphones } from 'lucide-react';
-import type { AgeStageGuide, AgeStageId, BookEntry, Lang } from '../types/parenting';
+import type {
+  AgeStageGuide,
+  AgeStageId,
+  BookEntry,
+  FamilyProfile,
+  Lang,
+} from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
 import { BROLL_VIDEOS } from '../data/mediaCatalog';
+import { STAGE_VIDEOS } from '../data/videoCatalog';
 import { UI_COPY, t } from '../data/uiCopy';
+import { CuratedVideoSection } from '../components/CuratedVideoSection';
 import { MediaHeroBanner } from '../components/MediaHeroBanner';
 import { ScriptPair } from '../components/ScriptPair';
 import { getPillarColorVar } from '../components/pillarMeta';
@@ -43,20 +51,24 @@ export function buildStageAudioTrack(stage: AgeStageGuide): AudioTrack {
 
 export function CompassPage({
   lang,
+  profile,
   stages,
   selectedStageId,
   onSelectStage,
   booksByNumber,
   onSelectBook,
   onPlayAudio,
+  onStopAudio,
 }: {
   lang: Lang;
+  profile: FamilyProfile;
   stages: AgeStageGuide[];
   selectedStageId: AgeStageId;
   onSelectStage: (stageId: AgeStageId) => void;
   booksByNumber: Map<number, BookEntry>;
   onSelectBook: (bookNumber: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
+  onStopAudio?: () => void;
 }) {
   const activeStage =
     stages.find((s) => s.id === selectedStageId) ?? stages[0];
@@ -218,6 +230,16 @@ export function CompassPage({
             ))}
           </div>
         </div>
+
+        <CuratedVideoSection
+          videos={STAGE_VIDEOS[activeStage.id] ?? []}
+          contextKey={activeStage.id}
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          booksByNumber={booksByNumber}
+          onSelectBook={onSelectBook}
+          onBeforePlay={onStopAudio}
+        />
 
         <div>
           <h3 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
