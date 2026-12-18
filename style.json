@@ -1,0 +1,109 @@
+{
+  "schema_version": "7-layer-v1",
+  "surface_classification": "reference-atlas-tool",
+  "taste_dials": {
+    "variance": "low-medium",
+    "motion": "subtle-editorial",
+    "density": "calm-structured"
+  },
+  "layer_1_palette": {
+    "dominance_pct": {
+      "canvas_limestone": 68,
+      "elevated_paper": 20,
+      "botanical_ink": 9,
+      "terracotta_accent": 3
+    },
+    "daylight": {
+      "bg_canvas": "#F6F3EC",
+      "bg_elevated": "#FDFBF7",
+      "bg_recess": "#EDE8DC",
+      "border_hairline": "#DDD6C7",
+      "border_strong": "#C5BCA8",
+      "ink_primary": "#1A211E",
+      "ink_secondary": "#434D48",
+      "ink_muted": "#5C6661",
+      "accent_primary": "#A63F1E",
+      "accent_soft": "#F3E5DE",
+      "pillar_science": "#244C60",
+      "pillar_practice": "#8C511F",
+      "pillar_islamic": "#1E5A47"
+    },
+    "evening": {
+      "bg_canvas": "#151816",
+      "bg_elevated": "#1D211E",
+      "bg_recess": "#242925",
+      "border_hairline": "#2F3631",
+      "border_strong": "#434D46",
+      "ink_primary": "#EDE9E0",
+      "ink_secondary": "#C4BEB2",
+      "ink_muted": "#9A9589",
+      "accent_primary": "#E07A56",
+      "accent_soft": "#2D211C",
+      "pillar_science": "#7CB2CC",
+      "pillar_practice": "#D9A16C",
+      "pillar_islamic": "#6EB89F"
+    },
+    "banned_hues": [
+      "neon-purple",
+      "electric-indigo",
+      "cyber-cyan",
+      "pastel-rainbow-gradients"
+    ]
+  },
+  "layer_2_typography": {
+    "display_family": "Newsreader Variable",
+    "body_family": "Plus Jakarta Sans Variable",
+    "arabic_family": "Amiri",
+    "prose_measure_ch": "68ch",
+    "min_above_fold_px": 13,
+    "body_sizes_below_hero": 3,
+    "numeric_variant": "tabular-nums"
+  },
+  "layer_3_surface_and_borders": {
+    "carrying_material": "warm-limestone-paper",
+    "border_style": "1px hairline rule",
+    "radius_px": {
+      "control": 6,
+      "panel": 8,
+      "sheet": 10
+    },
+    "shadow_model": "elevation-by-tonal-step-not-heavy-blur"
+  },
+  "layer_4_spatial_layout": {
+    "max_container_px": 1240,
+    "overflow_x": "clip",
+    "grid_track_floor": "minmax(0, 1fr)",
+    "card_nesting_max_depth": 1,
+    "calm_asymmetry": "editorial-index-with-sticky-reading-rail"
+  },
+  "layer_5_motion": {
+    "allowed_properties": ["transform", "opacity", "color", "border-color"],
+    "fast_ms": 180,
+    "panel_ms": 280,
+    "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "reduced_motion_respect": true
+  },
+  "layer_6_component_grammar": {
+    "must_preserve": [
+      "editorial-book-index-rows",
+      "three-pillar-comparative-columns",
+      "in-the-moment-script-pair-instead-vs-say",
+      "calm-command-palette-ctrl-k",
+      "persistent-family-field-notes-drawer"
+    ],
+    "never_do": [
+      "em-dash-characters",
+      "decorative-badges-pills-chips",
+      "50-50-split-hero",
+      "bottom-kpi-strips",
+      "card-in-card-nesting",
+      "01-02-03-decorative-numbers",
+      "raw-hex-in-tsx",
+      "100vw-or-overflow-x-hidden",
+      "transition-all"
+    ]
+  },
+  "layer_7_seed": {
+    "style_prompt_seed": "Warm archival limestone manuscript and botanical ink reference library, quiet high-contrast editorial typography in Newsreader and Plus Jakarta Sans, bilingual English and Bahasa Melayu parenting synthesis with clear pillar rules and calm nocturnal Evening Lamp mode."
+  }
+}

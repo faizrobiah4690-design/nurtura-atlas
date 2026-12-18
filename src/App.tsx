@@ -1,0 +1,470 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
+import type {
+  AgeStageId,
+  BookEntry,
+  CrisisPlaybook,
+  Lang,
+  Pillar,
+  SingleParentTrack,
+  StudioTab,
+} from './types/parenting';
+import type { AudioTrack } from './audio/speechEngine';
+import { ALL_BOOKS, getBookByNumber } from './data/books';
+import { AGE_STAGES } from './data/stages';
+import { CRISIS_PLAYBOOKS } from './data/playbooks';
+import { CONVERGENCE_LAWS } from './data/convergence';
+import { ABI_UMMI_GUIDE } from './data/abiUmmi';
+import { NEUROBIOLOGY_THINKERS, SEX_ED_STAGES } from './data/neurobiologyLove';
+import { MEDIA_CREDITS_LINE } from './data/mediaCatalog';
+import type { SharePosterPayload } from './data/sharePosterCopy';
+import { UI_COPY, t, type AppView } from './data/uiCopy';
+import { useFieldNotes, useLocalStorageState } from './hooks/usePersistentState';
+import { useFamilyProfile } from './hooks/useFamilyProfile';
+import { useLearningMomentum } from './hooks/useLearningMomentum';
+import { TopNav } from './components/TopNav';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { BookDossierView } from './components/BookDossierView';
+import { CommandPalette } from './components/CommandPalette';
+import { FieldNotesDrawer } from './components/FieldNotesDrawer';
+import { FamilyProfileModal } from './components/FamilyProfileModal';
+import { AudioPlayerBar } from './components/AudioPlayerBar';
+import { SharePosterModal } from './components/SharePosterModal';
+import { AtlasPage } from './pages/AtlasPage';
+import { StartHerePage } from './pages/StartHerePage';
+import { StudioPage } from './pages/StudioPage';
+import { CompassPage } from './pages/CompassPage';
+import { PlaybooksPage } from './pages/PlaybooksPage';
+import { LibraryPage } from './pages/LibraryPage';
+import { AbiUmmiPage } from './pages/AbiUmmiPage';
+import { ConvergencePage } from './pages/ConvergencePage';
+
+export function App() {
+  const [lang, setLang] = useLocalStorageState<Lang>('abi-ummi-lang-v1', 'en');
+  const [theme, setTheme] = useLocalStorageState<'daylight' | 'evening'>(
+    'abi-ummi-theme-v1',
+    'daylight'
+  );
+  const [activeView, setActiveView] = useState<AppView>('atlas');
+  const [studioTab, setStudioTab] = useState<StudioTab>('brain');
+  const [selectedBookNumber, setSelectedBookNumber] = useState<number | null>(null);
+  const [selectedStageId, setSelectedStageId] = useState<AgeStageId>(
+    AGE_STAGES[0]?.id ?? 'newborn'
+  );
+  const [selectedPlaybookId, setSelectedPlaybookId] = useState<string>(
+    CRISIS_PLAYBOOKS[0]?.id ?? ''
+  );
+  const [selectedSingleParentTrackId, setSelectedSingleParentTrackId] =
+    useState<SingleParentTrack['id'] | null>(null);
+  const [selectedPillar, setSelectedPillar] = useState<Pillar | 'all'>('all');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [activeTrack, setActiveTrack] = useState<AudioTrack | null>(null);
+  const [activePoster, setActivePoster] = useState<SharePosterPayload | null>(null);
+
+  const {
+    profile,
+    activeChild,
+    saveProfile,
+    setActiveChild,
+    resetProfile,
+  } = useFamilyProfile();
+
+  const {
+    notes,
+    addNote,
+    removeNote,
+    isBookSaved,
+    isPlaybookSaved,
+  } = useFieldNotes();
+
+  const momentum = useLearningMomentum();
+
+  const booksByNumber = useMemo(() => {
+    const map = new Map<number, BookEntry>();
+    for (const book of ALL_BOOKS) {
+      map.set(book.number, book);
+    }
+    return map;
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
+  }, [lang]);
+
+  useEffect(() => {
+    if (theme === 'evening') {
+      document.documentElement.setAttribute('data-theme', 'evening');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    if (activeChild) {
+      setSelectedStageId(activeChild.stage);
+    }
+  }, [activeChild]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const navigateView = useCallback((view: AppView) => {
+    setSelectedBookNumber(null);
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const openStudioTab = useCallback((tab: StudioTab) => {
+    setSelectedBookNumber(null);
+    setStudioTab(tab);
+    setActiveView('studio');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const openBookDossier = useCallback(
+    (bookNumber: number) => {
+      momentum.recordBook(bookNumber);
+      setSelectedBookNumber(bookNumber);
+    },
+    [momentum]
+  );
+
+  const openPillarLibrary = useCallback((pillar: Pillar) => {
+    setSelectedBookNumber(null);
+    setSelectedPillar(pillar);
+    setActiveView('library');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const openStage = useCallback((stageId: AgeStageId) => {
+    setSelectedBookNumber(null);
+    setSelectedStageId(stageId);
+    setActiveView('compass');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const openPlaybook = useCallback((playbookId: string) => {
+    setSelectedBookNumber(null);
+    setSelectedPlaybookId(playbookId);
+    setActiveView('playbooks');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const openSingleParentTrack = useCallback((trackId: SingleParentTrack['id']) => {
+    setSelectedBookNumber(null);
+    setSelectedSingleParentTrackId(trackId);
+    setActiveView('abi-ummi');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleSaveBook = useCallback(
+    (book: BookEntry) => {
+      addNote({
+        kind: 'book',
+        title: `#${book.number} ${book.title}`,
+        body: t(book.oneLineEssence, lang),
+        bookNumber: book.number,
+      });
+    },
+    [addNote, lang]
+  );
+
+  const handleSavePlaybook = useCallback(
+    (playbook: CrisisPlaybook) => {
+      addNote({
+        kind: 'playbook',
+        title: t(playbook.title, lang),
+        body: t(playbook.urgencyNote, lang),
+        playbookId: playbook.id,
+      });
+    },
+    [addNote, lang]
+  );
+
+  const handleSavePrompt = useCallback(
+    (promptText: string) => {
+      addNote({
+        kind: 'prompt',
+        title: lang === 'bm' ? 'Refleksi Ibu & Ayah' : 'Parent Reflection',
+        body: promptText,
+      });
+      setNotesOpen(true);
+    },
+    [addNote, lang]
+  );
+
+  const activeBook =
+    selectedBookNumber !== null ? getBookByNumber(selectedBookNumber) : undefined;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--on-accent)]"
+      >
+        {lang === 'bm' ? 'Langkau ke kandungan utama' : 'Skip to main content'}
+      </a>
+
+      <TopNav
+        activeView={activeView}
+        onNavigate={navigateView}
+        lang={lang}
+        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'bm' : 'en'))}
+        theme={theme}
+        onToggleTheme={() =>
+          setTheme((prev) => (prev === 'daylight' ? 'evening' : 'daylight'))
+        }
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenNotes={() => setNotesOpen(true)}
+        onOpenProfile={() => setProfileOpen(true)}
+        profile={profile}
+        activeChild={activeChild}
+        notesCount={notes.length}
+      />
+
+      <main id="main-content" className="flex-1">
+        {activeBook ? (
+          <BookDossierView
+            book={activeBook}
+            lang={lang}
+            profile={profile}
+            onClose={() => setSelectedBookNumber(null)}
+            onSelectBook={openBookDossier}
+            totalBooks={ALL_BOOKS.length}
+            isSaved={isBookSaved(activeBook.number)}
+            onSaveBook={handleSaveBook}
+            onPlayAudio={setActiveTrack}
+            onSharePoster={setActivePoster}
+          />
+        ) : activeView === 'atlas' ? (
+          <AtlasPage
+            lang={lang}
+            profile={profile}
+            activeChild={activeChild}
+            books={ALL_BOOKS}
+            stages={AGE_STAGES}
+            playbooks={CRISIS_PLAYBOOKS}
+            laws={CONVERGENCE_LAWS}
+            momentumState={momentum.state}
+            onAbsorbInsight={momentum.recordInsight}
+            onSaveInsightNote={(title, body, bookNumber) =>
+              addNote({
+                kind: bookNumber !== undefined ? 'book' : 'note',
+                title,
+                body,
+                bookNumber,
+              })
+            }
+            onSharePoster={setActivePoster}
+            onNavigate={navigateView}
+            onOpenStudioTab={openStudioTab}
+            onOpenProfile={() => setProfileOpen(true)}
+            onSelectActiveChild={setActiveChild}
+            onOpenPillarLibrary={openPillarLibrary}
+            onSelectStage={openStage}
+            onSelectPlaybook={openPlaybook}
+            onSelectBook={openBookDossier}
+            onPlayAudio={setActiveTrack}
+          />
+        ) : activeView === 'start' ? (
+          <StartHerePage
+            lang={lang}
+            profile={profile}
+            booksByNumber={booksByNumber}
+            playbooks={CRISIS_PLAYBOOKS}
+            onSelectBook={openBookDossier}
+            onOpenPlaybook={openPlaybook}
+            onOpenStudioTab={openStudioTab}
+            onPlayAudio={setActiveTrack}
+            onSharePoster={setActivePoster}
+            onStepCompleted={momentum.recordCurriculumStep}
+          />
+        ) : activeView === 'studio' ? (
+          <StudioPage
+            lang={lang}
+            profile={profile}
+            activeChild={activeChild}
+            initialTab={studioTab}
+            onOpenBook={openBookDossier}
+            onPlayAudio={setActiveTrack}
+            onOpenProfile={() => setProfileOpen(true)}
+          />
+        ) : activeView === 'compass' ? (
+          <CompassPage
+            lang={lang}
+            stages={AGE_STAGES}
+            selectedStageId={selectedStageId}
+            onSelectStage={setSelectedStageId}
+            booksByNumber={booksByNumber}
+            onSelectBook={openBookDossier}
+            onPlayAudio={setActiveTrack}
+          />
+        ) : activeView === 'playbooks' ? (
+          <PlaybooksPage
+            lang={lang}
+            profile={profile}
+            activeChild={activeChild}
+            playbooks={CRISIS_PLAYBOOKS}
+            helplines={ABI_UMMI_GUIDE.singleParentGuide.helplines}
+            selectedPlaybookId={selectedPlaybookId}
+            onSelectPlaybook={setSelectedPlaybookId}
+            booksByNumber={booksByNumber}
+            onSelectBook={openBookDossier}
+            isPlaybookSaved={isPlaybookSaved}
+            onSavePlaybook={handleSavePlaybook}
+            onPlayAudio={setActiveTrack}
+            onSharePoster={setActivePoster}
+            onOpenStudioReset={() => openStudioTab('reset')}
+            onOpenHelplines={() => {
+              setSelectedBookNumber(null);
+              setActiveView('abi-ummi');
+              window.setTimeout(() => {
+                document
+                  .getElementById('crisis-helplines')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }, 80);
+            }}
+          />
+        ) : activeView === 'library' ? (
+          <LibraryPage
+            lang={lang}
+            profile={profile}
+            books={ALL_BOOKS}
+            selectedPillar={selectedPillar}
+            onSelectPillar={setSelectedPillar}
+            onSelectBook={openBookDossier}
+            onPlayAudio={setActiveTrack}
+          />
+        ) : activeView === 'abi-ummi' ? (
+          <AbiUmmiPage
+            lang={lang}
+            profile={profile}
+            guide={ABI_UMMI_GUIDE}
+            booksByNumber={booksByNumber}
+            initialTrackId={selectedSingleParentTrackId}
+            onSelectBook={openBookDossier}
+            onSavePrompt={handleSavePrompt}
+            onPlayAudio={setActiveTrack}
+          />
+        ) : (
+          <ConvergencePage
+            lang={lang}
+            laws={CONVERGENCE_LAWS}
+            booksByNumber={booksByNumber}
+            onSelectBook={openBookDossier}
+          />
+        )}
+      </main>
+
+      <footer
+        className={`border-t border-[var(--border-hairline)] bg-[var(--bg-recess)] px-4 py-6 sm:px-6 ${
+          activeTrack ? 'pb-44 lg:pb-28' : 'pb-24 lg:pb-8'
+        }`}
+      >
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-2 text-sm text-[var(--ink-secondary)]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p>{t(UI_COPY.footer.note, lang)}</p>
+            <p className="tabular-nums text-[var(--ink-muted)]">
+              {ALL_BOOKS.length} {t(UI_COPY.library.booksUnit, lang)}
+            </p>
+          </div>
+          <p className="text-[13px] text-[var(--ink-muted)]">
+            {t(MEDIA_CREDITS_LINE, lang)}
+          </p>
+        </div>
+      </footer>
+
+      <MobileBottomNav
+        activeView={activeView}
+        onNavigate={navigateView}
+        lang={lang}
+      />
+
+      {momentum.toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed right-4 z-40 flex max-w-sm items-start justify-between gap-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3 shadow-lg ${
+            activeTrack ? 'bottom-40 lg:bottom-24' : 'bottom-20 lg:bottom-6'
+          }`}
+        >
+          <p className="text-sm font-medium leading-snug text-[var(--ink-primary)]">
+            {t(momentum.toast.text, lang)}
+          </p>
+          <button
+            type="button"
+            onClick={momentum.dismissToast}
+            aria-label={t(UI_COPY.controls.dismissToast, lang)}
+            className="shrink-0 rounded p-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      <AudioPlayerBar
+        track={activeTrack}
+        lang={lang}
+        onClose={() => setActiveTrack(null)}
+        onOpenBook={openBookDossier}
+      />
+
+      <SharePosterModal
+        payload={activePoster}
+        lang={lang}
+        onClose={() => setActivePoster(null)}
+      />
+
+      <FamilyProfileModal
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        lang={lang}
+        profile={profile}
+        onSave={saveProfile}
+        onReset={resetProfile}
+      />
+
+      <CommandPalette
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        lang={lang}
+        books={ALL_BOOKS}
+        playbooks={CRISIS_PLAYBOOKS}
+        stages={AGE_STAGES}
+        laws={CONVERGENCE_LAWS}
+        thinkers={NEUROBIOLOGY_THINKERS}
+        sexEdStages={SEX_ED_STAGES}
+        singleParentTracks={ABI_UMMI_GUIDE.singleParentGuide.tracks}
+        onSelectBook={openBookDossier}
+        onSelectPlaybook={openPlaybook}
+        onSelectSingleParentTrack={openSingleParentTrack}
+        onSelectStage={openStage}
+        onSelectConvergence={() => navigateView('convergence')}
+        onSelectNeurobiology={() => openStudioTab('neurobiology')}
+      />
+
+      <FieldNotesDrawer
+        open={notesOpen}
+        onClose={() => setNotesOpen(false)}
+        lang={lang}
+        notes={notes}
+        onAddNote={addNote}
+        onRemoveNote={removeNote}
+        onOpenBook={openBookDossier}
+        onOpenPlaybook={openPlaybook}
+      />
+    </div>
+  );
+}
+
+export default App;
