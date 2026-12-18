@@ -23,7 +23,7 @@ npm run build
 node scripts/verify-app.mjs --no-browser
 ```
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare
 ```powershell
-npx wrangler pages deploy dist --project-name nurtura-atlas --branch main
+npx wrangler deploy
 ```
