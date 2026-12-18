@@ -7,6 +7,9 @@
 /media/*
   Cache-Control: public, max-age=604800
 
+/og-preview-my.jpg
+  Cache-Control: public, max-age=86400
+
 /og-preview.jpg
   Cache-Control: public, max-age=86400
 

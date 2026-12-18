@@ -40,7 +40,7 @@ import { AbiUmmiPage } from './pages/AbiUmmiPage';
 import { ConvergencePage } from './pages/ConvergencePage';
 
 export function App() {
-  const [lang, setLang] = useLocalStorageState<Lang>('abi-ummi-lang-v1', 'en');
+  const [lang, setLang] = useLocalStorageState<Lang>('nurtura-lang-v2', 'bm');
   const [theme, setTheme] = useLocalStorageState<'daylight' | 'evening'>(
     'abi-ummi-theme-v1',
     'daylight'
@@ -90,7 +90,18 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const paramLang = new URLSearchParams(window.location.search).get('lang');
+    if (paramLang === 'en' || paramLang === 'bm') {
+      setLang(paramLang);
+    }
+  }, [setLang]);
+
+  useEffect(() => {
     document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
+    document.title =
+      lang === 'bm'
+        ? 'Nurtura Atlas | Kurikulum & Atlas Keibubapaan 50 Buku'
+        : 'Nurtura Atlas | Living Parenting Curriculum & 50-Book Atlas';
   }, [lang]);
 
   useEffect(() => {
