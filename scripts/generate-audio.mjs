@@ -19,10 +19,16 @@ const CONCURRENCY = 3;
 const MIN_BYTES = 8 * 1024;
 
 const GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+const GEMINI38_TTS_MODEL = 'gemini-3.8-flash-tts';
 const GEMINI_VOICE = 'Sadaltager';
 const GEMINI_MIN_BYTES = 15 * 1024;
 const GEMINI_MANIFEST_PATH = path.join(SCRATCH_DIR, 'sadaltager-manifest.json');
 const GEMINI_PACING_MS = 3500;
+
+const GEMINI38_STYLE = {
+  bm: 'Warm, unhurried, heartfelt Malaysian (Kuala Lumpur) parenting mentor speaking standard conversational KL Malay (Malaysian Malay, strictly NOT Indonesian) calmly with a close friend, gentle natural micro-pauses, soft compassionate cadence, dry close-mic studio vocal, zero background music, never upbeat or preachy.',
+  en: 'Warm, unhurried, compassionate parenting mentor speaking calmly with a close friend, gentle natural micro-pauses, soft grounded cadence, dry close-mic studio vocal, zero background music, never upbeat or preachy.',
+};
 
 const GEMINI_STYLE_PREFIX = {
   bm: 'Dry close-mic studio vocal ONLY, strictly ZERO background music, ZERO ambient sound, ZERO room hum. Speak as a warm, unhurried, heartfelt Malaysian (Kuala Lumpur) parenting mentor sharing practical wisdom calmly with a close friend (santai dan sopan, standard conversational KL Malay without regional dialect), gentle natural micro-pauses, soft compassionate cadence, never upbeat, never radio broadcaster, never preachy. Speak ONLY the exact text provided with zero added greetings or extra words:',
@@ -325,6 +331,7 @@ async function runPool(jobs, concurrency) {
 function parseCliArgs(argv) {
   const opts = {
     engine: 'edge-tts',
+    model: '',
     lang: 'all',
     only: '',
     force: false,
@@ -332,6 +339,7 @@ function parseCliArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--engine') opts.engine = (argv[++i] ?? 'edge-tts').toLowerCase();
+    else if (a === '--model') opts.model = argv[++i] ?? '';
     else if (a === '--lang') opts.lang = (argv[++i] ?? 'all').toLowerCase();
     else if (a === '--only') opts.only = argv[++i] ?? '';
     else if (a === '--force') opts.force = true;
@@ -422,12 +430,83 @@ async function callGeminiSadaltager({ apiKey, lang, text }) {
   };
 }
 
+async function callGemini38Sadaltager({ apiKey, model, lang, text }) {
+  const style = GEMINI38_STYLE[lang] ?? GEMINI38_STYLE.bm;
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+  const body = {
+    model,
+    input: [
+      {
+        type: 'user_input',
+        content: [
+          {
+            type: 'text',
+            text,
+            annotations: [{ type: 'speech_metadata', style }],
+          },
+        ],
+      },
+    ],
+    response_format: { type: 'audio' },
+    generation_config: {
+      speech_config: [{ voice: GEMINI_VOICE }],
+    },
+  };
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey,
+    },
+    body: JSON.stringify(body),
+  });
+  const raw = await res.text();
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status} from ${model}: ${raw.slice(0, 400)}`);
+    err.status = res.status;
+    err.rawBody = raw;
+    throw err;
+  }
+
+  const json = JSON.parse(raw);
+  let audioBlock = null;
+  if (Array.isArray(json?.steps)) {
+    for (const step of json.steps) {
+      if (step?.type !== 'model_output' || !Array.isArray(step.content)) continue;
+      for (const item of step.content) {
+        if (item?.type === 'audio' && item?.data) {
+          audioBlock = item;
+        }
+      }
+    }
+  }
+  if (!audioBlock && json?.output_audio?.data) {
+    audioBlock = json.output_audio;
+  }
+  if (!audioBlock && Array.isArray(json?.outputs)) {
+    for (const item of json.outputs) {
+      if (item?.type === 'audio' && item?.data) {
+        audioBlock = item;
+      }
+    }
+  }
+  if (!audioBlock?.data) {
+    throw new Error(`No audio output returned from ${model}: ${raw.slice(0, 350)}`);
+  }
+
+  return {
+    mimeType: audioBlock.mime_type || audioBlock.mimeType || 'audio/wav',
+    buffer: Buffer.from(audioBlock.data, 'base64'),
+  };
+}
+
 function isHardDailyQuotaError(err) {
   const msg = `${err?.message ?? ''} ${err?.rawBody ?? ''}`;
   return /PerDay|daily|GenerateRequestsPerDay/i.test(msg);
 }
 
-async function generateOneGemini(job, apiKey, manifest, force) {
+async function generateOneGemini(job, apiKey, manifest, { force, engine, model }) {
   const { trackId, lang, text } = job;
   const key = `${trackId}-${lang}`;
   const outMp3Path = path.join(AUDIO_OUT_DIR, `${key}.mp3`);
@@ -439,20 +518,25 @@ async function generateOneGemini(job, apiKey, manifest, force) {
     }
   }
 
-  const tmpRaw = path.join(SCRATCH_DIR, `${key}-raw.pcm`);
+  const tmpRawPcm = path.join(SCRATCH_DIR, `${key}-raw.pcm`);
+  const tmpRawWav = path.join(SCRATCH_DIR, `${key}-raw.wav`);
   const tmpMp3 = path.join(SCRATCH_DIR, `${key}-tmp.mp3`);
   const waitDelays = [15000, 35000];
   let lastErr = null;
 
   for (let attempt = 1; attempt <= 3; attempt++) {
+    let rawPath = tmpRawWav;
     try {
-      const { mimeType, buffer } = await callGeminiSadaltager({ apiKey, lang, text });
+      const { mimeType, buffer } =
+        engine === 'gemini38'
+          ? await callGemini38Sadaltager({ apiKey, model, lang, text })
+          : await callGeminiSadaltager({ apiKey, lang, text });
       const lowerMime = String(mimeType).toLowerCase();
       const isPcm = lowerMime.includes('l16') || lowerMime.includes('pcm');
       const rateMatch = lowerMime.match(/rate=(\d+)/);
       const sampleRate = rateMatch ? rateMatch[1] : '24000';
 
-      const rawPath = isPcm ? tmpRaw : path.join(SCRATCH_DIR, `${key}-raw.audio`);
+      rawPath = isPcm ? tmpRawPcm : tmpRawWav;
       fs.writeFileSync(rawPath, buffer);
 
       const inputArgs = isPcm
@@ -496,12 +580,21 @@ async function generateOneGemini(job, apiKey, manifest, force) {
         throw new Error(`Invalid Sadaltager MP3 (${stat.size} bytes, ${durationSec}s)`);
       }
 
-      fs.renameSync(tmpMp3, outMp3Path);
+      try {
+        fs.renameSync(tmpMp3, outMp3Path);
+      } catch (moveErr) {
+        if (moveErr?.code === 'EXDEV') {
+          fs.copyFileSync(tmpMp3, outMp3Path);
+          fs.rmSync(tmpMp3, { force: true });
+        } else {
+          throw moveErr;
+        }
+      }
       fs.rmSync(rawPath, { force: true });
 
       manifest[key] = {
         voice: GEMINI_VOICE,
-        model: GEMINI_TTS_MODEL,
+        model,
         bytes: stat.size,
         durationSec: Number(durationSec.toFixed(2)),
         updatedAt: new Date().toISOString(),
@@ -511,7 +604,9 @@ async function generateOneGemini(job, apiKey, manifest, force) {
       return { trackId, lang, size: stat.size, durationSec, outMp3Path };
     } catch (err) {
       lastErr = err;
-      fs.rmSync(tmpRaw, { force: true });
+      fs.rmSync(rawPath, { force: true });
+      fs.rmSync(tmpRawPcm, { force: true });
+      fs.rmSync(tmpRawWav, { force: true });
       fs.rmSync(tmpMp3, { force: true });
       if (isHardDailyQuotaError(err)) {
         err.hardQuota = true;
@@ -551,12 +646,14 @@ async function main() {
     }
   }
 
-  if (opts.engine === 'gemini') {
+  if (opts.engine === 'gemini' || opts.engine === 'gemini38') {
     const apiKey = loadGeminiApiKey();
     if (!apiKey) {
       throw new Error('GEMINI_API_KEY not found in .env.local, .env, or process.env');
     }
 
+    const activeModel =
+      opts.model || (opts.engine === 'gemini38' ? GEMINI38_TTS_MODEL : GEMINI_TTS_MODEL);
     const sortedTracks = [...tracks].sort((a, b) => getPriorityRank(a.id) - getPriorityRank(b.id));
     const langs = opts.lang === 'all' ? ['bm', 'en'] : [opts.lang];
     const jobs = [];
@@ -567,7 +664,7 @@ async function main() {
     }
 
     console.log(
-      `[audio] Gemini TTS (${GEMINI_TTS_MODEL} / ${GEMINI_VOICE}) starting ${jobs.length} job(s) sequentially...`
+      `[audio] Gemini TTS (${activeModel} / ${GEMINI_VOICE}) starting ${jobs.length} job(s) sequentially...`
     );
 
     const manifest = loadGeminiManifest();
@@ -575,7 +672,11 @@ async function main() {
     for (let i = 0; i < jobs.length; i++) {
       const job = jobs[i];
       try {
-        const res = await generateOneGemini(job, apiKey, manifest, opts.force);
+        const res = await generateOneGemini(job, apiKey, manifest, {
+          force: opts.force,
+          engine: opts.engine,
+          model: activeModel,
+        });
         results.push(res);
         const tag = res.skipped ? 'SKIP(cached)' : `${res.durationSec?.toFixed(1)}s`;
         console.log(

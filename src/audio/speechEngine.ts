@@ -75,15 +75,26 @@ export function pickBestVoice(lang: Lang): SpeechSynthesisVoice | null {
   const voices = refreshVoices();
   if (!voices.length) return null;
 
+  const candidateVoices =
+    lang === 'bm'
+      ? voices.filter(
+          (v) =>
+            !v.lang.toLowerCase().startsWith('id') &&
+            !/indonesia/i.test(v.name)
+        )
+      : voices;
+
   const preferredTags =
     lang === 'bm'
-      ? ['ms-my', 'ms_my', 'ms', 'id-id', 'id_id', 'id']
+      ? ['ms-my', 'ms_my', 'ms']
       : ['en-my', 'en-gb', 'en_gb', 'en-us', 'en_us', 'en'];
 
   for (const tag of preferredTags) {
-    const exact = voices.find((v) => v.lang.toLowerCase() === tag);
+    const exact = candidateVoices.find((v) => v.lang.toLowerCase() === tag);
     if (exact) return exact;
-    const prefix = voices.find((v) => v.lang.toLowerCase().startsWith(tag));
+    const prefix = candidateVoices.find((v) =>
+      v.lang.toLowerCase().startsWith(tag)
+    );
     if (prefix) return prefix;
   }
 
@@ -101,6 +112,13 @@ export function getSpeechDiagnostic(lang: Lang): {
   }
   const voices = refreshVoices();
   const matched = pickBestVoice(lang);
+  if (lang === 'bm') {
+    return {
+      supported: true,
+      hasVoice: Boolean(matched),
+      voiceName: matched?.name ?? null,
+    };
+  }
   return {
     supported: true,
     hasVoice: Boolean(matched) || voices.length > 0,
@@ -176,6 +194,10 @@ function speakSegment(index: number, token: number) {
   utterance.pitch = 1;
 
   const voice = pickBestVoice(activeLang);
+  if (activeLang === 'bm' && !voice) {
+    activeCallbacks.onStateChange?.('guided');
+    return;
+  }
   if (voice) {
     utterance.voice = voice;
   }

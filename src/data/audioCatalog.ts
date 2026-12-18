@@ -1,5 +1,7 @@
 import type { Lang } from '../types/parenting';
 
+const AUDIO_CACHE_VERSION = 'sadaltager3';
+
 export const AUDIO_TRACK_URLS: Record<string, { en: string; bm: string }> = {
   'family-brief': {
     en: '/media/audio/family-brief-en.mp3',
@@ -126,27 +128,27 @@ export const AUDIO_TRACK_URLS: Record<string, { en: string; bm: string }> = {
 const PLAYBOOK_STAGE_SUFFIX_RE = /-(all|newborn|toddler|early|middle|teen|adult)$/;
 
 export function getPreRenderedAudioUrl(trackId: string, lang: Lang): string | null {
+  let rawUrl: string | null = null;
   if (AUDIO_TRACK_URLS[trackId]) {
-    return AUDIO_TRACK_URLS[trackId][lang];
-  }
-  if (trackId.startsWith('family-brief-') && AUDIO_TRACK_URLS['family-brief']) {
-    return AUDIO_TRACK_URLS['family-brief'][lang];
-  }
-  if (trackId === 'playbook-repair-after-yelling' && AUDIO_TRACK_URLS['playbook-repairing-after-losing-temper']) {
-    return AUDIO_TRACK_URLS['playbook-repairing-after-losing-temper'][lang];
-  }
-  if (trackId.startsWith('playbook-audio-')) {
+    rawUrl = AUDIO_TRACK_URLS[trackId][lang];
+  } else if (trackId.startsWith('family-brief-') && AUDIO_TRACK_URLS['family-brief']) {
+    rawUrl = AUDIO_TRACK_URLS['family-brief'][lang];
+  } else if (
+    trackId === 'playbook-repair-after-yelling' &&
+    AUDIO_TRACK_URLS['playbook-repairing-after-losing-temper']
+  ) {
+    rawUrl = AUDIO_TRACK_URLS['playbook-repairing-after-losing-temper'][lang];
+  } else if (trackId.startsWith('playbook-audio-')) {
     const baseId = trackId.slice('playbook-audio-'.length).replace(PLAYBOOK_STAGE_SUFFIX_RE, '');
     const key = `playbook-${baseId}`;
     if (AUDIO_TRACK_URLS[key]) {
-      return AUDIO_TRACK_URLS[key][lang];
+      rawUrl = AUDIO_TRACK_URLS[key][lang];
     }
-  }
-  if (trackId.startsWith('playbook-')) {
+  } else if (trackId.startsWith('playbook-')) {
     const stripped = trackId.replace(PLAYBOOK_STAGE_SUFFIX_RE, '');
     if (AUDIO_TRACK_URLS[stripped]) {
-      return AUDIO_TRACK_URLS[stripped][lang];
+      rawUrl = AUDIO_TRACK_URLS[stripped][lang];
     }
   }
-  return null;
+  return rawUrl ? `${rawUrl}?v=${AUDIO_CACHE_VERSION}` : null;
 }
