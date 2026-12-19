@@ -11,14 +11,64 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
+const args = new Set(process.argv.slice(2));
+const STRUCTURE_ONLY = args.has('--structure-only');
+
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 const REQUIRED_PILLARS = ['science', 'practice', 'islamic'];
+const STUDIO_TABS = ['brain', 'scenario', 'tarbiyah', 'translator', 'neurobiology', 'reset'];
+const PARENT_CONTEXTS = [
+  'fatherhood',
+  'motherhood',
+  'co-parenting',
+  'single-mother-son',
+  'single-father-daughter',
+  'solo-village',
+  'rupture-repair',
+  'inner-child',
+  'family-shura',
+];
 const YT_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
+const INDONESIAN_REGEX =
+  /\b(kelekatan|perilaku|memicu|mengelola|kesadaran|berbeda|karena|orang tua|siklus|pemicu|memvalidasi)\b/gi;
+const ABI_UMMI_REGEX = /\b(Abi|Ummi)\b/g;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function normalizeMeta(str) {
+  if (typeof str !== 'string') return '';
+  return str.normalize('NFC').replace(/\u2014/g, '-').trim();
+}
+
+function checkCleanText(text, ctx, errors) {
+  if (typeof text !== 'string' || !text.trim()) {
+    errors.push(`${ctx}: empty or non-string`);
+    return;
+  }
+  if (text.includes('\u2014')) {
+    errors.push(`${ctx}: contains em-dash (\u2014)`);
+  }
+  const indoMatches = text.match(INDONESIAN_REGEX);
+  if (indoMatches) {
+    errors.push(`${ctx}: contains Indonesianism (${[...new Set(indoMatches)].join(', ')})`);
+  }
+  const abiMatches = text.match(ABI_UMMI_REGEX);
+  if (abiMatches) {
+    errors.push(`${ctx}: contains Abi/Ummi (${[...new Set(abiMatches)].join(', ')})`);
+  }
+}
+
+function checkBilingual(obj, ctx, errors) {
+  if (!obj || typeof obj !== 'object') {
+    errors.push(`${ctx}: missing bilingual object`);
+    return;
+  }
+  checkCleanText(obj.en, `${ctx}.en`, errors);
+  checkCleanText(obj.bm, `${ctx}.bm`, errors);
 }
 
 async function fetchWithTimeout(url, options = {}) {
@@ -62,7 +112,11 @@ async function checkOEmbed(youtubeId) {
     if (!data || typeof data.title !== 'string' || !data.title.trim()) {
       return { ok: false, reason: 'oEmbed JSON missing title' };
     }
-    return { ok: true, title: data.title };
+    return {
+      ok: true,
+      title: normalizeMeta(data.title),
+      channel: normalizeMeta(data.author_name || ''),
+    };
   } catch (err) {
     return { ok: false, reason: `oEmbed invalid JSON (${err.message})` };
   }
@@ -149,25 +203,99 @@ async function checkThumbnail(youtubeId) {
   return { ok: true };
 }
 
-async function verifyVideoEntry(entry) {
-  const { slotLabel, video } = entry;
-  const id = video.youtubeId;
-  const [oembed, playability, thumb] = await Promise.all([
-    checkOEmbed(id),
-    checkWatchOrEmbed(id),
-    checkThumbnail(id),
-  ]);
+async function checkIsShort(youtubeId) {
+  const shortsUrl = `https://www.youtube.com/shorts/${youtubeId}`;
+  try {
+    const resp = await fetchWithTimeout(shortsUrl, { redirect: 'manual' });
+    if (resp.status === 200) {
+      return { ok: true };
+    }
+    return { ok: false, reason: `/shorts/${youtubeId} returned HTTP ${resp.status} (expected 200)` };
+  } catch (err) {
+    return { ok: false, reason: `/shorts/${youtubeId} fetch failed (${err?.message || err})` };
+  }
+}
+
+function validateCuratedVideo(video, slotLabel, errors) {
+  checkCleanText(video?.title, `${slotLabel}.title`, errors);
+  checkCleanText(video?.channel, `${slotLabel}.channel`, errors);
+  if (typeof video?.durationLabel !== 'string' || !video.durationLabel.trim()) {
+    errors.push(`${slotLabel}: missing durationLabel`);
+  }
+  if (video?.videoLang !== 'en' && video?.videoLang !== 'bm') {
+    errors.push(`${slotLabel}: invalid videoLang '${video?.videoLang}'`);
+  }
+  checkBilingual(video?.whyItHelps, `${slotLabel}.whyItHelps`, errors);
+  if (!YT_ID_REGEX.test(video?.youtubeId || '')) {
+    errors.push(`${slotLabel}: invalid youtubeId '${video?.youtubeId}'`);
+  }
+}
+
+function collectTripletMap(mapObj, keys, prefix, errors, targetArr) {
+  for (const key of keys) {
+    const list = mapObj?.[key];
+    const slotLabel = `${prefix}:${key}`;
+    if (!Array.isArray(list) || list.length !== 3) {
+      errors.push(`${slotLabel}: expected 3 videos, got ${list?.length}`);
+      continue;
+    }
+    const pillars = new Set();
+    for (const v of list) {
+      if (!REQUIRED_PILLARS.includes(v?.pillar)) {
+        errors.push(`${slotLabel}: invalid pillar '${v?.pillar}'`);
+      } else {
+        pillars.add(v.pillar);
+      }
+      validateCuratedVideo(v, `${slotLabel}[${v?.pillar ?? '?'}]`, errors);
+      targetArr.push({ slotLabel: `${slotLabel} [${v?.pillar ?? '?'}]`, video: v, isShort: false });
+    }
+    for (const p of REQUIRED_PILLARS) {
+      if (!pillars.has(p)) {
+        errors.push(`${slotLabel}: missing pillar '${p}'`);
+      }
+    }
+  }
+}
+
+async function verifyUniqueIdGroup(group, checkShortFlag) {
+  const { youtubeId, entries } = group;
+  const tasks = [
+    checkOEmbed(youtubeId),
+    checkWatchOrEmbed(youtubeId),
+    checkThumbnail(youtubeId),
+  ];
+  if (checkShortFlag) {
+    tasks.push(checkIsShort(youtubeId));
+  }
+  const [oembed, playability, thumb, shortCheck] = await Promise.all(tasks);
 
   const failures = [];
   if (!oembed.ok) failures.push(oembed.reason);
   if (!playability.ok) failures.push(playability.reason);
   if (!thumb.ok) failures.push(thumb.reason);
+  if (checkShortFlag && shortCheck && !shortCheck.ok) failures.push(shortCheck.reason);
+
+  if (oembed.ok) {
+    for (const entry of entries) {
+      const expectedTitle = normalizeMeta(entry.video?.title);
+      const expectedChannel = normalizeMeta(entry.video?.channel);
+      if (expectedTitle !== oembed.title) {
+        failures.push(
+          `${entry.slotLabel} title drift: data="${expectedTitle}" vs oEmbed="${oembed.title}"`
+        );
+      }
+      if (expectedChannel !== oembed.channel) {
+        failures.push(
+          `${entry.slotLabel} channel drift: data="${expectedChannel}" vs oEmbed="${oembed.channel}"`
+        );
+      }
+    }
+  }
 
   return {
-    slotLabel,
-    youtubeId: id,
-    pillar: video.pillar,
-    title: video.title,
+    youtubeId,
+    slots: entries.map((e) => e.slotLabel),
+    isShort: checkShortFlag,
     ok: failures.length === 0,
     source: playability.source || 'n/a',
     failures,
@@ -182,96 +310,210 @@ async function main() {
     logLevel: 'silent',
   });
 
-  const catalogEntries = [];
   const structuralErrors = [];
+  const origEntries = [];
+  const studioEntries = [];
+  const convergenceEntries = [];
+  const parentEntries = [];
+  const bookEntries = [];
+  const shortEntries = [];
 
   try {
     const { CURRICULUM_VIDEOS, STAGE_VIDEOS, PLAYBOOK_VIDEOS } = await vite.ssrLoadModule('/src/data/videoCatalog.ts');
     const { CURRICULUM_MODULES } = await vite.ssrLoadModule('/src/data/curriculum.ts');
     const { AGE_STAGES } = await vite.ssrLoadModule('/src/data/stages.ts');
     const { CRISIS_PLAYBOOKS } = await vite.ssrLoadModule('/src/data/playbooks.ts');
+    const { CONVERGENCE_LAWS } = await vite.ssrLoadModule('/src/data/convergence.ts');
+    const { ALL_BOOKS } = await vite.ssrLoadModule('/src/data/books/index.ts');
 
+    const { STUDIO_VIDEOS } = await vite.ssrLoadModule('/src/data/videos/studioVideos.ts');
+    const { CONVERGENCE_VIDEOS } = await vite.ssrLoadModule('/src/data/videos/convergenceVideos.ts');
+    const { PARENT_VIDEOS } = await vite.ssrLoadModule('/src/data/videos/parentVideos.ts');
+    const { BOOK_VIDEOS } = await vite.ssrLoadModule('/src/data/videos/bookVideos.ts');
+    const { ATLAS_SHORTS } = await vite.ssrLoadModule('/src/data/videos/atlasShorts.ts');
+
+    // Original 93
     if (!Array.isArray(CURRICULUM_MODULES) || CURRICULUM_MODULES.length !== 7) {
       structuralErrors.push(`Expected 7 CURRICULUM_MODULES, got ${CURRICULUM_MODULES?.length}`);
     } else {
-      for (const mod of CURRICULUM_MODULES) {
-        const list = CURRICULUM_VIDEOS?.[mod.id];
-        if (!Array.isArray(list) || list.length !== 3) {
-          structuralErrors.push(`CURRICULUM_VIDEOS['${mod.id}']: expected 3 videos, got ${list?.length}`);
-          continue;
-        }
-        const pillars = new Set(list.map((v) => v?.pillar));
-        for (const p of REQUIRED_PILLARS) {
-          if (!pillars.has(p)) {
-            structuralErrors.push(`CURRICULUM_VIDEOS['${mod.id}']: missing pillar '${p}'`);
-          }
-        }
-        for (const v of list) {
-          catalogEntries.push({ slotLabel: `curriculum:${mod.id}`, video: v });
-        }
-      }
+      collectTripletMap(
+        CURRICULUM_VIDEOS,
+        CURRICULUM_MODULES.map((m) => m.id),
+        'curriculum',
+        structuralErrors,
+        origEntries
+      );
     }
 
     if (!Array.isArray(AGE_STAGES) || AGE_STAGES.length !== 6) {
       structuralErrors.push(`Expected 6 AGE_STAGES, got ${AGE_STAGES?.length}`);
     } else {
-      for (const st of AGE_STAGES) {
-        const list = STAGE_VIDEOS?.[st.id];
-        if (!Array.isArray(list) || list.length !== 3) {
-          structuralErrors.push(`STAGE_VIDEOS['${st.id}']: expected 3 videos, got ${list?.length}`);
-          continue;
-        }
-        const pillars = new Set(list.map((v) => v?.pillar));
-        for (const p of REQUIRED_PILLARS) {
-          if (!pillars.has(p)) {
-            structuralErrors.push(`STAGE_VIDEOS['${st.id}']: missing pillar '${p}'`);
-          }
-        }
-        for (const v of list) {
-          catalogEntries.push({ slotLabel: `stage:${st.id}`, video: v });
-        }
-      }
+      collectTripletMap(
+        STAGE_VIDEOS,
+        AGE_STAGES.map((s) => s.id),
+        'stage',
+        structuralErrors,
+        origEntries
+      );
     }
 
     if (!Array.isArray(CRISIS_PLAYBOOKS) || CRISIS_PLAYBOOKS.length !== 18) {
       structuralErrors.push(`Expected 18 CRISIS_PLAYBOOKS, got ${CRISIS_PLAYBOOKS?.length}`);
     } else {
-      for (const pb of CRISIS_PLAYBOOKS) {
-        const list = PLAYBOOK_VIDEOS?.[pb.id];
-        if (!Array.isArray(list) || list.length !== 3) {
-          structuralErrors.push(`PLAYBOOK_VIDEOS['${pb.id}']: expected 3 videos, got ${list?.length}`);
+      collectTripletMap(
+        PLAYBOOK_VIDEOS,
+        CRISIS_PLAYBOOKS.map((p) => p.id),
+        'playbook',
+        structuralErrors,
+        origEntries
+      );
+    }
+
+    // Studio (6 x 3)
+    collectTripletMap(STUDIO_VIDEOS, STUDIO_TABS, 'studio', structuralErrors, studioEntries);
+
+    // Convergence (10 x 3)
+    if (!Array.isArray(CONVERGENCE_LAWS) || CONVERGENCE_LAWS.length !== 10) {
+      structuralErrors.push(`Expected 10 CONVERGENCE_LAWS, got ${CONVERGENCE_LAWS?.length}`);
+    } else {
+      collectTripletMap(
+        CONVERGENCE_VIDEOS,
+        CONVERGENCE_LAWS.map((l) => l.id),
+        'convergence',
+        structuralErrors,
+        convergenceEntries
+      );
+    }
+
+    // Parents (9 x 3)
+    collectTripletMap(PARENT_VIDEOS, PARENT_CONTEXTS, 'parent', structuralErrors, parentEntries);
+
+    // Books (50 x 1..2, pillar matches book.pillar)
+    if (!Array.isArray(ALL_BOOKS) || ALL_BOOKS.length !== 50) {
+      structuralErrors.push(`Expected 50 ALL_BOOKS, got ${ALL_BOOKS?.length}`);
+    } else {
+      for (const book of ALL_BOOKS) {
+        const list = BOOK_VIDEOS?.[book.number];
+        const slotLabel = `book:${book.number}`;
+        if (!Array.isArray(list) || list.length < 1 || list.length > 2) {
+          structuralErrors.push(`${slotLabel}: expected 1-2 videos, got ${list?.length}`);
           continue;
         }
-        const pillars = new Set(list.map((v) => v?.pillar));
-        for (const p of REQUIRED_PILLARS) {
-          if (!pillars.has(p)) {
-            structuralErrors.push(`PLAYBOOK_VIDEOS['${pb.id}']: missing pillar '${p}'`);
-          }
-        }
         for (const v of list) {
-          catalogEntries.push({ slotLabel: `playbook:${pb.id}`, video: v });
+          if (v?.pillar !== book.pillar) {
+            structuralErrors.push(`${slotLabel}: video pillar '${v?.pillar}' !== book pillar '${book.pillar}'`);
+          }
+          validateCuratedVideo(v, `${slotLabel}[${v?.pillar ?? '?'}]`, structuralErrors);
+          bookEntries.push({ slotLabel: `${slotLabel} [${v?.pillar ?? '?'}]`, video: v, isShort: false });
         }
+      }
+    }
+
+    // Atlas Shorts (exactly 7, >=2 islamic, >=1 bm)
+    if (!Array.isArray(ATLAS_SHORTS) || ATLAS_SHORTS.length !== 7) {
+      structuralErrors.push(`Expected 7 ATLAS_SHORTS, got ${ATLAS_SHORTS?.length}`);
+    } else {
+      let islamicCount = 0;
+      let bmCount = 0;
+      for (const s of ATLAS_SHORTS) {
+        const slotLabel = `short:${s?.id ?? '?'}`;
+        if (!YT_ID_REGEX.test(s?.youtubeId || '')) {
+          structuralErrors.push(`${slotLabel}: invalid youtubeId '${s?.youtubeId}'`);
+        }
+        if (!REQUIRED_PILLARS.includes(s?.pillar)) {
+          structuralErrors.push(`${slotLabel}: invalid pillar '${s?.pillar}'`);
+        }
+        if (s?.pillar === 'islamic') islamicCount++;
+        if (s?.videoLang === 'bm') bmCount++;
+        checkCleanText(s?.title, `${slotLabel}.title`, structuralErrors);
+        checkCleanText(s?.channel, `${slotLabel}.channel`, structuralErrors);
+        if (typeof s?.durationLabel !== 'string' || !s.durationLabel.trim()) {
+          structuralErrors.push(`${slotLabel}: missing durationLabel`);
+        }
+        if (s?.videoLang !== 'en' && s?.videoLang !== 'bm') {
+          structuralErrors.push(`${slotLabel}: invalid videoLang '${s?.videoLang}'`);
+        }
+        checkBilingual(s?.hook, `${slotLabel}.hook`, structuralErrors);
+        checkBilingual(s?.exploreLabel, `${slotLabel}.exploreLabel`, structuralErrors);
+        shortEntries.push({ slotLabel, video: s, isShort: true });
+      }
+      if (islamicCount < 2) {
+        structuralErrors.push(`ATLAS_SHORTS: expected >=2 islamic shorts, got ${islamicCount}`);
+      }
+      if (bmCount < 1) {
+        structuralErrors.push(`ATLAS_SHORTS: expected >=1 bm short, got ${bmCount}`);
       }
     }
   } finally {
     await vite.close();
   }
 
-  const seenIds = new Set();
-  for (const { slotLabel, video } of catalogEntries) {
-    if (!YT_ID_REGEX.test(video?.youtubeId || '')) {
-      structuralErrors.push(`${slotLabel} (${video?.pillar}): invalid youtubeId '${video?.youtubeId}'`);
-    } else if (seenIds.has(video.youtubeId)) {
-      structuralErrors.push(`${slotLabel} (${video?.pillar}): duplicate youtubeId '${video.youtubeId}'`);
-    } else {
-      seenIds.add(video.youtubeId);
+  // Uniqueness checks
+  const origIds = new Set();
+  for (const e of origEntries) {
+    const id = e.video?.youtubeId;
+    if (!id) continue;
+    if (origIds.has(id)) {
+      structuralErrors.push(`${e.slotLabel}: duplicate original youtubeId '${id}'`);
     }
+    origIds.add(id);
+  }
+  if (origEntries.length !== 93 || origIds.size !== 93) {
+    structuralErrors.push(
+      `Expected 93 unique videos in videoCatalog.ts, got ${origEntries.length} entries / ${origIds.size} unique IDs`
+    );
   }
 
-  if (catalogEntries.length !== 93 || seenIds.size !== 93) {
-    structuralErrors.push(
-      `Expected 93 unique videos across 7 modules + 6 stages + 18 playbooks, got ${catalogEntries.length} entries and ${seenIds.size} unique IDs`
-    );
+  const newNonBookIds = new Set();
+  for (const e of [...studioEntries, ...convergenceEntries, ...parentEntries]) {
+    const id = e.video?.youtubeId;
+    if (!id) continue;
+    if (origIds.has(id)) {
+      structuralErrors.push(`${e.slotLabel}: youtubeId '${id}' already used in original 93`);
+    }
+    if (newNonBookIds.has(id)) {
+      structuralErrors.push(`${e.slotLabel}: duplicate youtubeId '${id}' across studio/convergence/parent`);
+    }
+    newNonBookIds.add(id);
+  }
+
+  const allNonShortIds = new Set([...origIds, ...newNonBookIds]);
+  for (const e of bookEntries) {
+    if (e.video?.youtubeId) allNonShortIds.add(e.video.youtubeId);
+  }
+
+  const shortIds = new Set();
+  for (const e of shortEntries) {
+    const id = e.video?.youtubeId;
+    if (!id) continue;
+    if (shortIds.has(id)) {
+      structuralErrors.push(`${e.slotLabel}: duplicate short youtubeId '${id}'`);
+    }
+    if (allNonShortIds.has(id)) {
+      structuralErrors.push(`${e.slotLabel}: short youtubeId '${id}' is reused in another catalog`);
+    }
+    shortIds.add(id);
+  }
+
+  const allEntries = [
+    ...origEntries,
+    ...studioEntries,
+    ...convergenceEntries,
+    ...parentEntries,
+    ...bookEntries,
+    ...shortEntries,
+  ];
+
+  const byYoutubeId = new Map();
+  for (const e of allEntries) {
+    const id = e.video?.youtubeId;
+    if (!id) continue;
+    if (!byYoutubeId.has(id)) {
+      byYoutubeId.set(id, { youtubeId: id, entries: [], isShort: false });
+    }
+    const group = byYoutubeId.get(id);
+    group.entries.push(e);
+    if (e.isShort) group.isShort = true;
   }
 
   if (structuralErrors.length > 0) {
@@ -282,37 +524,49 @@ async function main() {
     return;
   }
 
-  console.log(`[PASS] Structural check: 7 modules + 6 stages + 18 playbooks = 93 unique 11-char YouTube IDs`);
-  console.log('Running live YouTube verification (oEmbed + playability + hqdefault.jpg) with concurrency=2...');
+  console.log(
+    `[PASS] Structural check: orig=${origEntries.length}, studio=${studioEntries.length}, convergence=${convergenceEntries.length}, parent=${parentEntries.length}, book=${bookEntries.length}, shorts=${shortEntries.length} (${allEntries.length} total placements, ${byYoutubeId.size} unique YouTube IDs)`
+  );
 
-  const CONCURRENCY = 2;
-  const results = new Array(catalogEntries.length);
+  if (STRUCTURE_ONLY) {
+    console.log('[PASS] --structure-only complete (skipped live network checks).');
+    return;
+  }
+
+  console.log(
+    `Running live YouTube verification (oEmbed + exact title/channel + playability + hqdefault.jpg + shorts 200) across ${byYoutubeId.size} unique IDs with concurrency=2...`
+  );
+
+  const groups = [...byYoutubeId.values()];
+  const results = new Array(groups.length);
   let cursor = 0;
 
   async function worker() {
     while (true) {
       const idx = cursor++;
-      if (idx >= catalogEntries.length) return;
-      const result = await verifyVideoEntry(catalogEntries[idx]);
+      if (idx >= groups.length) return;
+      const g = groups[idx];
+      const result = await verifyUniqueIdGroup(g, g.isShort);
       results[idx] = result;
+      const tag = result.isShort ? ' [SHORT]' : '';
       if (result.ok) {
         console.log(
-          `[PASS] (${idx + 1}/93) ${result.slotLabel} [${result.pillar}] ${result.youtubeId} (${result.source})`
+          `[PASS] (${idx + 1}/${groups.length})${tag} ${result.youtubeId} (${result.source}) -> ${result.slots[0]}`
         );
       } else {
         console.error(
-          `[FAIL] (${idx + 1}/93) ${result.slotLabel} [${result.pillar}] ${result.youtubeId}: ${result.failures.join('; ')}`
+          `[FAIL] (${idx + 1}/${groups.length})${tag} ${result.youtubeId}: ${result.failures.join('; ')}`
         );
       }
       await sleep(250);
     }
   }
 
-  await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+  await Promise.all(Array.from({ length: 2 }, () => worker()));
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n=== YouTube Verification Summary ===`);
-  console.log(`Passed: ${results.length - failed.length}/93, Failed: ${failed.length}/93`);
+  console.log(`Passed: ${results.length - failed.length}/${groups.length}, Failed: ${failed.length}/${groups.length}`);
   if (failed.length > 0) {
     process.exitCode = 1;
   }

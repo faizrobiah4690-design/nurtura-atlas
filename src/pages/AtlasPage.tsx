@@ -1,14 +1,8 @@
 import { useMemo } from 'react';
 import {
-  Activity,
   ArrowRight,
-  Brain,
-  Compass,
   Headphones,
-  HeartHandshake,
-  MessageSquareText,
   SlidersHorizontal,
-  Wind,
 } from 'lucide-react';
 import type {
   AgeStageGuide,
@@ -19,6 +13,7 @@ import type {
   FamilyProfile,
   Lang,
   Pillar,
+  ShortExploreTarget,
 } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
 import { getRecommendedBooks, getRecommendedPlaybooks } from '../hooks/useFamilyProfile';
@@ -26,7 +21,7 @@ import type { LearningMomentumState } from '../hooks/useLearningMomentum';
 import { useLocalStorageState } from '../hooks/usePersistentState';
 import type { SharePosterPayload } from '../data/sharePosterCopy';
 import { CURRICULUM_MODULES } from '../data/curriculum';
-import { BROLL_VIDEOS, EDITORIAL_PHOTOS } from '../data/mediaCatalog';
+import { BROLL_VIDEOS } from '../data/mediaCatalog';
 import {
   AGE_STAGE_LABELS,
   PILLAR_LABELS,
@@ -37,9 +32,10 @@ import {
   type StudioTabId,
 } from '../data/uiCopy';
 import { MediaHeroBanner } from '../components/MediaHeroBanner';
+import { AtlasShortsRail } from '../components/AtlasShortsRail';
 import { MoodCheckInBar } from '../components/MoodCheckInBar';
 import { InsightSparkDeck } from '../components/InsightSparkDeck';
-import { PillarLabel, getPillarColorVar } from '../components/pillarMeta';
+import { getPillarColorVar } from '../components/pillarMeta';
 import { buildBookAudioTrack } from '../components/BookDossierView';
 
 export function buildFamilyBriefTrack(
@@ -167,16 +163,14 @@ export function AtlasPage({
       ?.stepNumber ?? 1;
 
   const recommendedBooks = useMemo(
-    () => getRecommendedBooks(profile, books).slice(0, 4),
+    () => getRecommendedBooks(profile, books).slice(0, 3),
     [profile, books]
   );
 
   const urgentPlaybooks = useMemo(
-    () => getRecommendedPlaybooks(profile, playbooks).slice(0, 4),
+    () => getRecommendedPlaybooks(profile, playbooks).slice(0, 3),
     [profile, playbooks]
   );
-
-  const featuredLaws = laws.slice(0, 2);
 
   const heroVideo = activeChild
     ? BROLL_VIDEOS[activeChild.stage]
@@ -212,43 +206,45 @@ export function AtlasPage({
       : 'You are not carrying this alone. Brain science, steady family craft, and timeless wisdom tailored for your home tonight.'
     : t(UI_COPY.atlas.lead, lang);
 
-  const labShortcuts: {
-    tab: StudioTabId;
-    title: string;
-    desc: string;
-    icon: typeof Brain;
-  }[] = [
-    {
-      tab: 'brain',
-      title: t(UI_COPY.atlas.labBrainTitle, lang),
-      desc: t(UI_COPY.atlas.labBrainDesc, lang),
-      icon: Brain,
-    },
-    {
-      tab: 'scenario',
-      title: t(UI_COPY.atlas.labScenarioTitle, lang),
-      desc: t(UI_COPY.atlas.labScenarioDesc, lang),
-      icon: Activity,
-    },
-    {
-      tab: 'reset',
-      title: t(UI_COPY.atlas.labResetTitle, lang),
-      desc: t(UI_COPY.atlas.labResetDesc, lang),
-      icon: Wind,
-    },
-    {
-      tab: 'translator',
-      title: t(UI_COPY.atlas.labTranslatorTitle, lang),
-      desc: t(UI_COPY.atlas.labTranslatorDesc, lang),
-      icon: MessageSquareText,
-    },
-    {
-      tab: 'neurobiology',
-      title: t(UI_COPY.atlas.labNeuroTitle, lang),
-      desc: t(UI_COPY.atlas.labNeuroDesc, lang),
-      icon: HeartHandshake,
-    },
+  const heroCurriculumLabel =
+    completedStepsCount === 0
+      ? t(UI_COPY.atlas.startHereCta, lang)
+      : lang === 'bm'
+        ? `Teruskan Langkah ${nextStepNumber}`
+        : `Continue Step ${nextStepNumber}`;
+
+  const activeLensText = profile.configured
+    ? activeChild
+      ? `${t(UI_COPY.atlas.activeChildLabel, lang)}: ${displayName} · ${activeChild.name} · ${t(AGE_STAGE_LABELS[activeChild.stage], lang)}`
+      : `${t(UI_COPY.atlas.activeChildLabel, lang)}: ${displayName}`
+    : lang === 'bm'
+      ? 'Suaikan panduan mengikut usia anak anda'
+      : "Tailor guides to your child's age";
+
+  const labShortcuts: { tab: StudioTabId; title: string }[] = [
+    { tab: 'brain', title: t(UI_COPY.atlas.labBrainTitle, lang) },
+    { tab: 'scenario', title: t(UI_COPY.atlas.labScenarioTitle, lang) },
+    { tab: 'reset', title: t(UI_COPY.atlas.labResetTitle, lang) },
+    { tab: 'translator', title: t(UI_COPY.atlas.labTranslatorTitle, lang) },
+    { tab: 'neurobiology', title: t(UI_COPY.atlas.labNeuroTitle, lang) },
   ];
+
+  const handleExploreShort = (target: ShortExploreTarget) => {
+    switch (target.kind) {
+      case 'playbook':
+        onSelectPlaybook(target.playbookId);
+        break;
+      case 'studio':
+        onOpenStudioTab(target.tab);
+        break;
+      case 'stage':
+        onSelectStage(target.stageId);
+        break;
+      case 'view':
+        onNavigate(target.view);
+        break;
+    }
+  };
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 sm:py-10">
@@ -280,7 +276,7 @@ export function AtlasPage({
             onClick={() => onNavigate('start')}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
           >
-            <span>{t(UI_COPY.atlas.startHereCta, lang)}</span>
+            <span>{heroCurriculumLabel}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
 
@@ -305,60 +301,66 @@ export function AtlasPage({
                 buildFamilyBriefTrack(profile, activeChild, stages, recommendedBooks)
               )
             }
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-semibold backdrop-blur-xs"
-            style={{
-              backgroundColor: 'var(--hero-control-bg)',
-              borderColor: 'var(--hero-control-border)',
-              color: 'var(--hero-ink)',
-            }}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium underline-offset-4 hover:underline"
+            style={{ color: 'var(--hero-ink)' }}
           >
-            <Headphones className="h-4 w-4" aria-hidden="true" />
+            <Headphones className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t(UI_COPY.controls.listenBrief, lang)}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenProfile}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-semibold backdrop-blur-xs"
-            style={{
-              backgroundColor: 'var(--hero-control-bg)',
-              borderColor: 'var(--hero-control-border)',
-              color: 'var(--hero-ink)',
-            }}
-          >
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            <span>{t(UI_COPY.controls.personalize, lang)}</span>
           </button>
         </div>
       </MediaHeroBanner>
 
-      {profile.children.length >= 2 && (
-        <div
-          aria-label="Child profile switcher"
-          className="mt-5 flex flex-wrap items-center gap-2 border-b border-[var(--border-hairline)] pb-4"
-        >
-          {profile.children.map((child) => {
-            const active = activeChild?.id === child.id;
-            return (
-              <button
-                key={child.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onSelectActiveChild(child.id)}
-                className={`min-h-[44px] rounded-md border px-3 py-1.5 text-sm font-medium ${
-                  active
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
-                }`}
-              >
-                {child.name} ({t(AGE_STAGE_LABELS[child.stage], lang)})
-              </button>
-            );
-          })}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm text-[var(--ink-secondary)]">
+            {activeLensText}
+          </p>
+          {profile.children.length >= 2 && (
+            <div
+              aria-label={lang === 'bm' ? 'Penukar profil anak' : 'Child profile switcher'}
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {profile.children.map((child) => {
+                const active = activeChild?.id === child.id;
+                return (
+                  <button
+                    key={child.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onSelectActiveChild(child.id)}
+                    className={`min-h-[36px] rounded-md border px-2.5 py-1 text-xs font-medium ${
+                      active
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    {child.name} · {t(AGE_STAGE_LABELS[child.stage], lang)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
 
-      <div className="mt-8">
+        <button
+          type="button"
+          onClick={onOpenProfile}
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+        >
+          <SlidersHorizontal className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+          <span>{t(UI_COPY.controls.personalize, lang)}</span>
+        </button>
+      </div>
+
+      <div className="mt-7">
+        <AtlasShortsRail
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          onExplore={handleExploreShort}
+        />
+      </div>
+
+      <div className="mt-7">
         <MoodCheckInBar
           lang={lang}
           nextStepNumber={nextStepNumber}
@@ -369,34 +371,7 @@ export function AtlasPage({
         />
       </div>
 
-      <section className="mt-10 space-y-5">
-        <div className="grid grid-cols-3 divide-x divide-[var(--border-hairline)] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
-          <div className="px-4 py-3.5 sm:px-6">
-            <p className="text-xs font-medium text-[var(--ink-muted)]">
-              {t(UI_COPY.momentum.insightsAbsorbed, lang)}
-            </p>
-            <p className="mt-1 font-display text-2xl font-semibold text-[var(--ink-primary)] tabular-nums">
-              {momentumState.insightsAbsorbed.length}
-            </p>
-          </div>
-          <div className="px-4 py-3.5 sm:px-6">
-            <p className="text-xs font-medium text-[var(--ink-muted)]">
-              {t(UI_COPY.momentum.stepsDone, lang)}
-            </p>
-            <p className="mt-1 font-display text-2xl font-semibold text-[var(--ink-primary)] tabular-nums">
-              {completedStepsCount} / {CURRICULUM_MODULES.length}
-            </p>
-          </div>
-          <div className="px-4 py-3.5 sm:px-6">
-            <p className="text-xs font-medium text-[var(--ink-muted)]">
-              {t(UI_COPY.momentum.streakDays, lang)}
-            </p>
-            <p className="mt-1 font-display text-2xl font-semibold text-[var(--accent-primary)] tabular-nums">
-              {momentumState.streakDays} {t(UI_COPY.momentum.daysUnit, lang)}
-            </p>
-          </div>
-        </div>
-
+      <section className="mt-10">
         <InsightSparkDeck
           lang={lang}
           absorbedIds={momentumState.insightsAbsorbed}
@@ -408,59 +383,7 @@ export function AtlasPage({
         />
       </section>
 
-      <section className="mt-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
-              {t(UI_COPY.atlas.interactiveLaunchHeading, lang)}
-            </h2>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              {t(UI_COPY.atlas.interactiveLaunchSub, lang)}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('studio')}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
-          >
-            <Compass className="h-4 w-4" aria-hidden="true" />
-            <span>{t(UI_COPY.nav.studio, lang)}</span>
-          </button>
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {labShortcuts.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.tab}
-                type="button"
-                onClick={() => onOpenStudioTab(item.tab)}
-                className="group flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 text-left hover:border-[var(--border-strong)]"
-              >
-                <div>
-                  <Icon
-                    className="h-5 w-5 text-[var(--accent-primary)]"
-                    aria-hidden="true"
-                  />
-                  <h3 className="mt-3 font-display text-xl font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {item.desc}
-                  </p>
-                </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)]">
-                  <span>{t(UI_COPY.atlas.openLab, lang)}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="mt-14 border-t border-[var(--border-hairline)] pt-12">
+      <section className="mt-12 border-t border-[var(--border-hairline)] pt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
@@ -473,238 +396,198 @@ export function AtlasPage({
           <button
             type="button"
             onClick={() => onNavigate('library')}
-            className="text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
+            className="text-sm font-semibold text-[var(--accent-primary)] underline-offset-4 hover:underline"
           >
             {t(UI_COPY.atlas.secondaryAction, lang)}
           </button>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {recommendedBooks.map(({ book, reason }) => {
-            const photo = EDITORIAL_PHOTOS[book.pillar];
-            return (
-              <div
-                key={book.id}
-                className="flex min-w-0 flex-col justify-between overflow-hidden rounded-lg border border-[var(--border-hairline)] border-t-4 bg-[var(--bg-elevated)]"
-                style={{ borderTopColor: getPillarColorVar(book.pillar) }}
-              >
-                <div>
-                  <img
-                    src={photo.src}
-                    alt={t(photo.alt, lang)}
-                    decoding="async"
-                    className="h-32 w-full object-cover"
-                  />
-                  <div className="p-4">
-                    <p className="text-xs font-semibold text-[var(--accent-primary)]">
-                      {t(reason, lang)}
-                    </p>
-                    <h3 className="mt-1 font-display text-lg font-semibold leading-snug text-[var(--ink-primary)]">
-                      #{book.number} {book.title}
-                    </h3>
-                    <p className="mt-1.5 line-clamp-2 text-sm text-[var(--ink-secondary)]">
-                      {t(book.oneLineEssence, lang)}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] px-4 py-3 text-sm">
-                  <button
-                    type="button"
-                    onClick={() => onPlayAudio(buildBookAudioTrack(book))}
-                    className="inline-flex items-center gap-1 font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
-                  >
-                    <Headphones className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectBook(book.number)}
-                    className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
-                  >
-                    <span>{t(UI_COPY.library.openDossier, lang)}</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
+        <div className="mt-5 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
+          {recommendedBooks.map(({ book, reason }) => (
+            <article
+              key={book.id}
+              className="flex flex-col gap-3 border-l-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5"
+              style={{ borderLeftColor: getPillarColorVar(book.pillar) }}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-[var(--accent-primary)]">
+                  {t(reason, lang)}
+                </p>
+                <h3 className="mt-0.5 font-display text-lg font-semibold leading-snug text-[var(--ink-primary)] sm:text-xl">
+                  #{book.number} {book.title}
+                </h3>
+                <p className="mt-1 line-clamp-2 text-sm text-[var(--ink-secondary)] sm:line-clamp-1">
+                  {t(book.oneLineEssence, lang)}
+                </p>
               </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="mt-14 border-t border-[var(--border-hairline)] pt-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
-            {t(UI_COPY.atlas.stagesHeading, lang)}
-          </h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('compass')}
-            className="text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
-          >
-            {t(UI_COPY.atlas.stagesAction, lang)}
-          </button>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {stages.map((stage) => {
-            const stagePhoto = EDITORIAL_PHOTOS[stage.id];
-            return (
-              <button
-                key={stage.id}
-                type="button"
-                onClick={() => onSelectStage(stage.id)}
-                className="group min-w-0 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-left hover:border-[var(--border-strong)]"
-              >
-                <img
-                  src={stagePhoto.src}
-                  alt={t(stagePhoto.alt, lang)}
-                  decoding="async"
-                  className="h-36 w-full object-cover"
-                />
-                <div className="p-5">
-                  <p className="text-sm font-medium text-[var(--accent-primary)] tabular-nums">
-                    {t(stage.ageRange, lang)}
-                  </p>
-                  <h3 className="mt-1 font-display text-xl font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)]">
-                    {t(stage.title, lang)}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {t(stage.headline, lang)}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="mt-14 border-t border-[var(--border-hairline)] pt-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
-            {t(UI_COPY.atlas.pillarsHeading, lang)}
-          </h2>
-          <span className="text-sm text-[var(--ink-muted)] tabular-nums">
-            {books.length} {t(UI_COPY.library.booksUnit, lang)}
-          </span>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {pillars.map((pillar) => {
-            const meta = PILLAR_LABELS[pillar];
-            return (
-              <div
-                key={pillar}
-                className="flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] border-t-4 bg-[var(--bg-elevated)] p-6"
-                style={{ borderTopColor: getPillarColorVar(pillar) }}
-              >
-                <div>
-                  <PillarLabel pillar={pillar} lang={lang} showRange />
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {t(meta.subtitle, lang)}
-                  </p>
-                </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-4 text-sm">
                 <button
                   type="button"
-                  onClick={() => onOpenPillarLibrary(pillar)}
-                  className="mt-6 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
+                  onClick={() => onPlayAudio(buildBookAudioTrack(book))}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
                 >
-                  <span>{t(UI_COPY.atlas.pillarsAction, lang)}</span>
+                  <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectBook(book.number)}
+                  className="inline-flex min-h-[40px] items-center gap-1 font-semibold text-[var(--accent-primary)] underline-offset-4 hover:underline"
+                >
+                  <span>{t(UI_COPY.library.openDossier, lang)}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="mt-14 border-t border-[var(--border-hairline)] pt-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
-              {t(UI_COPY.atlas.urgentHeading, lang)}
-            </h2>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              {t(UI_COPY.atlas.urgentSub, lang)}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('playbooks')}
-            className="text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
-          >
-            {t(UI_COPY.atlas.primaryAction, lang)}
-          </button>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {urgentPlaybooks.map((pb) => (
-            <button
-              key={pb.id}
-              type="button"
-              onClick={() => onSelectPlaybook(pb.id)}
-              className="group min-w-0 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 text-left hover:border-[var(--border-strong)]"
-            >
-              <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-primary)]">
-                {t(pb.title, lang)}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {t(pb.triggerMoment, lang)}
-              </p>
-            </button>
+            </article>
           ))}
         </div>
-      </section>
 
-      <section className="mt-14 border-t border-[var(--border-hairline)] pt-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div className="mt-12 border-t border-[var(--border-hairline)] pt-10">
           <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
-            {t(UI_COPY.atlas.featuredConvergenceHeading, lang)}
+            {lang === 'bm' ? 'Teroka Mengikut Keperluan' : 'Explore by What You Need'}
           </h2>
-          <button
-            type="button"
-            onClick={() => onNavigate('convergence')}
-            className="text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
-          >
-            {t(UI_COPY.atlas.featuredConvergenceAction, lang)}
-          </button>
-        </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {featuredLaws.map((law) => (
-            <div
-              key={law.id}
-              className="min-w-0 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recess)] p-6"
-            >
-              <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
-                {t(law.title, lang)}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {t(law.principle, lang)}
-              </p>
-              <p className="mt-4 border-t border-[var(--border-hairline)] pt-3 text-sm text-[var(--ink-primary)]">
-                <span className="font-semibold">
-                  {t(UI_COPY.convergence.dailyHabit, lang)}:{' '}
-                </span>
-                {t(law.dailyHabit, lang)}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-3 text-sm">
-                {[
-                  ...law.scienceAnchor.bookNumbers.slice(0, 1),
-                  ...law.practiceAnchor.bookNumbers.slice(0, 1),
-                  ...law.islamicAnchor.bookNumbers.slice(0, 1),
-                ].map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => onSelectBook(num)}
-                    className="font-medium text-[var(--accent-primary)] underline underline-offset-4 tabular-nums"
-                  >
-                    #{num}
-                  </button>
-                ))}
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-6">
+              <div>
+                <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
+                  {lang === 'bm' ? 'Kompas Usia' : 'Age Compass'}
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {lang === 'bm'
+                    ? 'Panduan perkembangan dan fokus utama dari lahir hingga dewasa muda.'
+                    : 'Developmental focus and steady guidance from birth to young adulthood.'}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                  {stages.map((stage) => (
+                    <button
+                      key={stage.id}
+                      type="button"
+                      onClick={() => onSelectStage(stage.id)}
+                      className="font-medium text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)] hover:decoration-[var(--accent-primary)]"
+                    >
+                      {t(stage.ageRange, lang)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('compass')}
+                className="mt-5 inline-flex items-center gap-1 self-start text-sm font-semibold text-[var(--accent-primary)] underline-offset-4 hover:underline"
+              >
+                <span>{t(UI_COPY.atlas.stagesAction, lang)}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-6">
+              <div>
+                <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
+                  {lang === 'bm' ? 'Panduan Saat Genting' : 'Crisis Playbooks'}
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {t(UI_COPY.atlas.urgentSub, lang)}
+                </p>
+                <div className="mt-4 flex flex-col items-start gap-2 text-sm">
+                  {urgentPlaybooks.map((pb) => (
+                    <button
+                      key={pb.id}
+                      type="button"
+                      onClick={() => onSelectPlaybook(pb.id)}
+                      className="text-left font-medium text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)] hover:decoration-[var(--accent-primary)]"
+                    >
+                      {t(pb.title, lang)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('playbooks')}
+                className="mt-5 inline-flex items-center gap-1 self-start text-sm font-semibold text-[var(--accent-primary)] underline-offset-4 hover:underline"
+              >
+                <span>{t(UI_COPY.atlas.primaryAction, lang)}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-6">
+              <div>
+                <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
+                  {lang === 'bm' ? 'Studio Interaktif' : 'Interactive Studio'}
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {t(UI_COPY.atlas.interactiveLaunchSub, lang)}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                  {labShortcuts.map((item) => (
+                    <button
+                      key={item.tab}
+                      type="button"
+                      onClick={() => onOpenStudioTab(item.tab)}
+                      className="font-medium text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)] hover:decoration-[var(--accent-primary)]"
+                    >
+                      {item.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('studio')}
+                className="mt-5 inline-flex items-center gap-1 self-start text-sm font-semibold text-[var(--accent-primary)] underline-offset-4 hover:underline"
+              >
+                <span>{t(UI_COPY.nav.studio, lang)}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-6">
+              <div>
+                <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
+                  {lang === 'bm'
+                    ? 'Tiga Tunggak & Titik Temu'
+                    : 'Three Pillars & Convergence'}
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {lang === 'bm'
+                    ? `Teroka ${books.length} buku mengikut tradisi atau lihat ${laws.length} hukum pertemuan.`
+                    : `Browse all ${books.length} books by tradition or explore ${laws.length} convergence laws.`}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                  {pillars.map((pillar) => (
+                    <button
+                      key={pillar}
+                      type="button"
+                      onClick={() => onOpenPillarLibrary(pillar)}
+                      className="font-medium text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)] hover:decoration-[var(--accent-primary)]"
+                    >
+                      {t(PILLAR_LABELS[pillar].name, lang)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('convergence')}
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] underline-offset-4 hover:underline"
+                >
+                  <span>{t(UI_COPY.nav.convergence, lang)}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('abi-ummi')}
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] underline-offset-4 hover:underline"
+                >
+                  <span>{t(UI_COPY.nav.abiUmmi, lang)}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
             </div>
-          ))}
+          </div>
         </div>
       </section>
     </div>

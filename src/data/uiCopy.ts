@@ -424,8 +424,8 @@ export const UI_COPY = {
     rescueStep3: { en: '3. Why It Works', bm: '3. Mengapa Ia Berkesan' },
     filterAllAges: { en: 'All ages', bm: 'Semua usia' },
     searchPlaceholder: {
-      en: 'Filter playbooks by moment or topic...',
-      bm: 'Tapis panduan mengikut situasi atau topik...',
+      en: 'Filter by moment or topic...',
+      bm: 'Tapis situasi atau topik...',
     },
     urgencyLabel: { en: 'Immediate frame', bm: 'Peringatan segera' },
     step1Label: { en: 'Step 1: Regulate Father & Mother first', bm: 'Langkah 1: Tenangkan Ayah & Ibu dahulu' },
@@ -434,8 +434,8 @@ export const UI_COPY = {
     perspectivesLabel: { en: 'Three-pillar synthesis', bm: 'Sintesis tiga tunggak' },
     preventionLabel: { en: 'Long-term prevention', bm: 'Pencegahan jangka panjang' },
     emptyState: {
-      en: 'No playbooks match that filter. Clear filters to view all twelve guides.',
-      bm: 'Tiada panduan sepadan dengan tapisan itu. Kosongkan tapisan untuk melihat kesemua dua belas panduan.',
+      en: 'No playbooks match that filter. Clear filters to view all eighteen guides.',
+      bm: 'Tiada panduan sepadan dengan tapisan itu. Kosongkan tapisan untuk melihat kesemua lapan belas panduan.',
     },
     clearFilters: { en: 'Clear filters', bm: 'Kosongkan tapisan' },
   },
@@ -561,8 +561,8 @@ export const UI_COPY = {
   },
   commandPalette: {
     placeholder: {
-      en: 'Jump to any of the 50 books, 12 playbooks, 6 age stages, or 10 laws...',
-      bm: 'Lompat ke mana-mana daripada 50 buku, 12 panduan, 6 tahap usia, atau 10 hukum...',
+      en: 'Jump to any of the 50 books, 18 playbooks, 6 age stages, or 10 laws...',
+      bm: 'Lompat ke mana-mana daripada 50 buku, 18 panduan, 6 tahap usia, atau 10 hukum...',
     },
     empty: {
       en: 'No matches found. Try words like "tantrum", "prayer", "sleep", "Siegel", or "Ghazali".',
@@ -656,6 +656,72 @@ export const UI_COPY = {
     embedFallbackHint: {
       en: 'If the embedded player is blocked on your network, open the video directly on YouTube.',
       bm: 'Jika pemain terbenam disekat oleh rangkaian anda, buka video terus di YouTube.',
+    },
+    studioHeading: {
+      en: 'Watch & deepen this lab',
+      bm: 'Tonton & dalami makmal ini',
+    },
+    studioSubtitle: {
+      en: 'Three curated talks connecting brain science, daily practice, and timeless wisdom for this interactive lab.',
+      bm: 'Tiga video pilihan yang menghubungkan sains otak, amalan harian, dan hikmah sepanjang zaman bagi makmal ini.',
+    },
+    convergenceHeading: {
+      en: 'Watch all three traditions converge',
+      bm: 'Tonton pertemuan ketiga-tiga tradisi',
+    },
+    convergenceSubtitle: {
+      en: 'One verified talk from each tradition supporting this shared principle.',
+      bm: 'Satu video sahih daripada setiap tradisi yang menyokong prinsip sepunya ini.',
+    },
+    fatherhoodHeading: {
+      en: 'Watch on fatherhood & steady presence',
+      bm: 'Tonton tentang peranan ayah & kehadiran tenang',
+    },
+    motherhoodHeading: {
+      en: 'Watch on motherhood & nurturing warmth',
+      bm: 'Tonton tentang peranan ibu & kasih sayang mendidik',
+    },
+    parentHeading: {
+      en: 'Watch & reflect on this family pillar',
+      bm: 'Tonton & hayati tunggak keluarga ini',
+    },
+    parentSubtitle: {
+      en: 'Verified talks supporting your growth as a calmer, wiser parent.',
+      bm: 'Video sahih yang menyokong perjalanan anda sebagai Ibu & Ayah yang lebih tenang dan berhikmah.',
+    },
+    bookHeading: {
+      en: 'Watch the author or lecture on this book',
+      bm: 'Tonton pengarang atau kuliah tentang buku ini',
+    },
+    bookSubtitle: {
+      en: 'Hear the core ideas explained straight from the author, a trusted scholar, or an established institution.',
+      bm: 'Dengarkan gagasan teras yang dihuraikan terus oleh pengarang, ilmuwan dipercayai, atau institusi berwibawa.',
+    },
+  },
+  shorts: {
+    heading: {
+      en: 'Start with sixty seconds',
+      bm: 'Mula dengan 60 saat',
+    },
+    subtitle: {
+      en: 'Seven short clips, each a doorway into a full guide. Watch one, then explore the topic.',
+      bm: 'Tujuh klip pendek, setiap satu membuka panduan penuh. Tonton satu, kemudian teroka topiknya.',
+    },
+    play: {
+      en: 'Play clip',
+      bm: 'Mainkan klip',
+    },
+    close: {
+      en: 'Close clip',
+      bm: 'Tutup klip',
+    },
+    openYouTube: {
+      en: 'Open on YouTube',
+      bm: 'Buka di YouTube',
+    },
+    nowPlaying: {
+      en: 'Now playing',
+      bm: 'Sedang dimainkan',
     },
   },
 } as const;

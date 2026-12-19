@@ -15,6 +15,8 @@ import { startAmbient, stopAmbient } from '../audio/soundEngine';
 import { buildBookPoster, type SharePosterPayload } from '../data/sharePosterCopy';
 import { EDITORIAL_PHOTOS } from '../data/mediaCatalog';
 import { AGE_STAGE_LABELS, UI_COPY, t } from '../data/uiCopy';
+import { BOOK_VIDEOS } from '../data/videos/bookVideos';
+import { CuratedVideoSection } from './CuratedVideoSection';
 import { PillarLabel, getPillarColorVar } from './pillarMeta';
 import { ScriptPair } from './ScriptPair';
 
@@ -298,6 +300,18 @@ export function BookDossierView({
     </section>
   );
 
+  const bookVideos = (
+    <CuratedVideoSection
+      videos={BOOK_VIDEOS[book.number] ?? []}
+      contextKey={`book-${book.number}`}
+      lang={lang}
+      traditionLens={profile.traditionLens}
+      compact={focusMode}
+      heading={UI_COPY.videos.bookHeading}
+      subtitle={UI_COPY.videos.bookSubtitle}
+    />
+  );
+
   return (
     <article
       className={`mx-auto px-4 py-8 sm:px-6 sm:py-10 ${
@@ -497,6 +511,7 @@ export function BookDossierView({
               {t(UI_COPY.dossier.deepSectionsToggle, lang)}
             </summary>
             {deepAnalysis}
+            {bookVideos}
             {deepContextAndSources}
           </details>
         </>
@@ -516,6 +531,7 @@ export function BookDossierView({
           </section>
 
           {roleLenses}
+          {bookVideos}
           {deepContextAndSources}
         </>
       )}

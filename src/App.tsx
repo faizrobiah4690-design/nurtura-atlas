@@ -311,6 +311,7 @@ export function App() {
             profile={profile}
             activeChild={activeChild}
             initialTab={studioTab}
+            booksByNumber={booksByNumber}
             onOpenBook={openBookDossier}
             onPlayAudio={handlePlayAudio}
             onOpenProfile={() => setProfileOpen(true)}
@@ -380,6 +381,7 @@ export function App() {
             lang={lang}
             laws={CONVERGENCE_LAWS}
             booksByNumber={booksByNumber}
+            traditionLens={profile.traditionLens}
             onSelectBook={openBookDossier}
           />
         )}

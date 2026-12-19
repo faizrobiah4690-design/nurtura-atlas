@@ -281,3 +281,31 @@ export interface CuratedVideo {
   relatedBookNumbers: number[];
 }
 
+export type ShortExploreTarget =
+  | { kind: 'playbook'; playbookId: string }
+  | { kind: 'studio'; tab: StudioTab }
+  | { kind: 'stage'; stageId: AgeStageId }
+  | {
+      kind: 'view';
+      view:
+        | 'start'
+        | 'compass'
+        | 'playbooks'
+        | 'library'
+        | 'abi-ummi'
+        | 'convergence';
+    };
+
+export interface AtlasShort {
+  id: string;
+  youtubeId: string;
+  pillar: Pillar;
+  title: string;
+  channel: string;
+  durationLabel: string;
+  videoLang: 'en' | 'bm';
+  hook: BilingualText;
+  exploreLabel: BilingualText;
+  target: ShortExploreTarget;
+}
+

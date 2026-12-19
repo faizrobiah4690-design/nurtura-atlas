@@ -108,7 +108,7 @@ export function InsightSparkDeck({
     >
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--pillar-islamic)]">
+          <p className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--pillar-islamic)]">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {lang === 'bm'
@@ -134,10 +134,10 @@ export function InsightSparkDeck({
             </p>
             <div className="mt-1 h-2 w-36 overflow-hidden rounded-full bg-[var(--bg-recess)]">
               <div
-                className="h-full bg-[var(--pillar-islamic)]"
+                className="h-full w-full origin-left bg-[var(--pillar-islamic)]"
                 style={{
-                  width: `${progressPct}%`,
-                  transitionProperty: 'width',
+                  transform: `scaleX(${progressPct / 100})`,
+                  transitionProperty: 'transform',
                   transitionDuration: '280ms',
                 }}
               />
@@ -146,9 +146,9 @@ export function InsightSparkDeck({
         </div>
       </div>
 
-      <div className="mt-5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-5 sm:p-6">
+      <div className="mt-5 pt-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
+          <span className="text-xs font-semibold text-[var(--accent-primary)]">
             {CATEGORY_LABELS[activeSpark.category][lang]}
           </span>
           <span className="text-xs font-semibold tabular-nums text-[var(--ink-muted)]">
@@ -180,8 +180,8 @@ export function InsightSparkDeck({
           </div>
         ) : (
           <div className="mt-5 space-y-4 border-t border-[var(--border-hairline)] pt-5">
-            <div className="rounded-lg border-l-4 border-[var(--pillar-islamic)] bg-[var(--bg-elevated)] p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--pillar-islamic)]">
+            <div className="border-l-4 border-[var(--pillar-islamic)] pl-4 py-1">
+              <p className="text-xs font-semibold text-[var(--pillar-islamic)]">
                 {lang === 'bm' ? 'Hakikat Sains & Hikmah' : 'Science & Wisdom Truth'}
               </p>
               <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-primary)]">
@@ -190,7 +190,7 @@ export function InsightSparkDeck({
             </div>
 
             <div className="rounded-lg bg-[var(--bg-recess)] p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--pillar-science)]">
+              <p className="text-xs font-semibold text-[var(--pillar-science)]">
                 {lang === 'bm' ? 'Cuba Hari Ini' : 'Try Today'}
               </p>
               <p className="mt-1 text-sm font-medium leading-relaxed text-[var(--ink-primary)]">

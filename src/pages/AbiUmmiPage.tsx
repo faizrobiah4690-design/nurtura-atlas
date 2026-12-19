@@ -10,6 +10,8 @@ import type {
 import type { AudioTrack } from '../audio/speechEngine';
 import { EDITORIAL_PHOTOS } from '../data/mediaCatalog';
 import { UI_COPY, t } from '../data/uiCopy';
+import { PARENT_VIDEOS } from '../data/videos/parentVideos';
+import { CuratedVideoSection } from '../components/CuratedVideoSection';
 import { BookCitationLinks } from '../components/pillarMeta';
 import { BreathingResetWidget } from '../components/BreathingResetWidget';
 import { ScriptPair, formatScriptQuote } from '../components/ScriptPair';
@@ -115,10 +117,58 @@ export function AbiUmmiPage({
     guide.singleParentGuide.tracks.find((tr) => tr.id === selectedTrackId) ??
     guide.singleParentGuide.tracks[0];
 
+  const jumpLinks = isSoloParent
+    ? [
+        {
+          id: 'single-parent-companion',
+          label:
+            lang === 'bm'
+              ? 'Panduan Ibu & Ayah Tunggal'
+              : 'Single-Parent Companion',
+        },
+        {
+          id: 'parent-pillars',
+          label:
+            lang === 'bm' ? 'Peranan Ayah & Ibu' : 'Fatherhood & Motherhood',
+        },
+        {
+          id: 'repair-and-reflection',
+          label:
+            lang === 'bm' ? 'Pemulihan & Muhasabah' : 'Repair & Reflection',
+        },
+        {
+          id: 'family-shura',
+          label: lang === 'bm' ? 'Syura Keluarga' : 'Family Shura',
+        },
+      ]
+    : [
+        {
+          id: 'parent-pillars',
+          label:
+            lang === 'bm' ? 'Peranan Ayah & Ibu' : 'Fatherhood & Motherhood',
+        },
+        {
+          id: 'single-parent-companion',
+          label:
+            lang === 'bm'
+              ? 'Panduan Ibu & Ayah Tunggal'
+              : 'Single-Parent Companion',
+        },
+        {
+          id: 'repair-and-reflection',
+          label:
+            lang === 'bm' ? 'Pemulihan & Muhasabah' : 'Repair & Reflection',
+        },
+        {
+          id: 'family-shura',
+          label: lang === 'bm' ? 'Syura Keluarga' : 'Family Shura',
+        },
+      ];
+
   const singleParentSection = (
     <section
       id="single-parent-companion"
-      className="mt-10 border-t border-[var(--border-hairline)] pt-10"
+      className="mt-10 scroll-mt-20 border-t border-[var(--border-hairline)] pt-10"
     >
       <div className="max-w-3xl">
         <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
@@ -156,7 +206,7 @@ export function AbiUmmiPage({
       </div>
 
       {activeTrack && (
-        <div className="mt-6 space-y-6 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
+        <div className="mt-6 space-y-6 rounded-lg border-t-2 border-t-[var(--accent-primary)] bg-[var(--bg-elevated)] p-6">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
             <div className="max-w-2xl">
               <h3 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
@@ -247,6 +297,17 @@ export function AbiUmmiPage({
               onSelectBook={onSelectBook}
             />
           </div>
+
+          <CuratedVideoSection
+            videos={PARENT_VIDEOS[activeTrack.id] ?? []}
+            contextKey={`parent-${activeTrack.id}`}
+            lang={lang}
+            traditionLens={profile.traditionLens}
+            booksByNumber={booksByNumber}
+            onSelectBook={onSelectBook}
+            heading={UI_COPY.videos.parentHeading}
+            subtitle={UI_COPY.videos.parentSubtitle}
+          />
         </div>
       )}
 
@@ -294,7 +355,7 @@ export function AbiUmmiPage({
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6">
-      <header className="max-w-3xl border-b border-[var(--border-hairline)] pb-8">
+      <header className="max-w-3xl pb-6">
         <h1 className="font-display text-3xl font-semibold text-[var(--ink-primary)] sm:text-4xl">
           {t(UI_COPY.abiUmmi.heading, lang)}
         </h1>
@@ -303,9 +364,33 @@ export function AbiUmmiPage({
         </p>
       </header>
 
+      <nav
+        aria-label={lang === 'bm' ? 'Bahagian halaman' : 'Page sections'}
+        className="flex flex-wrap gap-x-6 gap-y-1 border-y border-[var(--border-hairline)] py-2"
+      >
+        {jumpLinks.map((link) => (
+          <a
+            key={link.id}
+            href={`#${link.id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              document
+                .getElementById(link.id)
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
       {isSoloParent && singleParentSection}
 
-      <section className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
+      <section
+        id="parent-pillars"
+        className="mt-10 scroll-mt-20 grid grid-cols-1 gap-8 lg:grid-cols-2"
+      >
         <div className="min-w-0">
           <div className="mb-4 overflow-hidden rounded-lg border border-[var(--border-hairline)]">
             <img
@@ -317,9 +402,9 @@ export function AbiUmmiPage({
           <h2 className="font-display text-2xl font-semibold text-[var(--pillar-science)]">
             {t(UI_COPY.abiUmmi.fatherhood, lang)}
           </h2>
-          <div className="mt-4 divide-y divide-[var(--border-hairline)] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
+          <div className="mt-4 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
             {guide.fatherhoodPillars.map((item, idx) => (
-              <div key={idx} className="p-5">
+              <div key={idx} className="py-5">
                 <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
                   {t(item.title, lang)}
                 </h3>
@@ -355,9 +440,9 @@ export function AbiUmmiPage({
           <h2 className="font-display text-2xl font-semibold text-[var(--pillar-islamic)]">
             {t(UI_COPY.abiUmmi.motherhood, lang)}
           </h2>
-          <div className="mt-4 divide-y divide-[var(--border-hairline)] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
+          <div className="mt-4 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
             {guide.motherhoodPillars.map((item, idx) => (
-              <div key={idx} className="p-5">
+              <div key={idx} className="py-5">
                 <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
                   {t(item.title, lang)}
                 </h3>
@@ -383,15 +468,38 @@ export function AbiUmmiPage({
         </div>
       </section>
 
+      <section className="mt-6 space-y-6">
+        <CuratedVideoSection
+          videos={PARENT_VIDEOS.fatherhood ?? []}
+          contextKey="parent-fatherhood"
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          booksByNumber={booksByNumber}
+          onSelectBook={onSelectBook}
+          heading={UI_COPY.videos.fatherhoodHeading}
+          subtitle={UI_COPY.videos.parentSubtitle}
+        />
+        <CuratedVideoSection
+          videos={PARENT_VIDEOS.motherhood ?? []}
+          contextKey="parent-motherhood"
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          booksByNumber={booksByNumber}
+          onSelectBook={onSelectBook}
+          heading={UI_COPY.videos.motherhoodHeading}
+          subtitle={UI_COPY.videos.parentSubtitle}
+        />
+      </section>
+
       <section className="mt-12 border-t border-[var(--border-hairline)] pt-10">
         <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
           {t(UI_COPY.abiUmmi.alignment, lang)}
         </h2>
-        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
           {guide.coParentingAlignment.map((item, idx) => (
             <div
               key={idx}
-              className="min-w-0 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6"
+              className="min-w-0 border-t border-[var(--border-hairline)] pt-5"
             >
               <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
                 {t(item.title, lang)}
@@ -415,11 +523,25 @@ export function AbiUmmiPage({
             </div>
           ))}
         </div>
+
+        <CuratedVideoSection
+          videos={PARENT_VIDEOS['co-parenting'] ?? []}
+          contextKey="parent-co-parenting"
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          booksByNumber={booksByNumber}
+          onSelectBook={onSelectBook}
+          heading={UI_COPY.videos.parentHeading}
+          subtitle={UI_COPY.videos.parentSubtitle}
+        />
       </section>
 
       {!isSoloParent && singleParentSection}
 
-      <section className="mt-12 border-t border-[var(--border-hairline)] pt-10">
+      <section
+        id="repair-and-reflection"
+        className="mt-12 scroll-mt-20 border-t border-[var(--border-hairline)] pt-10"
+      >
         <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
           {t(UI_COPY.abiUmmi.repair, lang)}
         </h2>
@@ -432,9 +554,9 @@ export function AbiUmmiPage({
             <BreathingResetWidget lang={lang} compact />
           </div>
 
-          <div className="min-w-0 divide-y divide-[var(--border-hairline)] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
+          <div className="min-w-0 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
             {guide.ruptureRepairSteps.map((step, idx) => (
-              <div key={idx} className="p-6">
+              <div key={idx} className="py-5">
                 <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
                   {t(step.stepTitle, lang)}
                 </h3>
@@ -448,6 +570,17 @@ export function AbiUmmiPage({
             ))}
           </div>
         </div>
+
+        <CuratedVideoSection
+          videos={PARENT_VIDEOS['rupture-repair'] ?? []}
+          contextKey="parent-rupture-repair"
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          booksByNumber={booksByNumber}
+          onSelectBook={onSelectBook}
+          heading={UI_COPY.videos.parentHeading}
+          subtitle={UI_COPY.videos.parentSubtitle}
+        />
       </section>
 
       <section className="mt-12 border-t border-[var(--border-hairline)] pt-10">
@@ -477,9 +610,23 @@ export function AbiUmmiPage({
             );
           })}
         </div>
+
+        <CuratedVideoSection
+          videos={PARENT_VIDEOS['inner-child'] ?? []}
+          contextKey="parent-inner-child"
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          booksByNumber={booksByNumber}
+          onSelectBook={onSelectBook}
+          heading={UI_COPY.videos.parentHeading}
+          subtitle={UI_COPY.videos.parentSubtitle}
+        />
       </section>
 
-      <section className="mt-12 border-t border-[var(--border-hairline)] pt-10">
+      <section
+        id="family-shura"
+        className="mt-12 scroll-mt-20 border-t border-[var(--border-hairline)] pt-10"
+      >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
@@ -499,13 +646,13 @@ export function AbiUmmiPage({
           </button>
         </div>
 
-        <div className="mt-5 divide-y divide-[var(--border-hairline)] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
+        <div className="mt-5 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
           {guide.weeklyFamilyShuraAgenda.map((item, idx) => {
             const done = checkedItems.includes(idx);
             const checkboxId = `shura-agenda-item-${idx}`;
             const labelText = t(item.title, lang);
             return (
-              <div key={idx} className="flex items-start gap-4 p-5">
+              <div key={idx} className="flex items-start gap-4 py-5">
                 <div className="relative mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
                   <input
                     id={checkboxId}
@@ -567,6 +714,17 @@ export function AbiUmmiPage({
             className="mt-2 w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
           />
         </div>
+
+        <CuratedVideoSection
+          videos={PARENT_VIDEOS['family-shura'] ?? []}
+          contextKey="parent-family-shura"
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          booksByNumber={booksByNumber}
+          onSelectBook={onSelectBook}
+          heading={UI_COPY.videos.parentHeading}
+          subtitle={UI_COPY.videos.parentSubtitle}
+        />
       </section>
     </div>
   );

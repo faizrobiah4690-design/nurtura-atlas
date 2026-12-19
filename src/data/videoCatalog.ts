@@ -64,7 +64,7 @@ export const CURRICULUM_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'science',
       title: "Dr. Dan Siegel's Hand Model of the Brain",
       channel: 'Dr. Dan Siegel',
-      durationLabel: '8:16',
+      durationLabel: '8:15',
       videoLang: 'en',
       whyItHelps: {
         en: "Dr. Dan Siegel's visual Hand Model of the Brain shows Mother and Father exactly what happens when a child flips their lid during an emotional storm.",
@@ -196,7 +196,7 @@ export const CURRICULUM_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'science',
       title: 'Alison Gopnik: What do babies think?',
       channel: 'TED',
-      durationLabel: '19 min',
+      durationLabel: '18 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Developmental psychologist Alison Gopnik shows how young minds explore like tiny scientists through unhurried play and a rich, supportive home environment.',
@@ -758,7 +758,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'islamic',
       title: 'Key #7: Justice | Keys to Prophetic Parenting',
       channel: 'Yaqeen Institute',
-      durationLabel: '11:19',
+      durationLabel: '11 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Sh. Ibrahim Hindy draws lessons from the Quranic story of Prophet Yusuf AS and Prophetic hadith on fairness (adl) among children. Using practical everyday examples of gifts, praise, and attention, he shows Parents how avoiding subtle favoritism protects lifelong sibling love.',
@@ -832,7 +832,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'practice',
       title: 'Start Decluttering Without Resistance (Begin with You)',
       channel: 'Simplicity Parenting',
-      durationLabel: '13:30',
+      durationLabel: '14 min',
       videoLang: 'en',
       whyItHelps: {
         en: "Simplicity Parenting author Kim John Payne lays out a practical three-step decluttering method: begin with your own space, move to shared family rooms, and then simplify the child's toys. He shows how trimming visual clutter, hectic schedules, and screen habits restores deep, calm play.",
@@ -876,7 +876,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'practice',
       title: 'How to Parent and Teach Perfectionist Kids',
       channel: 'Jessica Lahey',
-      durationLabel: '12:59',
+      durationLabel: '13 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Educator and author Jessica Lahey answers real parent questions about children who tear up imperfect work or quit when mastery feels out of reach. She offers practical ways to shift home conversations from flawless outcomes to curiosity, risk-taking, and safe struggle.',
@@ -950,7 +950,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'science',
       title: 'The Single Most Important Parenting Strategy | Becky Kennedy | TED',
       channel: 'TED',
-      durationLabel: '14:04',
+      durationLabel: '14 min',
       videoLang: 'en',
       whyItHelps: {
         en: "Clinical psychologist Dr. Becky Kennedy explains why rupture is inevitable in parenting and why repair is what wires emotional safety into a child's brain. She demonstrates exact word-for-word repair scripts after yelling without shifting blame onto the child.",
@@ -994,7 +994,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'science',
       title: 'Promoting Motivation, Health, and Excellence: Ed Deci at TEDxFlourCity',
       channel: 'TEDx Talks',
-      durationLabel: '14:06',
+      durationLabel: '14 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Self-Determination Theory co-founder Dr. Edward Deci explains why external coercion and threats produce short-lived compliance, while autonomy support and warmth build lasting internal habits. This science directly guides Parents building daily prayer and Quran routines without power struggles.',
@@ -1008,7 +1008,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'practice',
       title: 'IBU ROSE | TV AL-Hijrah | Astro 114 - Positive Vs Strict Parenting',
       channel: 'Ibu Rose - (Rozieta Shaary)',
-      durationLabel: '11:15',
+      durationLabel: '11 min',
       videoLang: 'bm',
       whyItHelps: {
         en: 'Malaysian family educator Ibu Rose (Prof. Dr. Rozieta Shaary) compares fear-based strict control with firm, loving positive guidance in everyday family discipline. Parents learn practical ways to nurture adab and spiritual routines through respect rather than intimidation.',
@@ -1038,7 +1038,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'science',
       title: 'Using Brain Science to Explain Adolescent Risk-Taking',
       channel: 'Laurence Steinberg',
-      durationLabel: '11:06',
+      durationLabel: '11 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Adolescent brain researcher Dr. Laurence Steinberg demonstrates with compelling studies how the presence of peers heightens reward sensitivity in teens. Understanding this neurobiology helps Parents provide face-saving boundaries and exit plans rather than lecturing after peer mistakes.',
@@ -1050,7 +1050,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       id: 'playbook-muslim-identity-peer-culture-practice',
       youtubeId: 'bYkQbL8VP80',
       pillar: 'practice',
-      title: "'How To Raise Your Teen' - A Parenting Expert Shares Her Secrets",
+      title: '‘How To Raise Your Teen’ - A Parenting Expert Shares Her Secrets',
       channel: 'Think Fast Talk Smart',
       durationLabel: '24 min',
       videoLang: 'en',
@@ -1126,7 +1126,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'science',
       title: 'Dopamine Nation: Finding Balance in the Age of Indulgence with Anna Lembke',
       channel: 'Stanford Alumni',
-      durationLabel: '13:27',
+      durationLabel: '13 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Stanford addiction psychiatrist Dr. Anna Lembke uses her pleasure-pain balance scale to show how high-potency nicotine and vapes tilt a young brain into craving and anxiety. Parents learn why a structured 30-day dopamine reset and removing easy access help restore baseline emotional balance.',
@@ -1154,7 +1154,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'islamic',
       title: 'Addictions, Emotional Escapes & Avoiding the Truth | Nouman Ali Khan | Khutbah Highlights',
       channel: 'Nouman Ali Khan - Official - Bayyinah',
-      durationLabel: '12:09',
+      durationLabel: '12 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Drawing on Surah At-Tur, Ustadh Nouman Ali Khan explores how people turn to addictive substances or compulsive distractions as emotional escapes when avoiding inner pain or responsibility. He shows Parents and youth how honest self-reflection and turning back to Allah replace secret numbing with purposeful recovery.',
@@ -1184,7 +1184,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'practice',
       title: 'Talking To Kids About Porn is WAY Easier Than You Think | Chris McKenna of Protect Young Eyes',
       channel: 'Screen Less Play More Podcast',
-      durationLabel: '56:18',
+      durationLabel: '56 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Digital safety educator Chris McKenna of Protect Young Eyes demonstrates how Parents can replace terrifying lectures with short, calm, 15-second bedtime or car-ride check-ins about explicit media. He shares practical scripts and device-guardrail routines that keep shame low while protecting children from addictive online traps.',
@@ -1242,7 +1242,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'islamic',
       title: 'The Manners of The Believers - Part 7: Being Trustworthy (Amānah) | Shaykh Dr. Yasir Qadhi',
       channel: 'Yasir Qadhi',
-      durationLabel: '15:09',
+      durationLabel: '15 min',
       videoLang: 'en',
       whyItHelps: {
         en: "Shaykh Dr. Yasir Qadhi unpacks the Prophetic meaning of amanah (trustworthiness) and returning others' rights, showing why honoring property and keeping promises form the backbone of Islamic character. Parents learn how to frame restitution and contentment (qanaah) as acts of integrity rather than mere fear of punishment.",
@@ -1258,7 +1258,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'science',
       title: 'The truth about why kids lie, with Victoria Talwar, PhD | Speaking of Psychology',
       channel: 'American Psychological Association',
-      durationLabel: '40:37',
+      durationLabel: '41 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Developmental psychologist Dr. Victoria Talwar shares her landmark research on why children lie from early childhood through adolescence, revealing why harsh, punitive reactions train better liars while open, calm responses foster honesty. She also gives concrete ways Parents can address secrets, tattling, and truth-telling milestones.',
@@ -1272,7 +1272,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'practice',
       title: 'Kids and Lying - What to Do About It',
       channel: 'Child Mind Institute',
-      durationLabel: '3:18',
+      durationLabel: '3:17',
       videoLang: 'en',
       whyItHelps: {
         en: 'Clinical psychologist Dr. Lara Litvinov at Child Mind Institute demonstrates practical phrases for handling everything from tall tales to teen homework and curfew lies. She shows Parents how to use the preamble method (skipping trap questions and stating reality calmly) paired with fair consequences to rebuild honesty.',
@@ -1286,7 +1286,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'islamic',
       title: 'A Believer Cannot Be A Liar | Khutbah By Dr. Omar Suleiman',
       channel: 'Yaqeen Institute',
-      durationLabel: '23:06',
+      durationLabel: '23 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Dr. Omar Suleiman examines the Prophetic teaching that truthfulness (sidq) is inseparable from faith, unpacking subtle everyday forms of dishonesty Parents and children normalize at home. He encourages building a household culture of integrity where truth is honored and modeled consistently by Mother and Father.',
@@ -1302,7 +1302,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'science',
       title: 'From school yard bullying to genocide: Barbara Coloroso at TEDxCalgary',
       channel: 'TEDx Talks',
-      durationLabel: '19:06',
+      durationLabel: '19 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Bullying researcher Barbara Coloroso breaks down the bully, the bullied, and the bystander triad, demonstrating how unchecked mockery, exclusion, and dehumanization escalate from schoolyards into deeper harm. She helps Parents spot early aggression or victimization patterns and intervene decisively before cruelty hardens.',
@@ -1316,7 +1316,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'practice',
       title: '#1166 - When Your Child is Bullied: The Five Steps That Could Save Your Child',
       channel: "Dr Justin Coulson's Happy Families",
-      durationLabel: '20:58',
+      durationLabel: '21 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Australian parenting researcher Dr. Justin Coulson walks Mother and Father through a concrete five-step action plan when a child is bullied: listening without victim-blaming, documenting incidents carefully, partnering constructively with school leadership, and building real-world confidence and supportive friendships.',
@@ -1346,7 +1346,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'science',
       title: '62% of teenagers wish adults would do this when they’re upset | Lisa Damour',
       channel: 'Big Think Clips',
-      durationLabel: '27:09',
+      durationLabel: '27 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Clinical psychologist Dr. Lisa Damour draws on over 30 years of adolescent research to explain why panicked parental reactions push teens into secrecy and double lives during major emotional storms. She details what teens actually need from steady adults so accountability and emotional safety stay intact together.',
@@ -1360,7 +1360,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'practice',
       title: 'Be the Kind of Parent Your Child Chooses to Talk With',
       channel: 'Parent and Teen',
-      durationLabel: '12:28',
+      durationLabel: '12 min',
       videoLang: 'en',
       whyItHelps: {
         en: 'Pediatrician Dr. Ken Ginsburg of the Center for Parent and Teen Communication lays out specific communication traps to avoid, when Parents should step in during crises, and everyday habits that ensure teens bring big mistakes home instead of hiding in shame.',
@@ -1374,7 +1374,7 @@ export const PLAYBOOK_VIDEOS: Record<string, CuratedVideo[]> = {
       pillar: 'islamic',
       title: 'Will Allah Still Forgive Me? | Why Me? | EP. 27 | Dr. Omar Suleiman | A Ramadan Series on Qadar',
       channel: 'Yaqeen Institute',
-      durationLabel: '11:19',
+      durationLabel: '11 min',
       videoLang: 'en',
       whyItHelps: {
         en: "Dr. Omar Suleiman addresses anyone weighed down by years of major mistakes or hidden sins, exposing how despairing of Allah's mercy is Shaytan's chief trap. Grounded in Prophetic guidance on keeping hope in Allah, it equips Parents to hold firm moral accountability while keeping the door back home wide open.",

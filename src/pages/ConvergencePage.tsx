@@ -1,16 +1,20 @@
-import type { BookEntry, ConvergenceLaw, Lang } from '../types/parenting';
+import type { BookEntry, ConvergenceLaw, Lang, TraditionLens } from '../types/parenting';
 import { UI_COPY, t } from '../data/uiCopy';
+import { CONVERGENCE_VIDEOS } from '../data/videos/convergenceVideos';
+import { CuratedVideoSection } from '../components/CuratedVideoSection';
 import { BookCitationLinks, getPillarColorVar } from '../components/pillarMeta';
 
 export function ConvergencePage({
   lang,
   laws,
   booksByNumber,
+  traditionLens = 'integrated',
   onSelectBook,
 }: {
   lang: Lang;
   laws: ConvergenceLaw[];
   booksByNumber: Map<number, BookEntry>;
+  traditionLens?: TraditionLens;
   onSelectBook: (bookNumber: number) => void;
 }) {
   return (
@@ -112,6 +116,17 @@ export function ConvergencePage({
                 {t(law.dailyHabit, lang)}
               </p>
             </div>
+
+            <CuratedVideoSection
+              videos={CONVERGENCE_VIDEOS[law.id] ?? []}
+              contextKey={law.id}
+              lang={lang}
+              traditionLens={traditionLens}
+              booksByNumber={booksByNumber}
+              onSelectBook={onSelectBook}
+              heading={UI_COPY.videos.convergenceHeading}
+              subtitle={UI_COPY.videos.convergenceSubtitle}
+            />
           </section>
         ))}
       </div>

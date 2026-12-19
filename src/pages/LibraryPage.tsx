@@ -3,7 +3,6 @@ import { ArrowRight, Headphones, LayoutGrid, List, Search } from 'lucide-react';
 import type { AgeStageId, BookEntry, FamilyProfile, Lang, Pillar } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
 import { getRecommendedBooks } from '../hooks/useFamilyProfile';
-import { EDITORIAL_PHOTOS } from '../data/mediaCatalog';
 import { AGE_STAGE_LABELS, PILLAR_LABELS, UI_COPY, t } from '../data/uiCopy';
 import { PillarLabel, getPillarColorVar } from '../components/pillarMeta';
 import { buildBookAudioTrack } from '../components/BookDossierView';
@@ -27,7 +26,7 @@ export function LibraryPage({
 }) {
   const [query, setQuery] = useState('');
   const [stageFilter, setStageFilter] = useState<AgeStageId | 'all'>('all');
-  const [viewMode, setViewMode] = useState<'visual' | 'ledger'>('visual');
+  const [viewMode, setViewMode] = useState<'visual' | 'ledger'>('ledger');
 
   const recommended = useMemo(
     () => getRecommendedBooks(profile, books).slice(0, 3),
@@ -88,53 +87,6 @@ export function LibraryPage({
           {t(UI_COPY.library.intro, lang)}
         </p>
       </header>
-
-      {recommended.length > 0 && (
-        <section className="mt-8 border-y border-[var(--border-hairline)] py-7">
-          <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
-            {t(UI_COPY.library.recommendedHeading, lang)}
-          </h2>
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {recommended.map(({ book, reason }) => (
-              <div
-                key={book.id}
-                className="flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] border-t-4 bg-[var(--bg-elevated)] p-5"
-                style={{ borderTopColor: getPillarColorVar(book.pillar) }}
-              >
-                <div>
-                  <p className="text-xs font-semibold text-[var(--accent-primary)]">
-                    {t(reason, lang)}
-                  </p>
-                  <h3 className="mt-1 font-display text-xl font-semibold text-[var(--ink-primary)]">
-                    #{book.number} {book.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                    {t(book.oneLineEssence, lang)}
-                  </p>
-                </div>
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3">
-                  <button
-                    type="button"
-                    onClick={() => onPlayAudio(buildBookAudioTrack(book))}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
-                  >
-                    <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectBook(book.number)}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
-                  >
-                    <span>{t(UI_COPY.library.openDossier, lang)}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       <div className="mt-8 space-y-4 border-b border-[var(--border-hairline)] pb-6">
         <div
@@ -236,6 +188,53 @@ export function LibraryPage({
         </div>
       </div>
 
+      {!query.trim() && selectedPillar === 'all' && stageFilter === 'all' && recommended.length > 0 && (
+        <section className="mt-6 rounded-lg bg-[var(--bg-recess)] p-5">
+          <h2 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
+            {t(UI_COPY.library.recommendedHeading, lang)}
+          </h2>
+          <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {recommended.map(({ book, reason }) => (
+              <div
+                key={book.id}
+                className="flex min-w-0 flex-col justify-between border-t-2 pt-3"
+                style={{ borderTopColor: getPillarColorVar(book.pillar) }}
+              >
+                <div>
+                  <p className="text-xs font-semibold text-[var(--accent-primary)]">
+                    {t(reason, lang)}
+                  </p>
+                  <h3 className="mt-1 font-display text-lg font-semibold text-[var(--ink-primary)]">
+                    #{book.number} {book.title}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-sm text-[var(--ink-secondary)]">
+                    {t(book.oneLineEssence, lang)}
+                  </p>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => onPlayAudio(buildBookAudioTrack(book))}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
+                  >
+                    <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelectBook(book.number)}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
+                  >
+                    <span>{t(UI_COPY.library.openDossier, lang)}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {filteredBooks.length === 0 ? (
         <div className="mt-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-8 text-center">
           <p className="text-base text-[var(--ink-secondary)]">
@@ -275,6 +274,9 @@ export function LibraryPage({
                 <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">
                   {book.authors.join(', ')}
                 </p>
+                <p className="mt-1.5 line-clamp-2 text-sm text-[var(--ink-secondary)]">
+                  {t(book.oneLineEssence, lang)}
+                </p>
               </div>
               <div className="flex shrink-0 items-center gap-3">
                 <button
@@ -299,70 +301,59 @@ export function LibraryPage({
         </div>
       ) : (
         <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {filteredBooks.map((book) => {
-            const pillarPhoto = EDITORIAL_PHOTOS[book.pillar];
-            return (
-              <div
-                key={book.id}
-                className="flex min-w-0 flex-col justify-between overflow-hidden rounded-lg border border-[var(--border-hairline)] border-l-4 bg-[var(--bg-elevated)]"
-                style={{ borderLeftColor: getPillarColorVar(book.pillar) }}
-              >
-                <div>
-                  <img
-                    src={pillarPhoto.src}
-                    alt={t(pillarPhoto.alt, lang)}
-                    decoding="async"
-                    className="h-32 w-full object-cover"
-                  />
-                  <div className="p-6 pb-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                      <span className="font-semibold text-[var(--ink-primary)] tabular-nums">
-                        #{book.number}
-                      </span>
-                      <PillarLabel pillar={book.pillar} lang={lang} />
-                    </div>
-
-                    <h2 className="mt-2.5 font-display text-2xl font-semibold leading-snug text-[var(--ink-primary)]">
-                      {book.title}
-                    </h2>
-
-                    {book.malayTitle && (
-                      <p className="mt-1 text-sm italic text-[var(--ink-muted)]">
-                        {book.malayTitle}
-                      </p>
-                    )}
-
-                    <p className="mt-1.5 text-sm font-medium text-[var(--ink-secondary)]">
-                      {book.authors.join(', ')} ({book.year})
-                    </p>
-
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                      {t(book.oneLineEssence, lang)}
-                    </p>
-                  </div>
+          {filteredBooks.map((book) => (
+            <div
+              key={book.id}
+              className="flex min-w-0 flex-col justify-between overflow-hidden rounded-lg border border-[var(--border-hairline)] border-l-4 bg-[var(--bg-elevated)]"
+              style={{ borderLeftColor: getPillarColorVar(book.pillar) }}
+            >
+              <div className="p-6 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="font-semibold text-[var(--ink-primary)] tabular-nums">
+                    #{book.number}
+                  </span>
+                  <PillarLabel pillar={book.pillar} lang={lang} />
                 </div>
 
-                <div className="flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] px-6 py-3.5 text-sm">
-                  <button
-                    type="button"
-                    onClick={() => onPlayAudio(buildBookAudioTrack(book))}
-                    className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
-                  >
-                    <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectBook(book.number)}
-                    className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
-                  >
-                    <span>{t(UI_COPY.library.openDossier, lang)}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
+                <h2 className="mt-2.5 font-display text-2xl font-semibold leading-snug text-[var(--ink-primary)]">
+                  {book.title}
+                </h2>
+
+                {book.malayTitle && (
+                  <p className="mt-1 text-sm italic text-[var(--ink-muted)]">
+                    {book.malayTitle}
+                  </p>
+                )}
+
+                <p className="mt-1.5 text-sm font-medium text-[var(--ink-secondary)]">
+                  {book.authors.join(', ')} ({book.year})
+                </p>
+
+                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {t(book.oneLineEssence, lang)}
+                </p>
               </div>
-            );
-          })}
+
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] px-6 py-3.5 text-sm">
+                <button
+                  type="button"
+                  onClick={() => onPlayAudio(buildBookAudioTrack(book))}
+                  className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectBook(book.number)}
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
+                >
+                  <span>{t(UI_COPY.library.openDossier, lang)}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>

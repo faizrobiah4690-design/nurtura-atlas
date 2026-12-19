@@ -11,7 +11,6 @@ import type {
 } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
 import { buildPlaybookPoster, type SharePosterPayload } from '../data/sharePosterCopy';
-import { EDITORIAL_PHOTOS } from '../data/mediaCatalog';
 import { PLAYBOOK_VIDEOS } from '../data/videoCatalog';
 import { AGE_STAGE_LABELS, PILLAR_LABELS, UI_COPY, t } from '../data/uiCopy';
 import { CuratedVideoSection } from '../components/CuratedVideoSection';
@@ -178,9 +177,6 @@ export function PlaybooksPage({
     'adult',
   ];
 
-  const photoStage =
-    ageFilter !== 'all' ? ageFilter : active?.ageStages[0] ?? 'toddler';
-  const activePhoto = EDITORIAL_PHOTOS[photoStage] ?? EDITORIAL_PHOTOS.practice;
   const isHighStakes = active?.severity === 'high-stakes';
 
   return (
@@ -245,13 +241,13 @@ export function PlaybooksPage({
 
       <div
         className={`${
-          mobileFiltersOpen ? 'mt-4 block' : 'hidden'
-        } sm:mt-5 sm:block space-y-3 border-b border-[var(--border-hairline)] pb-5`}
+          mobileFiltersOpen ? 'mt-4 flex' : 'hidden'
+        } flex-col gap-3 border-b border-[var(--border-hairline)] sm:mt-5 sm:flex lg:flex-row lg:items-end lg:justify-between`}
       >
         <div
           role="tablist"
           aria-label="Playbook severity filter"
-          className="flex flex-wrap gap-2"
+          className="-mb-px flex flex-wrap gap-x-5 gap-y-1 border-b border-[var(--border-hairline)] lg:border-b-0 shrink-0"
         >
           {(
             [
@@ -277,10 +273,10 @@ export function PlaybooksPage({
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setSeverityFilter(tab.id)}
-                className={`min-h-[42px] rounded-md border px-3 py-1.5 text-sm font-medium tabular-nums ${
+                className={`min-h-[44px] border-b-2 px-1 py-2.5 text-sm font-medium tabular-nums whitespace-nowrap ${
                   selected
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                    ? 'border-[var(--accent-primary)] text-[var(--ink-primary)] font-semibold'
+                    : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 {tab.label}
@@ -289,8 +285,8 @@ export function PlaybooksPage({
           })}
         </div>
 
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="relative w-full md:max-w-md">
+        <div className="flex flex-wrap items-center gap-2 pb-3 lg:justify-end lg:pb-2.5">
+          <div className="relative min-w-[180px] flex-1 sm:w-60 sm:flex-none">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
               aria-hidden="true"
@@ -304,44 +300,42 @@ export function PlaybooksPage({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {activeChild && (
-              <button
-                type="button"
-                onClick={() =>
-                  setAgeFilter((prev) =>
-                    prev === activeChild.stage ? 'all' : activeChild.stage
-                  )
-                }
-                aria-pressed={ageFilter === activeChild.stage}
-                className={`min-h-[44px] rounded-md border px-3 py-2 text-sm font-medium ${
-                  ageFilter === activeChild.stage
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
-                }`}
-              >
-                {activeChild.name}: {t(AGE_STAGE_LABELS[activeChild.stage], lang)}
-              </button>
-            )}
-
-            <label htmlFor="playbook-age-filter" className="sr-only">
-              {t(UI_COPY.playbooks.filterAllAges, lang)}
-            </label>
-            <select
-              id="playbook-age-filter"
-              value={ageFilter}
-              onChange={(e) => setAgeFilter(e.target.value as AgeStageId | 'all')}
-              className="min-h-[44px] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 text-base text-[var(--ink-primary)] sm:text-sm"
+          {activeChild && (
+            <button
+              type="button"
+              onClick={() =>
+                setAgeFilter((prev) =>
+                  prev === activeChild.stage ? 'all' : activeChild.stage
+                )
+              }
+              aria-pressed={ageFilter === activeChild.stage}
+              className={`min-h-[44px] rounded-md border px-3 py-2 text-sm font-medium whitespace-nowrap ${
+                ageFilter === activeChild.stage
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
+              }`}
             >
-              {stages.map((stage) => (
-                <option key={stage} value={stage}>
-                  {stage === 'all'
-                    ? t(UI_COPY.playbooks.filterAllAges, lang)
-                    : t(AGE_STAGE_LABELS[stage], lang)}
-                </option>
-              ))}
-            </select>
-          </div>
+              {activeChild.name}: {t(AGE_STAGE_LABELS[activeChild.stage], lang)}
+            </button>
+          )}
+
+          <label htmlFor="playbook-age-filter" className="sr-only">
+            {t(UI_COPY.playbooks.filterAllAges, lang)}
+          </label>
+          <select
+            id="playbook-age-filter"
+            value={ageFilter}
+            onChange={(e) => setAgeFilter(e.target.value as AgeStageId | 'all')}
+            className="min-h-[44px] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 text-base text-[var(--ink-primary)] sm:text-sm"
+          >
+            {stages.map((stage) => (
+              <option key={stage} value={stage}>
+                {stage === 'all'
+                  ? t(UI_COPY.playbooks.filterAllAges, lang)
+                  : t(AGE_STAGE_LABELS[stage], lang)}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -457,7 +451,7 @@ export function PlaybooksPage({
                   <button
                     type="button"
                     onClick={() => onSharePoster(buildPlaybookPoster(active))}
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-transparent px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]"
                   >
                     <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
                     <span>{t(UI_COPY.controls.sharePoster, lang)}</span>
@@ -469,7 +463,7 @@ export function PlaybooksPage({
                     className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium ${
                       isPlaybookSaved(active.id)
                         ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                        : 'border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     <Bookmark
@@ -634,15 +628,6 @@ export function PlaybooksPage({
                         </div>
                       </details>
                     )}
-                  </div>
-
-                  <div className="overflow-hidden rounded-lg border border-[var(--border-hairline)]">
-                    <img
-                      src={activePhoto.src}
-                      alt={t(activePhoto.alt, lang)}
-                      decoding="async"
-                      className="h-44 w-full object-cover sm:h-52"
-                    />
                   </div>
 
                   <div>

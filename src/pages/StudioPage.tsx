@@ -8,9 +8,17 @@ import {
   SlidersHorizontal,
   Wind,
 } from 'lucide-react';
-import type { ChildProfile, FamilyProfile, Lang, StudioTab } from '../types/parenting';
+import type {
+  BookEntry,
+  ChildProfile,
+  FamilyProfile,
+  Lang,
+  StudioTab,
+} from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
-import { AGE_STAGE_LABELS, t } from '../data/uiCopy';
+import { AGE_STAGE_LABELS, UI_COPY, t } from '../data/uiCopy';
+import { STUDIO_VIDEOS } from '../data/videos/studioVideos';
+import { CuratedVideoSection } from '../components/CuratedVideoSection';
 import { BrainStateLab } from '../components/interactive/BrainStateLab';
 import { ScenarioSimulatorLab } from '../components/interactive/ScenarioSimulatorLab';
 import { TarbiyahWheelLab } from '../components/interactive/TarbiyahWheelLab';
@@ -35,6 +43,7 @@ export function StudioPage({
   profile,
   activeChild,
   initialTab = 'brain',
+  booksByNumber,
   onOpenBook,
   onPlayAudio,
   onOpenProfile,
@@ -43,6 +52,7 @@ export function StudioPage({
   profile: FamilyProfile;
   activeChild: ChildProfile | null;
   initialTab?: StudioTab;
+  booksByNumber?: Map<number, BookEntry>;
   onOpenBook: (n: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
   onOpenProfile: () => void;
@@ -75,15 +85,10 @@ export function StudioPage({
               : 'Parents';
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-7">
+    <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-6">
         <div className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
-            {lang === 'bm'
-              ? 'Studio Keibubapaan Interaktif'
-              : 'Interactive Parenting Studio'}
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-[var(--ink-primary)] sm:text-4xl">
+          <h1 className="font-display text-3xl font-semibold text-[var(--ink-primary)] sm:text-4xl">
             {lang === 'bm'
               ? 'Kuatkan fikir, tenangkan jiwa sebelum mendidik anak.'
               : 'Practice calm leadership before the storm arrives.'}
@@ -113,7 +118,7 @@ export function StudioPage({
 
       <nav
         aria-label={lang === 'bm' ? 'Makmal studio interaktif' : 'Interactive studio labs'}
-        className="mt-6 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+        className="mt-5 flex flex-nowrap gap-1 overflow-x-auto border-b border-[var(--border-hairline)] sm:gap-2"
       >
         {TABS.map((tab) => {
           const active = activeTab === tab.id;
@@ -136,10 +141,10 @@ export function StudioPage({
               type="button"
               onClick={() => setActiveTab(tab.id)}
               aria-pressed={active}
-              className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold ${
+              className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors ${
                 active
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                  ? 'border-[var(--accent-primary)] font-semibold text-[var(--accent-primary)]'
+                  : 'border-transparent font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -188,6 +193,19 @@ export function StudioPage({
           />
         )}
         {activeTab === 'reset' && <BreathingResetWidget lang={lang} />}
+      </div>
+
+      <div className="mt-8">
+        <CuratedVideoSection
+          videos={STUDIO_VIDEOS[activeTab] ?? []}
+          contextKey={`studio-${activeTab}`}
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          booksByNumber={booksByNumber}
+          onSelectBook={onOpenBook}
+          heading={UI_COPY.videos.studioHeading}
+          subtitle={UI_COPY.videos.studioSubtitle}
+        />
       </div>
     </div>
   );

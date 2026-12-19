@@ -65,10 +65,23 @@ export function CuratedVideoSection({
     );
   }, [videos, pillarOrder]);
 
+  const distinctPillarCount = useMemo(
+    () => new Set(videos.map((v) => v.pillar)).size,
+    [videos]
+  );
+
   const visibleVideos = useMemo(() => {
-    if (activeFilter === 'all') return orderedVideos;
+    if (distinctPillarCount < 2 || activeFilter === 'all') return orderedVideos;
     return orderedVideos.filter((v) => v.pillar === activeFilter);
-  }, [orderedVideos, activeFilter]);
+  }, [orderedVideos, activeFilter, distinctPillarCount]);
+
+  const gridClassName = compact
+    ? 'grid-cols-1 gap-4'
+    : visibleVideos.length === 1
+      ? 'grid-cols-1 gap-4 max-w-xl'
+      : visibleVideos.length === 2
+        ? 'grid-cols-1 gap-4 md:grid-cols-2'
+        : 'grid-cols-1 gap-4 md:grid-cols-3';
 
   const activeVideo = useMemo(
     () => videos.find((v) => v.id === activeVideoId) ?? null,
@@ -97,49 +110,51 @@ export function CuratedVideoSection({
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label={t(heading ?? UI_COPY.videos.sectionHeading, lang)}
-          className="flex flex-wrap gap-2"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeFilter === 'all'}
-            onClick={() => setActiveFilter('all')}
-            className={`min-h-[44px] rounded-md border px-3 py-2 text-sm font-medium ${
-              activeFilter === 'all'
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)] font-semibold'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
-            }`}
+        {distinctPillarCount >= 2 && (
+          <div
+            role="tablist"
+            aria-label={t(heading ?? UI_COPY.videos.sectionHeading, lang)}
+            className="flex flex-wrap gap-2"
           >
-            {t(UI_COPY.videos.filterAll, lang)}
-          </button>
-          {pillarOrder.map((pillar) => {
-            const active = activeFilter === pillar;
-            return (
-              <button
-                key={pillar}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveFilter(pillar)}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium ${
-                  active
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)] font-semibold'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-2 w-2 shrink-0 rounded-xs"
-                  style={{ backgroundColor: getPillarColorVar(pillar) }}
-                />
-                <span>{t(PILLAR_LABELS[pillar].name, lang)}</span>
-              </button>
-            );
-          })}
-        </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeFilter === 'all'}
+              onClick={() => setActiveFilter('all')}
+              className={`min-h-[44px] rounded-md border px-3 py-2 text-sm font-medium ${
+                activeFilter === 'all'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)] font-semibold'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              {t(UI_COPY.videos.filterAll, lang)}
+            </button>
+            {pillarOrder.map((pillar) => {
+              const active = activeFilter === pillar;
+              return (
+                <button
+                  key={pillar}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveFilter(pillar)}
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium ${
+                    active
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)] font-semibold'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-2 w-2 shrink-0 rounded-xs"
+                    style={{ backgroundColor: getPillarColorVar(pillar) }}
+                  />
+                  <span>{t(PILLAR_LABELS[pillar].name, lang)}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {activeVideo && (
@@ -187,7 +202,7 @@ export function CuratedVideoSection({
                 href={getYouTubeWatchUrl(activeVideo.youtubeId)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
               >
                 <ExternalLink className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
                 <span>{t(UI_COPY.videos.openYouTube, lang)}</span>
@@ -205,11 +220,7 @@ export function CuratedVideoSection({
         </div>
       )}
 
-      <div
-        className={`mt-4 grid ${
-          compact ? 'grid-cols-1 gap-4' : 'grid-cols-1 gap-4 md:grid-cols-3'
-        }`}
-      >
+      <div className={`mt-4 grid ${gridClassName}`}>
         {visibleVideos.map((video) => {
           const isPlaying = activeVideoId === video.id;
           const thumbSrc = failedThumbIds[video.youtubeId]
@@ -219,7 +230,7 @@ export function CuratedVideoSection({
           return (
             <div
               key={video.id}
-              className="flex min-w-0 flex-col justify-between rounded-lg border-t-[3px] bg-[var(--bg-recess)] p-4"
+              className="flex min-w-0 flex-col justify-between rounded-lg border-t-[3px] bg-[var(--bg-canvas)] p-4"
               style={{ borderTopColor: getPillarColorVar(video.pillar) }}
             >
               <div className="min-w-0">
@@ -273,10 +284,7 @@ export function CuratedVideoSection({
                     : t(UI_COPY.videos.langNoteEn, lang)}
                 </p>
 
-                <p className="mt-2.5 text-[13px] font-semibold text-[var(--ink-primary)]">
-                  {t(UI_COPY.videos.whyItHelpsLabel, lang)}
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                   {t(video.whyItHelps, lang)}
                 </p>
               </div>
@@ -318,7 +326,7 @@ export function CuratedVideoSection({
                     href={getYouTubeWatchUrl(video.youtubeId)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
                   >
                     <ExternalLink
                       className="h-3.5 w-3.5 text-[var(--accent-primary)]"

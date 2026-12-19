@@ -250,7 +250,7 @@ export function StartHerePage({
     return (
       <article
         key={mod.id}
-        className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-6"
+        className="space-y-6 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 sm:p-6"
       >
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div className="flex min-w-0 items-start gap-3.5">
@@ -297,7 +297,7 @@ export function StartHerePage({
           </button>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div className="min-w-0 border-l-2 border-[var(--border-strong)] pl-4">
             <p className="text-xs font-semibold text-[var(--ink-muted)]">
               {t(UI_COPY.startHere.oldMyth, lang)}
@@ -316,7 +316,7 @@ export function StartHerePage({
           </div>
         </div>
 
-        <div className="mt-5 rounded-lg bg-[var(--bg-recess)] p-5">
+        <div className="rounded-lg bg-[var(--bg-recess)] p-5">
           <h4 className="text-sm font-semibold text-[var(--ink-primary)]">
             {t(UI_COPY.startHere.actionSteps, lang)}
           </h4>
@@ -327,7 +327,7 @@ export function StartHerePage({
           </ul>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div>
             <h4 className="text-sm font-semibold text-[var(--ink-primary)]">
               {t(UI_COPY.startHere.universalReflection, lang)}
@@ -359,7 +359,7 @@ export function StartHerePage({
           onBeforePlay={onStopAudio}
         />
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-4">
           <BookCitationLinks
             bookNumbers={mod.bookNumbers}
             booksByNumber={booksByNumber}
@@ -377,7 +377,7 @@ export function StartHerePage({
         </div>
 
         {focusedSingleMode && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-5">
             <button
               type="button"
               disabled={mod.stepNumber <= 1}
@@ -417,7 +417,11 @@ export function StartHerePage({
         focusMode ? 'max-w-[68ch]' : 'max-w-[1240px]'
       }`}
     >
-      <header className="border-b border-[var(--border-hairline)] pb-6">
+      <header
+        className={`border-b border-[var(--border-hairline)] ${
+          focusMode ? 'pb-6' : ''
+        }`}
+      >
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h1 className="font-display text-3xl font-semibold text-[var(--ink-primary)] sm:text-4xl">
@@ -461,10 +465,10 @@ export function StartHerePage({
               type="button"
               aria-pressed={focusMode}
               onClick={toggleFocusMode}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-md border px-3.5 py-2 text-sm font-medium ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium ${
                 focusMode
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+                  : 'border-transparent bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]'
               }`}
             >
               <Eye className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
@@ -516,7 +520,7 @@ export function StartHerePage({
           <div
             role="tablist"
             aria-label="Start Here sections"
-            className="mt-6 flex flex-wrap gap-2"
+            className="mt-6 -mb-px flex flex-wrap gap-x-6 gap-y-1"
           >
             {(
               [
@@ -542,10 +546,10 @@ export function StartHerePage({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`min-h-[44px] rounded-md border px-4 py-2 text-sm font-medium tabular-nums ${
+                  className={`min-h-[44px] border-b-2 px-1 py-2.5 text-sm font-medium tabular-nums whitespace-nowrap ${
                     active
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)] font-semibold'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                      ? 'border-[var(--accent-primary)] text-[var(--ink-primary)] font-semibold'
+                      : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   {tab.label}
@@ -589,6 +593,11 @@ export function StartHerePage({
                     </button>
                   );
                 })}
+                <span className="ml-1 text-sm font-medium text-[var(--ink-muted)] tabular-nums">
+                  {lang === 'bm'
+                    ? `Langkah ${activeStepNum} / ${CURRICULUM_MODULES.length}`
+                    : `Step ${activeStepNum} of ${CURRICULUM_MODULES.length}`}
+                </span>
               </div>
             ) : (
               <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">

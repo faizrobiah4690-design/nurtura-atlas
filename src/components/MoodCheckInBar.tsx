@@ -118,12 +118,9 @@ export function MoodCheckInBar({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
-            {lang === 'bm' ? 'Semakan Cuaca Hati Anda' : 'Check In With Yourself First'}
-          </p>
           <h2
             id="mood-checkin-heading"
-            className="mt-0.5 font-display text-xl font-semibold text-[var(--ink-primary)] sm:text-2xl"
+            className="font-display text-xl font-semibold text-[var(--ink-primary)] sm:text-2xl"
           >
             {lang === 'bm'
               ? 'Bagaimana keadaan tenaga anda saat ini?'
@@ -181,7 +178,7 @@ export function MoodCheckInBar({
           aria-label={lang === 'bm' ? 'Penambat jeda 15 saat' : '15-second pause anchor'}
           className="mt-4 rounded-xl border-l-4 border-[var(--accent-primary)] bg-[var(--bg-recess)] p-5"
         >
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
+          <p className="text-sm font-medium text-[var(--accent-primary)]">
             {lang === 'bm'
               ? 'Jeda 15 Saat · Jangan Tegur Ketika Api Menyala'
               : '15-Second Pause Anchor · Wait Before Speaking'}
@@ -214,7 +211,7 @@ export function MoodCheckInBar({
       {selectedMood === 'tired' && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border-l-4 border-[var(--pillar-science)] bg-[var(--bg-recess)] p-5">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--pillar-science)]">
+            <p className="text-sm font-medium text-[var(--pillar-science)]">
               {lang === 'bm' ? 'Mod Rehat Tanpa Beban Bacaan' : 'Zero-Friction Audio Mode'}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-[var(--ink-primary)]">
@@ -239,7 +236,7 @@ export function MoodCheckInBar({
       {selectedMood === 'calm' && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border-l-4 border-[var(--pillar-islamic)] bg-[var(--bg-recess)] p-5">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--pillar-islamic)]">
+            <p className="text-sm font-medium text-[var(--pillar-islamic)]">
               {lang === 'bm' ? 'Waktu Terbaik Membina Akar' : 'Prime Window for Steady Growth'}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-[var(--ink-primary)]">
@@ -266,7 +263,7 @@ export function MoodCheckInBar({
 
       {selectedMood === 'crisis' && (
         <div className="mt-4 rounded-xl border-l-4 border-[var(--accent-primary)] bg-[var(--bg-recess)] p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
+          <p className="text-sm font-medium text-[var(--accent-primary)]">
             {lang === 'bm'
               ? 'Pilih Situasi Genting Untuk Panduan Segera'
               : 'Jump Straight to Urgent Playbook'}

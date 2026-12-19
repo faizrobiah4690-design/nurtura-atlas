@@ -213,6 +213,11 @@ export function TopNav({
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <span
+            aria-hidden="true"
+            className="mr-1 hidden h-5 w-px bg-[var(--border-hairline)] lg:block"
+          />
+
           <button
             type="button"
             onClick={onOpenProfile}
@@ -235,7 +240,7 @@ export function TopNav({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-1.5 text-sm text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] sm:min-h-[38px] sm:p-2 xl:px-2.5"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-transparent p-1.5 text-sm text-[var(--ink-secondary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:min-h-[38px] sm:p-2 xl:px-2.5"
           >
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="sr-only">
@@ -252,7 +257,7 @@ export function TopNav({
           <button
             type="button"
             onClick={onOpenNotes}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-1.5 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] sm:min-h-[38px] sm:px-2.5"
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-transparent px-1.5 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:min-h-[38px] sm:px-2.5"
           >
             <Bookmark className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
             <span className="sr-only">
@@ -273,7 +278,7 @@ export function TopNav({
                 ? 'BM: Switch language to Bahasa Melayu'
                 : 'EN: Switch language to English'
             }
-            className="inline-flex min-h-[36px] items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-1.5 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)] sm:min-h-[38px] sm:px-2.5 sm:text-sm"
+            className="inline-flex min-h-[36px] items-center rounded-md border border-transparent px-1.5 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:min-h-[38px] sm:px-2.5 sm:text-sm"
           >
             {lang === 'en' ? 'BM' : 'EN'}
           </button>
@@ -286,7 +291,7 @@ export function TopNav({
                 ? t(UI_COPY.controls.themeEvening, lang)
                 : t(UI_COPY.controls.themeDaylight, lang)
             }
-            className="inline-flex min-h-[36px] items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-1.5 text-[var(--ink-primary)] hover:border-[var(--border-strong)] sm:min-h-[38px] sm:p-2"
+            className="inline-flex min-h-[36px] items-center justify-center rounded-md border border-transparent p-1.5 text-[var(--ink-primary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:min-h-[38px] sm:p-2"
           >
             {theme === 'daylight' ? (
               <Moon className="h-4 w-4" aria-hidden="true" />
@@ -304,7 +309,7 @@ export function TopNav({
                 ? t(UI_COPY.controls.menuClose, lang)
                 : t(UI_COPY.controls.menuOpen, lang)
             }
-            className="inline-flex min-h-[36px] items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-1.5 text-[var(--ink-primary)] sm:min-h-[38px] sm:p-2 lg:hidden"
+            className="inline-flex min-h-[36px] items-center justify-center rounded-md border border-transparent p-1.5 text-[var(--ink-primary)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)] sm:min-h-[38px] sm:p-2 lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
