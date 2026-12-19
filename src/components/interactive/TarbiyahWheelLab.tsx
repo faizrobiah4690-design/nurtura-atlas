@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BookOpen, Volume2 } from 'lucide-react';
 import type { AgeStageId, Lang } from '../../types/parenting';
 import type { AudioTrack } from '../../audio/speechEngine';
+import type { StudioTarbiyahId } from '../../data/videos/studioScenarioTarbiyahVideos';
 import { AGE_STAGE_LABELS, t } from '../../data/uiCopy';
 import {
   TARBIYAH_WEDGES,
@@ -50,16 +51,31 @@ function describeWedge(
 export function TarbiyahWheelLab({
   lang,
   activeChildStage,
+  selectedWedgeId: controlledWedgeId,
+  onWedgeChange,
   onOpenBook,
   onPlayAudio,
 }: {
   lang: Lang;
   activeChildStage?: AgeStageId;
+  selectedWedgeId?: StudioTarbiyahId;
+  onWedgeChange?: (id: StudioTarbiyahId) => void;
   onOpenBook: (n: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
 }) {
-  const [selectedId, setSelectedId] = useState(TARBIYAH_WEDGES[0].id);
+  const [internalSelectedId, setInternalSelectedId] = useState<StudioTarbiyahId>(
+    controlledWedgeId ?? TARBIYAH_WEDGES[0].id
+  );
   const [stage, setStage] = useState<AgeStageId>(activeChildStage ?? 'early');
+
+  const selectedId = controlledWedgeId ?? internalSelectedId;
+
+  const handleSelectWedge = (id: StudioTarbiyahId) => {
+    if (controlledWedgeId === undefined) {
+      setInternalSelectedId(id);
+    }
+    onWedgeChange?.(id);
+  };
 
   useEffect(() => {
     if (activeChildStage) {
@@ -143,14 +159,14 @@ export function TarbiyahWheelLab({
                   tabIndex={0}
                   aria-pressed={selected}
                   aria-label={`${wedge.shortLabel[lang]} - ${wedge.name[lang]}`}
-                  onClick={() => setSelectedId(wedge.id)}
+                  onClick={() => handleSelectWedge(wedge.id)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setSelectedId(wedge.id);
+                      handleSelectWedge(wedge.id);
                     }
                   }}
-                  className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]"
+                  className="cursor-pointer focus:outline-none tarbiyah-wedge"
                 >
                   <path
                     d={pathD}
@@ -213,9 +229,9 @@ export function TarbiyahWheelLab({
                 <button
                   key={w.id}
                   type="button"
-                  onClick={() => setSelectedId(w.id)}
+                  onClick={() => handleSelectWedge(w.id)}
                   aria-pressed={selected}
-                  className={`rounded-md border px-2.5 py-1 text-xs font-semibold ${
+                  className={`min-h-[44px] rounded-md border px-3 py-1.5 text-xs font-semibold ${
                     selected
                       ? 'border-[var(--pillar-islamic)] bg-[var(--pillar-islamic)] text-[var(--on-accent)]'
                       : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'

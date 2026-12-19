@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { BookEntry, ConvergenceLaw, Lang, TraditionLens } from '../types/parenting';
 import { UI_COPY, t } from '../data/uiCopy';
 import { CONVERGENCE_VIDEOS } from '../data/videos/convergenceVideos';
@@ -9,14 +11,44 @@ export function ConvergencePage({
   laws,
   booksByNumber,
   traditionLens = 'integrated',
+  activeLawId: controlledLawId,
+  onSelectLaw,
   onSelectBook,
 }: {
   lang: Lang;
   laws: ConvergenceLaw[];
   booksByNumber: Map<number, BookEntry>;
   traditionLens?: TraditionLens;
+  activeLawId?: string | null;
+  onSelectLaw?: (lawId: string | null) => void;
   onSelectBook: (bookNumber: number) => void;
 }) {
+  const [internalLawId, setInternalLawId] = useState<string | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  const selectedLawId =
+    controlledLawId !== undefined ? controlledLawId : internalLawId;
+
+  const setSelectedLawId = (lawId: string | null) => {
+    if (controlledLawId === undefined) {
+      setInternalLawId(lawId);
+    }
+    onSelectLaw?.(lawId);
+  };
+
+  const activeIndex = selectedLawId
+    ? laws.findIndex((law) => law.id === selectedLawId)
+    : -1;
+  const focusedLaw = activeIndex >= 0 ? laws[activeIndex] : null;
+  const visibleLaws = focusedLaw ? [focusedLaw] : laws;
+
+  const jumpToLaw = (index: number) => {
+    const next = laws[index];
+    if (!next) return;
+    setSelectedLawId(next.id);
+    contentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6">
       <header className="max-w-3xl border-b border-[var(--border-hairline)] pb-8">
@@ -28,8 +60,53 @@ export function ConvergencePage({
         </p>
       </header>
 
+      <div
+        ref={contentRef}
+        className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-5"
+      >
+        <div
+          aria-label={t(UI_COPY.convergence.heading, lang)}
+          className="flex flex-wrap items-center gap-2"
+        >
+          {laws.map((law, idx) => {
+            const selected = focusedLaw?.id === law.id;
+            return (
+              <button
+                key={law.id}
+                type="button"
+                aria-current={selected ? 'true' : undefined}
+                aria-label={`${t(UI_COPY.convergence.lawLabel, lang)} ${idx + 1}: ${t(law.title, lang)}`}
+                onClick={() => setSelectedLawId(law.id)}
+                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border px-3 py-2 text-sm font-semibold tabular-nums ${
+                  selected
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                {idx + 1}
+              </button>
+            );
+          })}
+          {focusedLaw && (
+            <span className="ml-1 text-sm font-medium text-[var(--ink-muted)] tabular-nums">
+              {t(UI_COPY.convergence.lawLabel, lang)} {activeIndex + 1} / {laws.length}
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setSelectedLawId(focusedLaw ? null : (laws[0]?.id ?? null))}
+          className="min-h-[44px] text-sm font-semibold text-[var(--accent-primary)] underline underline-offset-4"
+        >
+          {focusedLaw
+            ? t(UI_COPY.convergence.showAllLaws, lang)
+            : t(UI_COPY.convergence.focusOneLaw, lang)}
+        </button>
+      </div>
+
       <div className="mt-10 space-y-10">
-        {laws.map((law) => (
+        {visibleLaws.map((law) => (
           <section
             key={law.id}
             className="border-b border-[var(--border-hairline)] pb-10 last:border-b-0"
@@ -127,6 +204,30 @@ export function ConvergencePage({
               heading={UI_COPY.videos.convergenceHeading}
               subtitle={UI_COPY.videos.convergenceSubtitle}
             />
+
+            {focusedLaw && (
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-5">
+                <button
+                  type="button"
+                  disabled={activeIndex <= 0}
+                  onClick={() => jumpToLaw(activeIndex - 1)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:opacity-40"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>{t(UI_COPY.convergence.prevLaw, lang)}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={activeIndex >= laws.length - 1}
+                  onClick={() => jumpToLaw(activeIndex + 1)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90 disabled:opacity-40"
+                >
+                  <span>{t(UI_COPY.convergence.nextLaw, lang)}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </section>
         ))}
       </div>

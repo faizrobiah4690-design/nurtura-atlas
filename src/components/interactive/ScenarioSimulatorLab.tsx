@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BookOpen, MessageCircleHeart, ShieldCheck, Volume2 } from 'lucide-react';
 import type { AgeStageId, Lang } from '../../types/parenting';
 import type { AudioTrack } from '../../audio/speechEngine';
+import type { StudioScenarioId } from '../../data/videos/studioScenarioTarbiyahVideos';
 import {
   SCENARIO_DILEMMAS,
   buildScenarioAudioTrack,
@@ -10,25 +11,39 @@ import {
 export function ScenarioSimulatorLab({
   lang,
   activeChildStage,
+  selectedScenarioId: controlledScenarioId,
+  onScenarioChange,
   onOpenBook,
   onPlayAudio,
 }: {
   lang: Lang;
   activeChildStage?: AgeStageId;
+  selectedScenarioId?: StudioScenarioId;
+  onScenarioChange?: (id: StudioScenarioId) => void;
   onOpenBook: (n: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
 }) {
   const initialScenario =
     (activeChildStage &&
-      SCENARIO_DILEMMAS.find((s) => s.stage === activeChildStage)?.id) ||
-    SCENARIO_DILEMMAS[0].id;
+      (SCENARIO_DILEMMAS.find((s) => s.stage === activeChildStage)?.id as StudioScenarioId | undefined)) ||
+    (SCENARIO_DILEMMAS[0].id as StudioScenarioId);
 
-  const [selectedScenarioId, setSelectedScenarioId] = useState<string>(initialScenario);
+  const [internalScenarioId, setInternalScenarioId] =
+    useState<StudioScenarioId>(controlledScenarioId ?? initialScenario);
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
+
+  const selectedScenarioId = controlledScenarioId ?? internalScenarioId;
 
   useEffect(() => {
     setSelectedChoiceId(null);
   }, [selectedScenarioId]);
+
+  const handleSelectScenario = (id: StudioScenarioId) => {
+    if (controlledScenarioId === undefined) {
+      setInternalScenarioId(id);
+    }
+    onScenarioChange?.(id);
+  };
 
   const activeScenario =
     SCENARIO_DILEMMAS.find((s) => s.id === selectedScenarioId) ?? SCENARIO_DILEMMAS[0];
@@ -79,9 +94,9 @@ export function ScenarioSimulatorLab({
             <button
               key={sc.id}
               type="button"
-              onClick={() => setSelectedScenarioId(sc.id)}
+              onClick={() => handleSelectScenario(sc.id as StudioScenarioId)}
               aria-pressed={active}
-              className={`rounded-lg border px-3 py-2 text-left text-xs font-semibold ${
+              className={`min-h-[44px] rounded-lg border px-3 py-2 text-left text-xs font-semibold ${
                 active
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'

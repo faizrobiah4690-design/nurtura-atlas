@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type {
   AgeStageId,
@@ -19,6 +19,14 @@ import { NEUROBIOLOGY_THINKERS, SEX_ED_STAGES } from './data/neurobiologyLove';
 import { MEDIA_CREDITS_LINE } from './data/mediaCatalog';
 import type { SharePosterPayload } from './data/sharePosterCopy';
 import { UI_COPY, t, type AppView } from './data/uiCopy';
+import {
+  buildAppPath,
+  parseAppRoute,
+  type AtlasTab,
+  type ParentsSubpage,
+  type ParsedRoute,
+  type StartTab,
+} from './utils/router';
 import { useFieldNotes, useLocalStorageState } from './hooks/usePersistentState';
 import { useFamilyProfile } from './hooks/useFamilyProfile';
 import { useLearningMomentum } from './hooks/useLearningMomentum';
@@ -45,18 +53,55 @@ export function App() {
     'abi-ummi-theme-v1',
     'daylight'
   );
-  const [activeView, setActiveView] = useState<AppView>('atlas');
-  const [studioTab, setStudioTab] = useState<StudioTab>('brain');
-  const [selectedBookNumber, setSelectedBookNumber] = useState<number | null>(null);
+  const initialRoute = useMemo(() => parseAppRoute(window.location.pathname), []);
+
+  const [activeView, setActiveView] = useState<AppView>(initialRoute.view);
+  const [atlasTab, setAtlasTab] = useState<AtlasTab>(
+    initialRoute.atlasTab ?? 'overview'
+  );
+  const [startTab, setStartTab] = useState<StartTab>(
+    initialRoute.startTab ?? 'curriculum'
+  );
+  const [startStepNum, setStartStepNum] = useState<number>(
+    initialRoute.startStep ?? 1
+  );
+  const [studioTab, setStudioTab] = useState<StudioTab>(
+    initialRoute.studioTab ?? 'brain'
+  );
+  const [studioSubTopic, setStudioSubTopic] = useState<string | undefined>(
+    initialRoute.studioSubTopic
+  );
+  const [selectedBookNumber, setSelectedBookNumber] = useState<number | null>(
+    initialRoute.bookNumber ?? null
+  );
   const [selectedStageId, setSelectedStageId] = useState<AgeStageId>(
-    AGE_STAGES[0]?.id ?? 'newborn'
+    initialRoute.stageId ?? AGE_STAGES[0]?.id ?? 'newborn'
   );
   const [selectedPlaybookId, setSelectedPlaybookId] = useState<string>(
-    CRISIS_PLAYBOOKS[0]?.id ?? ''
+    initialRoute.playbookId &&
+      CRISIS_PLAYBOOKS.some((pb) => pb.id === initialRoute.playbookId)
+      ? initialRoute.playbookId
+      : (CRISIS_PLAYBOOKS[0]?.id ?? '')
+  );
+  const [parentsSubpage, setParentsSubpage] = useState<ParentsSubpage>(
+    initialRoute.parentsSubpage ?? 'all'
   );
   const [selectedSingleParentTrackId, setSelectedSingleParentTrackId] =
-    useState<SingleParentTrack['id'] | null>(null);
-  const [selectedPillar, setSelectedPillar] = useState<Pillar | 'all'>('all');
+    useState<SingleParentTrack['id'] | null>(
+      initialRoute.singleParentTrackId ?? null
+    );
+  const [selectedPillar, setSelectedPillar] = useState<Pillar | 'all'>(
+    initialRoute.pillar ?? 'all'
+  );
+  const [selectedLawId, setSelectedLawId] = useState<string | null>(
+    initialRoute.lawId &&
+      CONVERGENCE_LAWS.some((law) => law.id === initialRoute.lawId)
+      ? initialRoute.lawId
+      : null
+  );
+  const lastActiveChildIdRef = useRef<string | null>(null);
+  const initialRouteHadStageRef = useRef<boolean>(Boolean(initialRoute.stageId));
+  const isPoppingRef = useRef(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -113,10 +158,113 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
-    if (activeChild) {
-      setSelectedStageId(activeChild.stage);
+    if (!activeChild) return;
+    if (lastActiveChildIdRef.current === activeChild.id) return;
+    const isInitialMount = lastActiveChildIdRef.current === null;
+    lastActiveChildIdRef.current = activeChild.id;
+    if (isInitialMount && initialRouteHadStageRef.current) {
+      return;
     }
+    setSelectedStageId(activeChild.stage);
   }, [activeChild]);
+
+  const currentRoute = useMemo<ParsedRoute>(() => {
+    if (selectedBookNumber !== null) {
+      return { view: 'library', bookNumber: selectedBookNumber };
+    }
+    switch (activeView) {
+      case 'atlas':
+        return { view: 'atlas', atlasTab };
+      case 'start':
+        return {
+          view: 'start',
+          startTab,
+          startStep: startTab === 'curriculum' ? startStepNum : undefined,
+        };
+      case 'playbooks':
+        return { view: 'playbooks', playbookId: selectedPlaybookId };
+      case 'studio':
+        return { view: 'studio', studioTab, studioSubTopic };
+      case 'library':
+        return { view: 'library', pillar: selectedPillar };
+      case 'abi-ummi':
+        return {
+          view: 'abi-ummi',
+          parentsSubpage,
+          singleParentTrackId:
+            parentsSubpage === 'single-parent' && selectedSingleParentTrackId
+              ? selectedSingleParentTrackId
+              : undefined,
+        };
+      case 'compass':
+        return { view: 'compass', stageId: selectedStageId };
+      case 'convergence':
+        return { view: 'convergence', lawId: selectedLawId ?? undefined };
+    }
+  }, [
+    activeView,
+    atlasTab,
+    parentsSubpage,
+    selectedBookNumber,
+    selectedLawId,
+    selectedPillar,
+    selectedPlaybookId,
+    selectedSingleParentTrackId,
+    selectedStageId,
+    startStepNum,
+    startTab,
+    studioSubTopic,
+    studioTab,
+  ]);
+
+  useEffect(() => {
+    if (isPoppingRef.current) {
+      isPoppingRef.current = false;
+      return;
+    }
+    const targetPath = buildAppPath(currentRoute);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(
+        null,
+        '',
+        `${targetPath}${window.location.search}`
+      );
+    }
+  }, [currentRoute]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parseAppRoute(window.location.pathname);
+      isPoppingRef.current = true;
+      setActiveView(parsed.view);
+      setSelectedBookNumber(parsed.bookNumber ?? null);
+      if (parsed.atlasTab) setAtlasTab(parsed.atlasTab);
+      if (parsed.startTab) setStartTab(parsed.startTab);
+      if (parsed.startStep) setStartStepNum(parsed.startStep);
+      if (parsed.studioTab) setStudioTab(parsed.studioTab);
+      setStudioSubTopic(parsed.studioSubTopic);
+      if (parsed.pillar) setSelectedPillar(parsed.pillar);
+      if (parsed.parentsSubpage) setParentsSubpage(parsed.parentsSubpage);
+      setSelectedSingleParentTrackId(parsed.singleParentTrackId ?? null);
+      if (parsed.stageId) setSelectedStageId(parsed.stageId);
+      if (
+        parsed.playbookId &&
+        CRISIS_PLAYBOOKS.some((pb) => pb.id === parsed.playbookId)
+      ) {
+        setSelectedPlaybookId(parsed.playbookId);
+      }
+      if (
+        parsed.lawId &&
+        CONVERGENCE_LAWS.some((law) => law.id === parsed.lawId)
+      ) {
+        setSelectedLawId(parsed.lawId);
+      } else if (parsed.view === 'convergence' && !parsed.lawId) {
+        setSelectedLawId(null);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -131,13 +279,44 @@ export function App() {
 
   const navigateView = useCallback((view: AppView) => {
     setSelectedBookNumber(null);
+    if (view === 'abi-ummi') {
+      setParentsSubpage('all');
+    } else if (view === 'atlas') {
+      setAtlasTab('overview');
+    } else if (view === 'start') {
+      setStartTab('curriculum');
+    }
     setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const openRoute = useCallback((route: ParsedRoute) => {
+    setSelectedBookNumber(route.bookNumber ?? null);
+    if (route.atlasTab) setAtlasTab(route.atlasTab);
+    if (route.startTab) setStartTab(route.startTab);
+    if (route.startStep) setStartStepNum(route.startStep);
+    if (route.studioTab) {
+      setStudioTab(route.studioTab);
+      setStudioSubTopic(route.studioSubTopic);
+    }
+    if (route.pillar) setSelectedPillar(route.pillar);
+    if (route.parentsSubpage) setParentsSubpage(route.parentsSubpage);
+    if (route.singleParentTrackId) {
+      setSelectedSingleParentTrackId(route.singleParentTrackId);
+    }
+    if (route.stageId) setSelectedStageId(route.stageId);
+    if (route.playbookId) setSelectedPlaybookId(route.playbookId);
+    if (route.view === 'convergence') {
+      setSelectedLawId(route.lawId ?? null);
+    }
+    setActiveView(route.view);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const openStudioTab = useCallback((tab: StudioTab) => {
     setSelectedBookNumber(null);
     setStudioTab(tab);
+    setStudioSubTopic(undefined);
     setActiveView('studio');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
@@ -173,6 +352,7 @@ export function App() {
 
   const openSingleParentTrack = useCallback((trackId: SingleParentTrack['id']) => {
     setSelectedBookNumber(null);
+    setParentsSubpage('single-parent');
     setSelectedSingleParentTrackId(trackId);
     setActiveView('abi-ummi');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -271,6 +451,9 @@ export function App() {
             playbooks={CRISIS_PLAYBOOKS}
             laws={CONVERGENCE_LAWS}
             momentumState={momentum.state}
+            activeTab={atlasTab}
+            onTabChange={setAtlasTab}
+            onOpenRoute={openRoute}
             onAbsorbInsight={momentum.recordInsight}
             onSaveInsightNote={(title, body, bookNumber) =>
               addNote({
@@ -297,6 +480,10 @@ export function App() {
             profile={profile}
             booksByNumber={booksByNumber}
             playbooks={CRISIS_PLAYBOOKS}
+            activeTab={startTab}
+            onTabChange={setStartTab}
+            activeStepNum={startStepNum}
+            onStepChange={setStartStepNum}
             onSelectBook={openBookDossier}
             onOpenPlaybook={openPlaybook}
             onOpenStudioTab={openStudioTab}
@@ -311,6 +498,15 @@ export function App() {
             profile={profile}
             activeChild={activeChild}
             initialTab={studioTab}
+            subTopic={studioSubTopic}
+            onTabChange={(tab) => {
+              setStudioTab(tab);
+              setStudioSubTopic(undefined);
+            }}
+            onSubTopicChange={(tab, nextSubTopic) => {
+              setStudioTab(tab);
+              setStudioSubTopic(nextSubTopic);
+            }}
             booksByNumber={booksByNumber}
             onOpenBook={openBookDossier}
             onPlayAudio={handlePlayAudio}
@@ -347,6 +543,7 @@ export function App() {
             onOpenStudioReset={() => openStudioTab('reset')}
             onOpenHelplines={() => {
               setSelectedBookNumber(null);
+              setParentsSubpage('all');
               setActiveView('abi-ummi');
               window.setTimeout(() => {
                 document
@@ -372,6 +569,9 @@ export function App() {
             guide={ABI_UMMI_GUIDE}
             booksByNumber={booksByNumber}
             initialTrackId={selectedSingleParentTrackId}
+            activeSubpage={parentsSubpage}
+            onSubpageChange={setParentsSubpage}
+            onTrackChange={setSelectedSingleParentTrackId}
             onSelectBook={openBookDossier}
             onSavePrompt={handleSavePrompt}
             onPlayAudio={handlePlayAudio}
@@ -382,6 +582,8 @@ export function App() {
             laws={CONVERGENCE_LAWS}
             booksByNumber={booksByNumber}
             traditionLens={profile.traditionLens}
+            activeLawId={selectedLawId}
+            onSelectLaw={setSelectedLawId}
             onSelectBook={openBookDossier}
           />
         )}

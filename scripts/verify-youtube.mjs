@@ -30,6 +30,29 @@ const PARENT_CONTEXTS = [
   'inner-child',
   'family-shura',
 ];
+const STUDIO_SCENARIO_IDS = [
+  'toddler-dinner-throw',
+  'sibling-hitting',
+  'bedtime-stall',
+  'age8-lying',
+  'salah-refusal',
+  'teen-slammed-door',
+];
+const STUDIO_TARBIYAH_IDS = [
+  'iman',
+  'akhlaq',
+  'jasmani',
+  'aqli',
+  'nafsiyyah',
+  'ijtimai',
+  'haya',
+];
+const STUDIO_NEURO_KEYS = ['conflict', 'love', 'pioneers'];
+const STUDIO_BRAIN_ZONE_KEYS = ['calm', 'spark', 'storm'];
+const STUDIO_TRANSLATOR_KEYS = ['calm', 'emotions', 'siblings', 'faith', 'screens', 'teens'];
+const ATLAS_SUBPAGE_KEYS = ['overview', 'sparks', 'explore'];
+const START_SUBPAGE_KEYS = ['quick', 'wisdom-all', 'wisdom-quran', 'wisdom-dua', 'wisdom-prophetic'];
+const LIBRARY_PILLAR_KEYS = ['all', 'science', 'practice', 'islamic'];
 const YT_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
 const INDONESIAN_REGEX =
   /\b(kelekatan|perilaku|memicu|mengelola|kesadaran|berbeda|karena|orang tua|siklus|pemicu|memvalidasi)\b/gi;
@@ -83,12 +106,12 @@ async function fetchWithTimeout(url, options = {}) {
           'Accept-Language': 'en-US,en;q=0.9',
           ...(options.headers || {}),
         },
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(25000),
       });
     } catch (err) {
       lastErr = err;
       if (attempt < maxAttempts - 1) {
-        await sleep(500 * (attempt + 1));
+        await sleep(1000 * (attempt + 1));
       }
     }
   }
@@ -133,7 +156,12 @@ async function checkEmbedFallback(youtubeId) {
   if (resp.status !== 200) {
     return { ok: false, reason: `embed fallback HTTP ${resp.status}` };
   }
-  const html = await resp.text();
+  let html;
+  try {
+    html = await resp.text();
+  } catch (err) {
+    return { ok: false, reason: `embed fallback body read failed (${err?.message || err})` };
+  }
   if (/"status":"UNPLAYABLE"|"status":"ERROR"|"status":"LOGIN_REQUIRED"/i.test(html)) {
     return { ok: false, reason: 'embed HTML reports UNPLAYABLE/ERROR/LOGIN_REQUIRED' };
   }
@@ -231,29 +259,31 @@ function validateCuratedVideo(video, slotLabel, errors) {
   }
 }
 
+function collectTripletList(list, slotLabel, errors, targetArr) {
+  if (!Array.isArray(list) || list.length !== 3) {
+    errors.push(`${slotLabel}: expected 3 videos, got ${list?.length}`);
+    return;
+  }
+  const pillars = new Set();
+  for (const v of list) {
+    if (!REQUIRED_PILLARS.includes(v?.pillar)) {
+      errors.push(`${slotLabel}: invalid pillar '${v?.pillar}'`);
+    } else {
+      pillars.add(v.pillar);
+    }
+    validateCuratedVideo(v, `${slotLabel}[${v?.pillar ?? '?'}]`, errors);
+    targetArr.push({ slotLabel: `${slotLabel} [${v?.pillar ?? '?'}]`, video: v, isShort: false });
+  }
+  for (const p of REQUIRED_PILLARS) {
+    if (!pillars.has(p)) {
+      errors.push(`${slotLabel}: missing pillar '${p}'`);
+    }
+  }
+}
+
 function collectTripletMap(mapObj, keys, prefix, errors, targetArr) {
   for (const key of keys) {
-    const list = mapObj?.[key];
-    const slotLabel = `${prefix}:${key}`;
-    if (!Array.isArray(list) || list.length !== 3) {
-      errors.push(`${slotLabel}: expected 3 videos, got ${list?.length}`);
-      continue;
-    }
-    const pillars = new Set();
-    for (const v of list) {
-      if (!REQUIRED_PILLARS.includes(v?.pillar)) {
-        errors.push(`${slotLabel}: invalid pillar '${v?.pillar}'`);
-      } else {
-        pillars.add(v.pillar);
-      }
-      validateCuratedVideo(v, `${slotLabel}[${v?.pillar ?? '?'}]`, errors);
-      targetArr.push({ slotLabel: `${slotLabel} [${v?.pillar ?? '?'}]`, video: v, isShort: false });
-    }
-    for (const p of REQUIRED_PILLARS) {
-      if (!pillars.has(p)) {
-        errors.push(`${slotLabel}: missing pillar '${p}'`);
-      }
-    }
+    collectTripletList(mapObj?.[key], `${prefix}:${key}`, errors, targetArr);
   }
 }
 
@@ -317,6 +347,15 @@ async function main() {
   const parentEntries = [];
   const bookEntries = [];
   const shortEntries = [];
+  const studioScenarioEntries = [];
+  const studioTarbiyahEntries = [];
+  const studioNeuroEntries = [];
+  const studioBrainZoneEntries = [];
+  const studioTranslatorEntries = [];
+  const studioResetSoundscapeEntries = [];
+  const atlasSubpageEntries = [];
+  const startSubpageEntries = [];
+  const libraryPillarEntries = [];
 
   try {
     const { CURRICULUM_VIDEOS, STAGE_VIDEOS, PLAYBOOK_VIDEOS } = await vite.ssrLoadModule('/src/data/videoCatalog.ts');
@@ -331,6 +370,18 @@ async function main() {
     const { PARENT_VIDEOS } = await vite.ssrLoadModule('/src/data/videos/parentVideos.ts');
     const { BOOK_VIDEOS } = await vite.ssrLoadModule('/src/data/videos/bookVideos.ts');
     const { ATLAS_SHORTS } = await vite.ssrLoadModule('/src/data/videos/atlasShorts.ts');
+    const { STUDIO_SCENARIO_VIDEOS, STUDIO_TARBIYAH_VIDEOS } = await vite.ssrLoadModule(
+      '/src/data/videos/studioScenarioTarbiyahVideos.ts'
+    );
+    const {
+      STUDIO_NEURO_VIDEOS,
+      STUDIO_BRAIN_ZONE_VIDEOS,
+      STUDIO_TRANSLATOR_VIDEOS,
+      STUDIO_RESET_SOUNDSCAPE_VIDEOS,
+    } = await vite.ssrLoadModule('/src/data/videos/studioDeepLabVideos.ts');
+    const { ATLAS_SUBPAGE_VIDEOS, START_SUBPAGE_VIDEOS, LIBRARY_PILLAR_VIDEOS } = await vite.ssrLoadModule(
+      '/src/data/videos/pageSubpageVideos.ts'
+    );
 
     // Original 93
     if (!Array.isArray(CURRICULUM_MODULES) || CURRICULUM_MODULES.length !== 7) {
@@ -444,6 +495,93 @@ async function main() {
         structuralErrors.push(`ATLAS_SHORTS: expected >=1 bm short, got ${bmCount}`);
       }
     }
+
+    // Studio Scenario (6 x 3 = 18) & Studio Tarbiyah (7 x 3 = 21)
+    collectTripletMap(
+      STUDIO_SCENARIO_VIDEOS,
+      STUDIO_SCENARIO_IDS,
+      'studioScenario',
+      structuralErrors,
+      studioScenarioEntries
+    );
+    collectTripletMap(
+      STUDIO_TARBIYAH_VIDEOS,
+      STUDIO_TARBIYAH_IDS,
+      'studioTarbiyah',
+      structuralErrors,
+      studioTarbiyahEntries
+    );
+
+    // Studio Deep Labs: Neuro (3 x 3 = 9), Brain Zone (3 x 3 = 9), Translator (6 x 3 = 18), Reset Soundscape (3)
+    collectTripletMap(
+      STUDIO_NEURO_VIDEOS,
+      STUDIO_NEURO_KEYS,
+      'studioNeuro',
+      structuralErrors,
+      studioNeuroEntries
+    );
+    collectTripletMap(
+      STUDIO_BRAIN_ZONE_VIDEOS,
+      STUDIO_BRAIN_ZONE_KEYS,
+      'studioBrainZone',
+      structuralErrors,
+      studioBrainZoneEntries
+    );
+    collectTripletMap(
+      STUDIO_TRANSLATOR_VIDEOS,
+      STUDIO_TRANSLATOR_KEYS,
+      'studioTranslator',
+      structuralErrors,
+      studioTranslatorEntries
+    );
+    collectTripletList(
+      STUDIO_RESET_SOUNDSCAPE_VIDEOS,
+      'studioResetSoundscape:soundscape',
+      structuralErrors,
+      studioResetSoundscapeEntries
+    );
+
+    // Page subpages: Atlas (3 x 3 = 9), Start Here (5 x 3 = 15)
+    collectTripletMap(
+      ATLAS_SUBPAGE_VIDEOS,
+      ATLAS_SUBPAGE_KEYS,
+      'atlasSubpage',
+      structuralErrors,
+      atlasSubpageEntries
+    );
+    collectTripletMap(
+      START_SUBPAGE_VIDEOS,
+      START_SUBPAGE_KEYS,
+      'startSubpage',
+      structuralErrors,
+      startSubpageEntries
+    );
+
+    // Library pillar videos: 'all' = triplet, 'science'/'practice'/'islamic' = 3x matching pillar (islamic >=1 bm)
+    for (const key of LIBRARY_PILLAR_KEYS) {
+      const slotLabel = `libraryPillar:${key}`;
+      const list = LIBRARY_PILLAR_VIDEOS?.[key];
+      if (key === 'all') {
+        collectTripletList(list, slotLabel, structuralErrors, libraryPillarEntries);
+        continue;
+      }
+      if (!Array.isArray(list) || list.length !== 3) {
+        structuralErrors.push(`${slotLabel}: expected 3 videos, got ${list?.length}`);
+        continue;
+      }
+      let bmCount = 0;
+      for (const v of list) {
+        if (v?.pillar !== key) {
+          structuralErrors.push(`${slotLabel}: video pillar '${v?.pillar}' !== expected pillar '${key}'`);
+        }
+        if (v?.videoLang === 'bm') bmCount++;
+        validateCuratedVideo(v, `${slotLabel}[${v?.pillar ?? '?'}]`, structuralErrors);
+        libraryPillarEntries.push({ slotLabel: `${slotLabel} [${v?.pillar ?? '?'}]`, video: v, isShort: false });
+      }
+      if (key === 'islamic' && bmCount < 1) {
+        structuralErrors.push(`${slotLabel}: expected >=1 bm video, got ${bmCount}`);
+      }
+    }
   } finally {
     await vite.close();
   }
@@ -502,18 +640,52 @@ async function main() {
     ...parentEntries,
     ...bookEntries,
     ...shortEntries,
+    ...studioScenarioEntries,
+    ...studioTarbiyahEntries,
+    ...studioNeuroEntries,
+    ...studioBrainZoneEntries,
+    ...studioTranslatorEntries,
+    ...studioResetSoundscapeEntries,
+    ...atlasSubpageEntries,
+    ...startSubpageEntries,
+    ...libraryPillarEntries,
   ];
 
+  // Strict 100% GLOBAL uniqueness for youtubeId AND internal video.id across all 339 placements
   const byYoutubeId = new Map();
+  const seenInternalIds = new Map();
   for (const e of allEntries) {
-    const id = e.video?.youtubeId;
-    if (!id) continue;
-    if (!byYoutubeId.has(id)) {
-      byYoutubeId.set(id, { youtubeId: id, entries: [], isShort: false });
+    const ytId = e.video?.youtubeId;
+    if (ytId) {
+      if (!byYoutubeId.has(ytId)) {
+        byYoutubeId.set(ytId, { youtubeId: ytId, entries: [], isShort: false });
+      } else {
+        const existingSlots = byYoutubeId.get(ytId).entries.map((x) => x.slotLabel).join(', ');
+        structuralErrors.push(
+          `${e.slotLabel}: GLOBAL duplicate youtubeId '${ytId}' (already used in: ${existingSlots})`
+        );
+      }
+      const group = byYoutubeId.get(ytId);
+      group.entries.push(e);
+      if (e.isShort) group.isShort = true;
     }
-    const group = byYoutubeId.get(id);
-    group.entries.push(e);
-    if (e.isShort) group.isShort = true;
+
+    const internalId = e.video?.id;
+    if (typeof internalId !== 'string' || !internalId.trim()) {
+      structuralErrors.push(`${e.slotLabel}: missing or invalid internal video.id`);
+    } else if (seenInternalIds.has(internalId)) {
+      structuralErrors.push(
+        `${e.slotLabel}: GLOBAL duplicate internal video.id '${internalId}' (already used in: ${seenInternalIds.get(internalId)})`
+      );
+    } else {
+      seenInternalIds.set(internalId, e.slotLabel);
+    }
+  }
+
+  if (allEntries.length !== 339 || byYoutubeId.size !== 339) {
+    structuralErrors.push(
+      `Expected 339 total placements and 339 globally unique YouTube IDs, got ${allEntries.length} placements / ${byYoutubeId.size} unique YouTube IDs`
+    );
   }
 
   if (structuralErrors.length > 0) {
@@ -525,7 +697,7 @@ async function main() {
   }
 
   console.log(
-    `[PASS] Structural check: orig=${origEntries.length}, studio=${studioEntries.length}, convergence=${convergenceEntries.length}, parent=${parentEntries.length}, book=${bookEntries.length}, shorts=${shortEntries.length} (${allEntries.length} total placements, ${byYoutubeId.size} unique YouTube IDs)`
+    `[PASS] Structural check: orig=${origEntries.length}, studio=${studioEntries.length}, convergence=${convergenceEntries.length}, parent=${parentEntries.length}, book=${bookEntries.length}, shorts=${shortEntries.length}, studioScenario=${studioScenarioEntries.length}, studioTarbiyah=${studioTarbiyahEntries.length}, studioNeuro=${studioNeuroEntries.length}, studioBrainZone=${studioBrainZoneEntries.length}, studioTranslator=${studioTranslatorEntries.length}, studioResetSoundscape=${studioResetSoundscapeEntries.length}, atlasSubpage=${atlasSubpageEntries.length}, startSubpage=${startSubpageEntries.length}, libraryPillar=${libraryPillarEntries.length} (${allEntries.length} total placements, ${byYoutubeId.size} globally unique YouTube IDs, ${seenInternalIds.size} globally unique internal IDs)`
   );
 
   if (STRUCTURE_ONLY) {
@@ -558,7 +730,7 @@ async function main() {
           `[FAIL] (${idx + 1}/${groups.length})${tag} ${result.youtubeId}: ${result.failures.join('; ')}`
         );
       }
-      await sleep(250);
+      await sleep(400);
     }
   }
 

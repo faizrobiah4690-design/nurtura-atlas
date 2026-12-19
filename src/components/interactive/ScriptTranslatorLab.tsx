@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Volume2 } from 'lucide-react';
 import type { BilingualText, Lang } from '../../types/parenting';
 import type { AudioTrack } from '../../audio/speechEngine';
+import type { StudioTranslatorCategory } from '../../data/videos/studioDeepLabVideos';
 import {
   SCRIPT_TRANSLATIONS,
   buildScriptTranslationAudioTrack,
-  type ScriptTranslationItem,
 } from '../../data/interactiveLabs';
 
-type CategoryFilter = 'all' | ScriptTranslationItem['category'];
+type CategoryFilter = 'all' | StudioTranslatorCategory;
 
 const CATEGORY_LABELS: Record<CategoryFilter, BilingualText> = {
   all: { en: 'All 12 Phrases', bm: 'Semua 12 Ayat' },
@@ -22,20 +22,46 @@ const CATEGORY_LABELS: Record<CategoryFilter, BilingualText> = {
 
 export function ScriptTranslatorLab({
   lang,
+  activeCategory: controlledCategory,
+  onCategoryChange,
   onOpenBook,
   onPlayAudio,
 }: {
   lang: Lang;
+  activeCategory?: CategoryFilter;
+  onCategoryChange?: (category: CategoryFilter) => void;
   onOpenBook: (n: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
 }) {
-  const [category, setCategory] = useState<CategoryFilter>('all');
+  const [internalCategory, setInternalCategory] = useState<CategoryFilter>(
+    controlledCategory ?? 'all'
+  );
   const [selectedId, setSelectedId] = useState<string>(SCRIPT_TRANSLATIONS[0].id);
+
+  const category = controlledCategory ?? internalCategory;
 
   const filteredItems = useMemo(() => {
     if (category === 'all') return SCRIPT_TRANSLATIONS;
     return SCRIPT_TRANSLATIONS.filter((item) => item.category === category);
   }, [category]);
+
+  useEffect(() => {
+    if (!filteredItems.some((item) => item.id === selectedId) && filteredItems[0]) {
+      setSelectedId(filteredItems[0].id);
+    }
+  }, [filteredItems, selectedId]);
+
+  const handleSelectCategory = (cat: CategoryFilter) => {
+    if (controlledCategory === undefined) {
+      setInternalCategory(cat);
+    }
+    onCategoryChange?.(cat);
+    const firstMatch =
+      cat === 'all'
+        ? SCRIPT_TRANSLATIONS[0]
+        : SCRIPT_TRANSLATIONS.find((i) => i.category === cat);
+    if (firstMatch) setSelectedId(firstMatch.id);
+  };
 
   const activeItem =
     filteredItems.find((item) => item.id === selectedId) ??
@@ -86,16 +112,9 @@ export function ScriptTranslatorLab({
             <button
               key={cat}
               type="button"
-              onClick={() => {
-                setCategory(cat);
-                const firstMatch =
-                  cat === 'all'
-                    ? SCRIPT_TRANSLATIONS[0]
-                    : SCRIPT_TRANSLATIONS.find((i) => i.category === cat);
-                if (firstMatch) setSelectedId(firstMatch.id);
-              }}
+              onClick={() => handleSelectCategory(cat)}
               aria-pressed={active}
-              className={`rounded-md border px-3 py-1.5 text-xs font-semibold ${
+              className={`min-h-[44px] rounded-md border px-3 py-1.5 text-xs font-semibold ${
                 active
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--on-accent)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'

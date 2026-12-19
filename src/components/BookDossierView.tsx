@@ -505,13 +505,13 @@ export function BookDossierView({
           </section>
 
           {roleLenses}
+          {bookVideos}
 
           <details className="mt-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
             <summary className="cursor-pointer font-display text-xl font-semibold text-[var(--accent-primary)]">
               {t(UI_COPY.dossier.deepSectionsToggle, lang)}
             </summary>
             {deepAnalysis}
-            {bookVideos}
             {deepContextAndSources}
           </details>
         </>

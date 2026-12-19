@@ -1,30 +1,65 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, AlertTriangle, ShieldAlert, Volume2 } from 'lucide-react';
 import type { Lang } from '../../types/parenting';
 import type { AudioTrack } from '../../audio/speechEngine';
+import type { StudioBrainZoneId } from '../../data/videos/studioDeepLabVideos';
 import {
   BRAIN_STATE_ZONES,
   buildBrainZoneAudioTrack,
 } from '../../data/interactiveLabs';
 
+const ZONE_REPRESENTATIVE_STRESS: Record<StudioBrainZoneId, number> = {
+  calm: 1,
+  spark: 4,
+  flipping: 7,
+  storm: 10,
+};
+
+function getZoneForStress(level: number) {
+  return (
+    BRAIN_STATE_ZONES.find(
+      (z) => level >= z.minStress && level <= z.maxStress
+    ) ?? BRAIN_STATE_ZONES[0]
+  );
+}
+
 export function BrainStateLab({
   lang,
+  activeZoneId,
+  onZoneChange,
   onOpenBook,
   onPlayAudio,
 }: {
   lang: Lang;
+  activeZoneId?: StudioBrainZoneId;
+  onZoneChange?: (zoneId: StudioBrainZoneId) => void;
   onOpenBook: (n: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
 }) {
-  const [stressLevel, setStressLevel] = useState<number>(7);
+  const [stressLevel, setStressLevel] = useState<number>(() =>
+    activeZoneId ? ZONE_REPRESENTATIVE_STRESS[activeZoneId] : 7
+  );
 
-  const activeZone = useMemo(() => {
-    return (
-      BRAIN_STATE_ZONES.find(
-        (z) => stressLevel >= z.minStress && stressLevel <= z.maxStress
-      ) ?? BRAIN_STATE_ZONES[0]
-    );
-  }, [stressLevel]);
+  useEffect(() => {
+    if (!activeZoneId) return;
+    setStressLevel((prev) => {
+      const currentZone = getZoneForStress(prev).id;
+      return currentZone === activeZoneId
+        ? prev
+        : ZONE_REPRESENTATIVE_STRESS[activeZoneId];
+    });
+  }, [activeZoneId]);
+
+  const activeZone = useMemo(() => getZoneForStress(stressLevel), [stressLevel]);
+
+  const updateStressLevel = (nextLevel: number) => {
+    const prevZoneId = getZoneForStress(stressLevel).id;
+    const nextZoneId = getZoneForStress(nextLevel).id;
+    setStressLevel(nextLevel);
+    if (nextZoneId !== prevZoneId) {
+      onZoneChange?.(nextZoneId);
+    }
+  };
 
   const lidAngleDeg = -(stressLevel * 5.2);
   const lidLiftPx = -(stressLevel * 1.5);
@@ -252,7 +287,7 @@ export function BrainStateLab({
                 max={10}
                 step={1}
                 value={stressLevel}
-                onChange={(e) => setStressLevel(Number(e.target.value))}
+                onChange={(e) => updateStressLevel(Number(e.target.value))}
                 className="w-full accent-[var(--accent-primary)]"
               />
 
@@ -266,8 +301,8 @@ export function BrainStateLab({
                   <button
                     key={preset.val}
                     type="button"
-                    onClick={() => setStressLevel(preset.val)}
-                    className={`rounded border px-2 py-1 font-medium ${
+                    onClick={() => updateStressLevel(preset.val)}
+                    className={`min-h-[44px] rounded border px-2.5 py-1.5 font-medium ${
                       stressLevel === preset.val
                         ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
                         : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)]'

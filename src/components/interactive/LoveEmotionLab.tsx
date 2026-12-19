@@ -16,13 +16,14 @@ import type {
   NeurobiologyThinker,
 } from '../../types/parenting';
 import type { AudioTrack } from '../../audio/speechEngine';
+import type { StudioNeuroSubView } from '../../data/videos/studioDeepLabVideos';
 import {
   LOVE_PATHWAYS,
   NEUROBIOLOGY_THINKERS,
   SEX_ED_STAGES,
 } from '../../data/neurobiologyLove';
 
-type SubView = 'conflict' | 'love' | 'sexed' | 'pioneers';
+type SubView = StudioNeuroSubView;
 type ConflictSubject = 'parent' | 'child';
 
 const SUB_VIEWS: { id: SubView; label: BilingualText }[] = [
@@ -51,13 +52,27 @@ function stripOuterQuotes(raw: string): string {
 export function LoveEmotionLab({
   lang,
   activeChildStage,
+  activeSubView: controlledSubView,
+  onSubViewChange,
   onPlayAudio,
 }: {
   lang: Lang;
   activeChildStage?: AgeStageId;
+  activeSubView?: SubView;
+  onSubViewChange?: (sv: SubView) => void;
   onPlayAudio: (track: AudioTrack) => void;
 }) {
-  const [subView, setSubView] = useState<SubView>('conflict');
+  const [internalSubView, setInternalSubView] = useState<SubView>(
+    controlledSubView ?? 'conflict'
+  );
+  const subView = controlledSubView ?? internalSubView;
+
+  const handleSelectSubView = (sv: SubView) => {
+    if (controlledSubView === undefined) {
+      setInternalSubView(sv);
+    }
+    onSubViewChange?.(sv);
+  };
 
   // Sub-view 1: Conflict & Refractory Hijack Simulator
   const [subject, setSubject] = useState<ConflictSubject>('parent');
@@ -360,9 +375,9 @@ export function LoveEmotionLab({
               <button
                 key={sv.id}
                 type="button"
-                onClick={() => setSubView(sv.id)}
+                onClick={() => handleSelectSubView(sv.id)}
                 aria-pressed={active}
-                className={`rounded-lg border px-3.5 py-2 text-xs font-semibold ${
+                className={`min-h-[44px] rounded-lg border px-3.5 py-2 text-xs font-semibold ${
                   active
                     ? 'border-[var(--pillar-science)] bg-[var(--pillar-science)] text-[var(--on-accent)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]'

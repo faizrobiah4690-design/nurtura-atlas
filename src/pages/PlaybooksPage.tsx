@@ -562,6 +562,19 @@ export function PlaybooksPage({
                       {t(UI_COPY.playbooks.modeFull, lang)}
                     </button>
                   </div>
+
+                  <CuratedVideoSection
+                    compact
+                    videos={PLAYBOOK_VIDEOS[active.id] ?? []}
+                    contextKey={`playbook-rescue-${active.id}`}
+                    lang={lang}
+                    traditionLens={profile.traditionLens}
+                    booksByNumber={booksByNumber}
+                    onSelectBook={onSelectBook}
+                    onBeforePlay={onStopAudio}
+                    heading={UI_COPY.videos.playbookSectionHeading}
+                    subtitle={UI_COPY.videos.playbookSectionSubtitle}
+                  />
                 </div>
               ) : (
                 <>

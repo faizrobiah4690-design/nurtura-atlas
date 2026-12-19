@@ -18,11 +18,13 @@ import type {
   StudioTab,
 } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
+import type { StartTab } from '../utils/router';
 import { startAmbient, stopAmbient } from '../audio/soundEngine';
 import { buildWisdomPoster, type SharePosterPayload } from '../data/sharePosterCopy';
 import { CURRICULUM_MODULES, QUICK_ISSUE_LINKS } from '../data/curriculum';
 import { SACRED_WISDOM } from '../data/sacredWisdom';
 import { CURRICULUM_VIDEOS } from '../data/videoCatalog';
+import { START_SUBPAGE_VIDEOS } from '../data/videos/pageSubpageVideos';
 import { UI_COPY, t } from '../data/uiCopy';
 import { BookCitationLinks } from '../components/pillarMeta';
 import { CuratedVideoSection } from '../components/CuratedVideoSection';
@@ -89,6 +91,10 @@ export function StartHerePage({
   profile,
   booksByNumber,
   playbooks,
+  activeTab: controlledTab,
+  onTabChange,
+  activeStepNum: controlledStepNum,
+  onStepChange,
   onSelectBook,
   onOpenPlaybook,
   onOpenStudioTab,
@@ -101,6 +107,10 @@ export function StartHerePage({
   profile: FamilyProfile;
   booksByNumber: Map<number, BookEntry>;
   playbooks: CrisisPlaybook[];
+  activeTab?: StartTab;
+  onTabChange?: (tab: StartTab) => void;
+  activeStepNum?: number;
+  onStepChange?: (stepNumber: number) => void;
   onSelectBook: (bookNumber: number) => void;
   onOpenPlaybook: (playbookId: string) => void;
   onOpenStudioTab: (tab: StudioTab) => void;
@@ -113,15 +123,30 @@ export function StartHerePage({
     'roots-wings-curriculum-v1',
     []
   );
-  const [activeTab, setActiveTab] = useState<'curriculum' | 'quick' | 'wisdom'>(
-    'curriculum'
-  );
-  const [activeStepNum, setActiveStepNum] = useState<number>(() => {
+  const [internalTab, setInternalTab] = useState<StartTab>('curriculum');
+  const [internalStepNum, setInternalStepNum] = useState<number>(() => {
     const firstIncomplete = CURRICULUM_MODULES.find(
       (m) => !completedSteps.includes(m.stepNumber)
     );
     return firstIncomplete?.stepNumber ?? 1;
   });
+
+  const activeTab = controlledTab ?? internalTab;
+  const activeStepNum = controlledStepNum ?? internalStepNum;
+
+  const setActiveTab = (tab: StartTab) => {
+    if (controlledTab === undefined) {
+      setInternalTab(tab);
+    }
+    onTabChange?.(tab);
+  };
+
+  const setActiveStepNum = (stepNumber: number) => {
+    if (controlledStepNum === undefined) {
+      setInternalStepNum(stepNumber);
+    }
+    onStepChange?.(stepNumber);
+  };
   const [showAllSteps, setShowAllSteps] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [rainActive, setRainActive] = useState(false);
@@ -208,6 +233,13 @@ export function StartHerePage({
   const filteredWisdom = useMemo(() => {
     if (wisdomFilter === 'all') return SACRED_WISDOM;
     return SACRED_WISDOM.filter((w) => w.category === wisdomFilter);
+  }, [wisdomFilter]);
+
+  const wisdomVideos = useMemo(() => {
+    if (wisdomFilter === 'all') {
+      return START_SUBPAGE_VIDEOS['wisdom-all'] ?? [];
+    }
+    return START_SUBPAGE_VIDEOS[`wisdom-${wisdomFilter}`] ?? [];
   }, [wisdomFilter]);
 
   const isUniversalLens = profile.traditionLens === 'universal';
@@ -629,7 +661,8 @@ export function StartHerePage({
       )}
 
       {!focusMode && activeTab === 'quick' && (
-        <section className="mt-6 space-y-6">
+        <>
+          <section className="mt-6 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
               {t(UI_COPY.startHere.quickLinksHeading, lang)}
@@ -704,6 +737,21 @@ export function StartHerePage({
             ))}
           </div>
         </section>
+
+        <div className="mt-8">
+          <CuratedVideoSection
+            videos={START_SUBPAGE_VIDEOS.quick}
+            contextKey="start-quick"
+            lang={lang}
+            traditionLens={profile.traditionLens}
+            booksByNumber={booksByNumber}
+            onSelectBook={onSelectBook}
+            onBeforePlay={onStopAudio}
+            heading={UI_COPY.videos.startQuickHeading}
+            subtitle={UI_COPY.videos.startQuickSubtitle}
+          />
+        </div>
+        </>
       )}
 
       {!focusMode && activeTab === 'wisdom' && (
@@ -870,6 +918,19 @@ export function StartHerePage({
               </article>
             ))}
           </div>
+
+          <CuratedVideoSection
+            filterAsGroup
+            videos={wisdomVideos}
+            contextKey={`start-wisdom-${wisdomFilter}`}
+            lang={lang}
+            traditionLens={profile.traditionLens}
+            booksByNumber={booksByNumber}
+            onSelectBook={onSelectBook}
+            onBeforePlay={onStopAudio}
+            heading={UI_COPY.videos.startWisdomHeading}
+            subtitle={UI_COPY.videos.startWisdomSubtitle}
+          />
         </section>
       )}
     </div>

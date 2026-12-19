@@ -147,6 +147,11 @@
   animation: waveformPulse 900ms ease-in-out infinite;
 }
 
+.tarbiyah-wedge:focus-visible path {
+  stroke: var(--accent-primary);
+  stroke-width: 3;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

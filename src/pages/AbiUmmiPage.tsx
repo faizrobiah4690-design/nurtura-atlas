@@ -8,6 +8,7 @@ import type {
   SingleParentTrack,
 } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
+import type { ParentsSubpage } from '../utils/router';
 import { EDITORIAL_PHOTOS } from '../data/mediaCatalog';
 import { UI_COPY, t } from '../data/uiCopy';
 import { PARENT_VIDEOS } from '../data/videos/parentVideos';
@@ -61,6 +62,9 @@ export function AbiUmmiPage({
   guide,
   booksByNumber,
   initialTrackId,
+  activeSubpage: controlledSubpage,
+  onSubpageChange,
+  onTrackChange,
   onSelectBook,
   onSavePrompt,
   onPlayAudio,
@@ -70,6 +74,9 @@ export function AbiUmmiPage({
   guide: AbiUmmiSection;
   booksByNumber: Map<number, BookEntry>;
   initialTrackId?: SingleParentTrack['id'] | null;
+  activeSubpage?: ParentsSubpage;
+  onSubpageChange?: (subpage: ParentsSubpage) => void;
+  onTrackChange?: (trackId: SingleParentTrack['id']) => void;
   onSelectBook: (bookNumber: number) => void;
   onSavePrompt: (promptText: string) => void;
   onPlayAudio: (track: AudioTrack) => void;
@@ -82,6 +89,15 @@ export function AbiUmmiPage({
     'abi-ummi-shura-notes-v1',
     ''
   );
+  const [internalSubpage, setInternalSubpage] = useState<ParentsSubpage>('all');
+  const activeSubpage = controlledSubpage ?? internalSubpage;
+
+  const handleSelectSubpage = (subpage: ParentsSubpage) => {
+    if (controlledSubpage === undefined) {
+      setInternalSubpage(subpage);
+    }
+    onSubpageChange?.(subpage);
+  };
 
   const defaultTrackId: SingleParentTrack['id'] =
     initialTrackId ??
@@ -102,6 +118,11 @@ export function AbiUmmiPage({
     }
   }, [initialTrackId, profile.role]);
 
+  const handleSelectTrack = (trackId: SingleParentTrack['id']) => {
+    setSelectedTrackId(trackId);
+    onTrackChange?.(trackId);
+  };
+
   const toggleCheck = (index: number) => {
     setCheckedItems((prev) =>
       prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
@@ -117,53 +138,22 @@ export function AbiUmmiPage({
     guide.singleParentGuide.tracks.find((tr) => tr.id === selectedTrackId) ??
     guide.singleParentGuide.tracks[0];
 
-  const jumpLinks = isSoloParent
-    ? [
-        {
-          id: 'single-parent-companion',
-          label:
-            lang === 'bm'
-              ? 'Panduan Ibu & Ayah Tunggal'
-              : 'Single-Parent Companion',
-        },
-        {
-          id: 'parent-pillars',
-          label:
-            lang === 'bm' ? 'Peranan Ayah & Ibu' : 'Fatherhood & Motherhood',
-        },
-        {
-          id: 'repair-and-reflection',
-          label:
-            lang === 'bm' ? 'Pemulihan & Muhasabah' : 'Repair & Reflection',
-        },
-        {
-          id: 'family-shura',
-          label: lang === 'bm' ? 'Syura Keluarga' : 'Family Shura',
-        },
-      ]
-    : [
-        {
-          id: 'parent-pillars',
-          label:
-            lang === 'bm' ? 'Peranan Ayah & Ibu' : 'Fatherhood & Motherhood',
-        },
-        {
-          id: 'single-parent-companion',
-          label:
-            lang === 'bm'
-              ? 'Panduan Ibu & Ayah Tunggal'
-              : 'Single-Parent Companion',
-        },
-        {
-          id: 'repair-and-reflection',
-          label:
-            lang === 'bm' ? 'Pemulihan & Muhasabah' : 'Repair & Reflection',
-        },
-        {
-          id: 'family-shura',
-          label: lang === 'bm' ? 'Syura Keluarga' : 'Family Shura',
-        },
-      ];
+  const subpageTabs: { id: ParentsSubpage; label: string }[] = [
+    { id: 'all', label: t(UI_COPY.abiUmmi.tabAll, lang) },
+    { id: 'pillars', label: t(UI_COPY.abiUmmi.tabPillars, lang) },
+    { id: 'co-parenting', label: t(UI_COPY.abiUmmi.tabCoParenting, lang) },
+    { id: 'single-parent', label: t(UI_COPY.abiUmmi.tabSingleParent, lang) },
+    { id: 'repair', label: t(UI_COPY.abiUmmi.tabRepair, lang) },
+    { id: 'shura', label: t(UI_COPY.abiUmmi.tabShura, lang) },
+  ];
+
+  const showPillars = activeSubpage === 'all' || activeSubpage === 'pillars';
+  const showCoParenting =
+    activeSubpage === 'all' || activeSubpage === 'co-parenting';
+  const showSingleParent =
+    activeSubpage === 'all' || activeSubpage === 'single-parent';
+  const showRepair = activeSubpage === 'all' || activeSubpage === 'repair';
+  const showShura = activeSubpage === 'all' || activeSubpage === 'shura';
 
   const singleParentSection = (
     <section
@@ -192,8 +182,8 @@ export function AbiUmmiPage({
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setSelectedTrackId(track.id)}
-              className={`rounded-md border px-3.5 py-2 text-sm font-medium text-left ${
+              onClick={() => handleSelectTrack(track.id)}
+              className={`min-h-[44px] rounded-md border px-3.5 py-2 text-sm font-medium text-left ${
                 active
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
@@ -365,32 +355,37 @@ export function AbiUmmiPage({
       </header>
 
       <nav
-        aria-label={lang === 'bm' ? 'Bahagian halaman' : 'Page sections'}
-        className="flex flex-wrap gap-x-6 gap-y-1 border-y border-[var(--border-hairline)] py-2"
+        aria-label={lang === 'bm' ? 'Subhalaman Ibu & Ayah' : 'Parents subpages'}
+        className="flex flex-nowrap gap-1 overflow-x-auto border-b border-[var(--border-hairline)] sm:gap-2"
       >
-        {jumpLinks.map((link) => (
-          <a
-            key={link.id}
-            href={`#${link.id}`}
-            onClick={(e) => {
-              e.preventDefault();
-              document
-                .getElementById(link.id)
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            className="inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
-          >
-            {link.label}
-          </a>
-        ))}
+        {subpageTabs.map((tab) => {
+          const active = activeSubpage === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => handleSelectSubpage(tab.id)}
+              className={`min-h-[44px] shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm ${
+                active
+                  ? 'border-[var(--accent-primary)] font-semibold text-[var(--accent-primary)]'
+                  : 'border-transparent font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </nav>
 
-      {isSoloParent && singleParentSection}
+      {isSoloParent && showSingleParent && singleParentSection}
 
-      <section
-        id="parent-pillars"
-        className="mt-10 scroll-mt-20 grid grid-cols-1 gap-8 lg:grid-cols-2"
-      >
+      {showPillars && (
+        <>
+          <section
+            id="parent-pillars"
+            className="mt-10 scroll-mt-20 grid grid-cols-1 gap-8 lg:grid-cols-2"
+          >
         <div className="min-w-0">
           <div className="mb-4 overflow-hidden rounded-lg border border-[var(--border-hairline)]">
             <img
@@ -490,7 +485,10 @@ export function AbiUmmiPage({
           subtitle={UI_COPY.videos.parentSubtitle}
         />
       </section>
+        </>
+      )}
 
+      {showCoParenting && (
       <section className="mt-12 border-t border-[var(--border-hairline)] pt-10">
         <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
           {t(UI_COPY.abiUmmi.alignment, lang)}
@@ -535,13 +533,16 @@ export function AbiUmmiPage({
           subtitle={UI_COPY.videos.parentSubtitle}
         />
       </section>
+      )}
 
-      {!isSoloParent && singleParentSection}
+      {!isSoloParent && showSingleParent && singleParentSection}
 
-      <section
-        id="repair-and-reflection"
-        className="mt-12 scroll-mt-20 border-t border-[var(--border-hairline)] pt-10"
-      >
+      {showRepair && (
+        <>
+          <section
+            id="repair-and-reflection"
+            className="mt-12 scroll-mt-20 border-t border-[var(--border-hairline)] pt-10"
+          >
         <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
           {t(UI_COPY.abiUmmi.repair, lang)}
         </h2>
@@ -622,7 +623,10 @@ export function AbiUmmiPage({
           subtitle={UI_COPY.videos.parentSubtitle}
         />
       </section>
+        </>
+      )}
 
+      {showShura && (
       <section
         id="family-shura"
         className="mt-12 scroll-mt-20 border-t border-[var(--border-hairline)] pt-10"
@@ -726,6 +730,7 @@ export function AbiUmmiPage({
           subtitle={UI_COPY.videos.parentSubtitle}
         />
       </section>
+      )}
     </div>
   );
 }

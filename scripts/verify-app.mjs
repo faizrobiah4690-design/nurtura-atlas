@@ -1310,6 +1310,22 @@ async function runBrowserAudit() {
       }
 
       if (checkMedia) {
+        await page
+          .waitForFunction(
+            () => {
+              const imgs = Array.from(document.querySelectorAll('img'));
+              return imgs.every((img) => {
+                const rect = img.getBoundingClientRect();
+                const isLazy = img.getAttribute('loading') === 'lazy';
+                const inViewport = rect.top < window.innerHeight + 100 && rect.bottom > -100;
+                if (rect.width <= 0 || rect.height <= 0 || (isLazy && !inViewport)) return true;
+                return img.complete;
+              });
+            },
+            { timeout: 5000 }
+          )
+          .catch(() => {});
+
         const mediaCheck = await page.evaluate(() => {
           const brokenImgs = Array.from(document.querySelectorAll('img'))
             .filter((img) => {
@@ -1991,6 +2007,19 @@ async function runBrowserAudit() {
     } else {
       pass('TarbiyahWheelLab interactive SVG wedges updated cleanly');
     }
+    const wedgeOutline = await wedges.nth(3).evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return { outlineStyle: cs.outlineStyle, outlineWidth: cs.outlineWidth };
+    });
+    if (wedgeOutline.outlineStyle !== 'none' && wedgeOutline.outlineWidth !== '0px') {
+      fail(
+        `TarbiyahWheelLab wedge rendered unexpected CSS outline box after click (style=${wedgeOutline.outlineStyle}, width=${wedgeOutline.outlineWidth})`
+      );
+    } else {
+      pass(
+        `TarbiyahWheelLab wedge has no CSS outline box after click (style=${wedgeOutline.outlineStyle}, width=${wedgeOutline.outlineWidth})`
+      );
+    }
     await assertLabSvgSize('TarbiyahWheelLab');
     await auditScreen('Desktop Studio Tarbiyah Wheel', 'desktop-07-studio-tarbiyah.png');
 
@@ -2065,6 +2094,12 @@ async function runBrowserAudit() {
       pass('Playbooks Newborn filter on Sleep Exhaustion renders ONLY newborn script (0 cross-age leaks)');
     }
     await page.locator('main button', { hasText: /2 AM Quick Rescue/i }).first().click();
+    const rescueVideoCount = await page.locator('main article [data-curated-videos] a[href*="youtube.com/watch?v="]').count();
+    if (rescueVideoCount !== 3) {
+      fail(`Playbooks 2 AM Quick Rescue Mode expected 3 curated videos, got ${rescueVideoCount}`);
+    } else {
+      pass('Playbooks 2 AM Quick Rescue Mode displays 3 curated videos');
+    }
     await auditScreen('Desktop Playbooks 2AM Rescue', 'desktop-10-playbooks-rescue.png');
     await page.locator('main button', { hasText: /Full 3-Pillar View/i }).first().click();
     await page.locator('#playbook-age-filter').selectOption('all');
@@ -2209,6 +2244,263 @@ async function runBrowserAudit() {
     // Reset to Daylight & EN
     await page.locator('header button[aria-label*="English"]').click();
     await page.locator('header button[aria-label*="Daylight"]').click();
+
+    // === Clean URL Routing, History Back/Forward, Direct Load & Zero-Reuse Dynamic YouTube Swapping ===
+    const collectWatchIds = async (selector = '[data-curated-videos]') => {
+      return await page.evaluate((sel) => {
+        const roots = Array.from(document.querySelectorAll(sel)).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        });
+        const ids = [];
+        const seen = new Set();
+        for (const root of roots) {
+          for (const a of root.querySelectorAll('a[href*="youtube.com/watch?v="]')) {
+            try {
+              const u = new URL(a.getAttribute('href') || '');
+              const vid = u.searchParams.get('v');
+              if (vid && !seen.has(vid)) {
+                seen.add(vid);
+                ids.push(vid);
+              }
+            } catch {
+              // ignore malformed URL
+            }
+          }
+        }
+        return ids;
+      }, selector);
+    };
+
+    const assertPathname = async (expectedPath, label) => {
+      const actual = new URL(page.url()).pathname;
+      if (actual !== expectedPath) {
+        fail(`${label}: expected URL pathname '${expectedPath}', got '${actual}'`);
+      } else {
+        pass(`${label}: clean URL '${actual}'`);
+      }
+    };
+
+    const assertDisjointGroups = (label, groups) => {
+      const owner = new Map();
+      const groupErrors = [];
+      for (const g of groups) {
+        const expected = g.expectedCount;
+        const minCount = g.minCount ?? 1;
+        if (typeof expected === 'number') {
+          if (g.ids.length !== expected) {
+            groupErrors.push(`${g.name}: expected ${expected} watch IDs, got ${g.ids.length} (${g.ids.join(', ')})`);
+          }
+        } else if (g.ids.length < minCount) {
+          groupErrors.push(`${g.name}: expected >=${minCount} watch IDs, got ${g.ids.length}`);
+        }
+        for (const id of g.ids) {
+          if (owner.has(id)) {
+            groupErrors.push(`overlap '${id}' shared by '${owner.get(id)}' and '${g.name}'`);
+          } else {
+            owner.set(id, g.name);
+          }
+        }
+      }
+      if (groupErrors.length > 0) {
+        fail(`${label}: ${groupErrors.join('; ')}`);
+      } else {
+        pass(`${label}: ${groups.length} views strictly disjoint (${owner.size} unique YouTube IDs)`);
+      }
+    };
+
+    const visitAndCollect = async (routePath, expectedCount = 3) => {
+      await page.goto(`${baseUrl}${routePath}`, { waitUntil: 'networkidle' });
+      await page.locator('[data-curated-videos]').first().waitFor({ state: 'visible', timeout: 8000 });
+      await page.waitForTimeout(100);
+      await assertPathname(routePath, `Direct load ${routePath}`);
+      const ids = await collectWatchIds();
+      return { name: routePath, ids, expectedCount };
+    };
+
+    // 1. Studio Scenario (3 scenarios disjoint)
+    const scenarioGroups = [
+      await visitAndCollect('/studio/scenario/toddler-dinner-throw', 3),
+      await visitAndCollect('/studio/scenario/sibling-hitting', 3),
+      await visitAndCollect('/studio/scenario/salah-refusal', 3),
+    ];
+    assertDisjointGroups('Zero-reuse Studio Scenario', scenarioGroups);
+
+    // 2. Studio Tarbiyah (3 domains disjoint) + Back/Forward history test
+    const tarbiyahHaya = await visitAndCollect('/studio/tarbiyah/haya', 3);
+    const wedgeOutlineDirect = await page.locator('main svg g[role="button"]').first().evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      return { outlineStyle: cs.outlineStyle, outlineWidth: cs.outlineWidth };
+    });
+    if (wedgeOutlineDirect.outlineStyle !== 'none' && wedgeOutlineDirect.outlineWidth !== '0px') {
+      fail(`Direct /studio/tarbiyah/haya wedge has CSS outline (${wedgeOutlineDirect.outlineStyle}, ${wedgeOutlineDirect.outlineWidth})`);
+    }
+    const tarbiyahImanBtn = page.locator('main svg g[role="button"]').nth(0);
+    await tarbiyahImanBtn.click();
+    await page.waitForTimeout(100);
+    await assertPathname('/studio/tarbiyah/iman', 'Tarbiyah click Iman');
+    const tarbiyahIman = { name: '/studio/tarbiyah/iman', ids: await collectWatchIds(), expectedCount: 3 };
+
+    const tarbiyahAkhlaqBtn = page.locator('main svg g[role="button"]').nth(1);
+    await tarbiyahAkhlaqBtn.click();
+    await page.waitForTimeout(100);
+    await assertPathname('/studio/tarbiyah/akhlaq', 'Tarbiyah click Akhlaq');
+    const tarbiyahAkhlaq = { name: '/studio/tarbiyah/akhlaq', ids: await collectWatchIds(), expectedCount: 3 };
+
+    await page.goBack();
+    await page.waitForTimeout(150);
+    await assertPathname('/studio/tarbiyah/iman', 'Browser goBack()');
+    await page.goForward();
+    await page.waitForTimeout(150);
+    await assertPathname('/studio/tarbiyah/akhlaq', 'Browser goForward()');
+    assertDisjointGroups('Zero-reuse Studio Tarbiyah', [tarbiyahIman, tarbiyahAkhlaq, tarbiyahHaya]);
+
+    // 3. Studio Neurobiology (4 subviews disjoint)
+    const neuroGroups = [
+      await visitAndCollect('/studio/neurobiology/conflict', 3),
+      await visitAndCollect('/studio/neurobiology/love', 3),
+      await visitAndCollect('/studio/neurobiology/sexed', 3),
+      await visitAndCollect('/studio/neurobiology/pioneers', 3),
+    ];
+    assertDisjointGroups('Zero-reuse Studio Neurobiology', neuroGroups);
+
+    // 4. Studio Brain State (4 zones disjoint)
+    const brainGroups = [
+      await visitAndCollect('/studio/brain/calm', 3),
+      await visitAndCollect('/studio/brain/spark', 3),
+      await visitAndCollect('/studio/brain/flipping', 3),
+      await visitAndCollect('/studio/brain/storm', 3),
+    ];
+    assertDisjointGroups('Zero-reuse Studio Brain State', brainGroups);
+
+    // 5. Studio Script Translator (all + 6 categories disjoint)
+    const translatorGroups = [
+      await visitAndCollect('/studio/translator/all', 3),
+      await visitAndCollect('/studio/translator/calm', 3),
+      await visitAndCollect('/studio/translator/emotions', 3),
+      await visitAndCollect('/studio/translator/siblings', 3),
+      await visitAndCollect('/studio/translator/faith', 3),
+      await visitAndCollect('/studio/translator/screens', 3),
+      await visitAndCollect('/studio/translator/teens', 3),
+    ];
+    assertDisjointGroups('Zero-reuse Studio Script Translator', translatorGroups);
+
+    // 6. Studio Reset (breath vs soundscape disjoint)
+    const resetGroups = [
+      await visitAndCollect('/studio/reset', 3),
+      await visitAndCollect('/studio/reset/soundscape', 3),
+    ];
+    assertDisjointGroups('Zero-reuse Studio Reset', resetGroups);
+
+    // 7. Atlas (overview vs sparks vs explore disjoint, plus shorts = 7 unique IDs with 0 overlap vs overview)
+    const atlasOverview = await visitAndCollect('/', 3);
+    const atlasSparks = await visitAndCollect('/atlas/sparks', 3);
+    const atlasExplore = await visitAndCollect('/atlas/explore', 3);
+    await page.goto(`${baseUrl}/atlas/shorts`, { waitUntil: 'networkidle' });
+    await page.locator('[data-atlas-shorts]').waitFor({ state: 'visible' });
+    await assertPathname('/atlas/shorts', 'Direct load /atlas/shorts');
+    const shortThumbIds = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll('[data-atlas-shorts] ul li img'));
+      return imgs
+        .map((img) => {
+          const m = /i\.ytimg\.com\/vi\/([A-Za-z0-9_-]{11})\//.exec(img.getAttribute('src') || '');
+          return m ? m[1] : null;
+        })
+        .filter(Boolean);
+    });
+    const uniqueShortIds = [...new Set(shortThumbIds)];
+    if (uniqueShortIds.length !== 7) {
+      fail(`/atlas/shorts: expected 7 unique Short cards, got ${uniqueShortIds.length}`);
+    } else {
+      await page.locator('[data-atlas-shorts] ul li button').first().click();
+      const firstShortHref = await page.locator('[data-atlas-shorts] a[href*="/shorts/"]').first().getAttribute('href');
+      if (!firstShortHref || !/youtube\.com\/shorts\/[A-Za-z0-9_-]{11}/.test(firstShortHref)) {
+        fail(`/atlas/shorts: expected /shorts/ link when playing first Short, got '${firstShortHref}'`);
+      } else {
+        pass(`/atlas/shorts: 7 unique Shorts rendered & active player exposes '${firstShortHref}'`);
+      }
+      await page.keyboard.press('Escape');
+    }
+    assertDisjointGroups('Zero-reuse Atlas Overview/Sparks/Explore/Shorts', [
+      atlasOverview,
+      atlasSparks,
+      atlasExplore,
+      { name: '/atlas/shorts', ids: uniqueShortIds, expectedCount: 7 },
+    ]);
+
+    // 8. Start Here: quick vs wisdom (all / quran / dua / prophetic)
+    const startQuick = await visitAndCollect('/start/quick', 3);
+    await page.goto(`${baseUrl}/start/wisdom`, { waitUntil: 'networkidle' });
+    await assertPathname('/start/wisdom', 'Direct load /start/wisdom');
+    await page.locator('[data-curated-videos]').first().waitFor({ state: 'visible' });
+    const startWisdomTablist = page.locator('main div[role="tablist"]').last();
+    const startWisdomAll = { name: '/start/wisdom:all', ids: await collectWatchIds(), expectedCount: 3 };
+    await startWisdomTablist.locator('button[role="tab"]', { hasText: /Qur.?an/i }).click();
+    await page.waitForTimeout(100);
+    const startWisdomQuran = { name: '/start/wisdom:quran', ids: await collectWatchIds(), expectedCount: 3 };
+    await startWisdomTablist.locator('button[role="tab"]', { hasText: /Du.?a/i }).click();
+    await page.waitForTimeout(100);
+    const startWisdomDua = { name: '/start/wisdom:dua', ids: await collectWatchIds(), expectedCount: 3 };
+    await startWisdomTablist.locator('button[role="tab"]', { hasText: /Prophetic|Nabawi|Hadith/i }).click();
+    await page.waitForTimeout(100);
+    const startWisdomProphetic = { name: '/start/wisdom:prophetic', ids: await collectWatchIds(), expectedCount: 3 };
+    assertDisjointGroups('Zero-reuse Start Here Quick & Wisdom', [
+      startQuick,
+      startWisdomAll,
+      startWisdomQuran,
+      startWisdomDua,
+      startWisdomProphetic,
+    ]);
+
+    // 9. Library pillar tabs (all vs science vs practice vs islamic) + Book Dossier #1 in Quick mode
+    const libAll = await visitAndCollect('/library', 3);
+    const libScience = await visitAndCollect('/library/science', 3);
+    const libPractice = await visitAndCollect('/library/practice', 3);
+    const libIslamic = await visitAndCollect('/library/islamic', 3);
+    assertDisjointGroups('Zero-reuse Library Pillars', [libAll, libScience, libPractice, libIslamic]);
+
+    await page.goto(`${baseUrl}/library/book/1`, { waitUntil: 'networkidle' });
+    await assertPathname('/library/book/1', 'Direct load /library/book/1');
+    await page.locator('header button[title]').first().click();
+    await profileDialog.waitFor({ state: 'visible' });
+    await profileDialog.locator('button', { hasText: /2 AM Quick Cards/i }).click();
+    await profileDialog.locator('button[type="submit"]').click();
+    await profileDialog.waitFor({ state: 'hidden' });
+    await page.waitForTimeout(150);
+    const dossierQuickIds = await collectWatchIds();
+    if (dossierQuickIds.length < 1) {
+      fail('Book Dossier #1 in Quick mode (2 AM Quick Cards) hid curated video section!');
+    } else {
+      pass(`Book Dossier #1 in Quick mode still shows ${dossierQuickIds.length} curated video(s)`);
+    }
+    await page.locator('header button[title]').first().click();
+    await profileDialog.waitFor({ state: 'visible' });
+    await profileDialog.locator('button', { hasText: /Visual & Interactive/i }).click();
+    await profileDialog.locator('button[type="submit"]').click();
+    await profileDialog.waitFor({ state: 'hidden' });
+
+    // 10. Parents subpages & Compass / Convergence direct routes + disjointness
+    const parentsPillars = await visitAndCollect('/parents/pillars', 6);
+    const parentsCoParenting = await visitAndCollect('/parents/co-parenting', 3);
+    const parentsSingleParent = await visitAndCollect('/parents/single-parent', 3);
+    const parentsRepair = await visitAndCollect('/parents/repair', 6);
+    const parentsShura = await visitAndCollect('/parents/shura', 3);
+    assertDisjointGroups('Zero-reuse Parents Subpages', [
+      parentsPillars,
+      parentsCoParenting,
+      parentsSingleParent,
+      parentsRepair,
+      parentsShura,
+    ]);
+
+    await visitAndCollect('/compass/toddler', 3);
+
+    const convLaw1 = await visitAndCollect('/convergence/law-01-co-regulation', 3);
+    const convLaw2 = await visitAndCollect('/convergence/law-02-connection-before-correction', 3);
+    assertDisjointGroups('Zero-reuse Convergence Law #1 vs Law #2', [convLaw1, convLaw2]);
+
+    // Return home for laptop/mobile responsive checks
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
 
     // Laptop 1024x768 inline TopNav check
     await page.setViewportSize({ width: 1024, height: 768 });

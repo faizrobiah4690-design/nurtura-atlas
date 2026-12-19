@@ -23,6 +23,7 @@ export interface CuratedVideoSectionProps {
   lang: Lang;
   traditionLens?: TraditionLens;
   compact?: boolean;
+  filterAsGroup?: boolean;
   booksByNumber?: Map<number, BookEntry>;
   onSelectBook?: (bookNumber: number) => void;
   onBeforePlay?: () => void;
@@ -36,6 +37,7 @@ export function CuratedVideoSection({
   lang,
   traditionLens = 'integrated',
   compact = false,
+  filterAsGroup = false,
   booksByNumber,
   onSelectBook,
   onBeforePlay,
@@ -48,6 +50,7 @@ export function CuratedVideoSection({
 
   useEffect(() => {
     setActiveVideoId(null);
+    setActiveFilter('all');
   }, [contextKey]);
 
   const pillarOrder = useMemo<Pillar[]>(() => {
@@ -112,14 +115,15 @@ export function CuratedVideoSection({
 
         {distinctPillarCount >= 2 && (
           <div
-            role="tablist"
+            role={filterAsGroup ? 'group' : 'tablist'}
             aria-label={t(heading ?? UI_COPY.videos.sectionHeading, lang)}
             className="flex flex-wrap gap-2"
           >
             <button
               type="button"
-              role="tab"
-              aria-selected={activeFilter === 'all'}
+              role={filterAsGroup ? undefined : 'tab'}
+              aria-selected={filterAsGroup ? undefined : activeFilter === 'all'}
+              aria-pressed={filterAsGroup ? activeFilter === 'all' : undefined}
               onClick={() => setActiveFilter('all')}
               className={`min-h-[44px] rounded-md border px-3 py-2 text-sm font-medium ${
                 activeFilter === 'all'
@@ -135,8 +139,9 @@ export function CuratedVideoSection({
                 <button
                   key={pillar}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  role={filterAsGroup ? undefined : 'tab'}
+                  aria-selected={filterAsGroup ? undefined : active}
+                  aria-pressed={filterAsGroup ? active : undefined}
                   onClick={() => setActiveFilter(pillar)}
                   className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium ${
                     active

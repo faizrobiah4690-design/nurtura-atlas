@@ -4,6 +4,8 @@ import type { AgeStageId, BookEntry, FamilyProfile, Lang, Pillar } from '../type
 import type { AudioTrack } from '../audio/speechEngine';
 import { getRecommendedBooks } from '../hooks/useFamilyProfile';
 import { AGE_STAGE_LABELS, PILLAR_LABELS, UI_COPY, t } from '../data/uiCopy';
+import { LIBRARY_PILLAR_VIDEOS } from '../data/videos/pageSubpageVideos';
+import { CuratedVideoSection } from '../components/CuratedVideoSection';
 import { PillarLabel, getPillarColorVar } from '../components/pillarMeta';
 import { buildBookAudioTrack } from '../components/BookDossierView';
 
@@ -66,6 +68,14 @@ export function LibraryPage({
     { id: 'practice', label: t(PILLAR_LABELS.practice.name, lang) },
     { id: 'islamic', label: t(PILLAR_LABELS.islamic.name, lang) },
   ];
+
+  const booksByNumber = useMemo(() => {
+    const map = new Map<number, BookEntry>();
+    for (const book of books) {
+      map.set(book.number, book);
+    }
+    return map;
+  }, [books]);
 
   const stages: (AgeStageId | 'all')[] = [
     'all',
@@ -356,6 +366,19 @@ export function LibraryPage({
           ))}
         </div>
       )}
+
+      <section className="mt-12">
+        <CuratedVideoSection
+          videos={LIBRARY_PILLAR_VIDEOS[selectedPillar] ?? []}
+          contextKey={`library-${selectedPillar}`}
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          booksByNumber={booksByNumber}
+          onSelectBook={onSelectBook}
+          heading={UI_COPY.videos.libraryHeading}
+          subtitle={UI_COPY.videos.librarySubtitle}
+        />
+      </section>
     </div>
   );
 }

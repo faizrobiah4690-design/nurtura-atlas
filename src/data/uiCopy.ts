@@ -245,6 +245,18 @@ export const UI_COPY = {
       en: 'Read all 10 Convergence Laws',
       bm: 'Baca semua 10 Hukum Titik Temu',
     },
+    tabOverview: { en: 'Overview', bm: 'Ringkasan' },
+    tabShorts: { en: '60s Clips', bm: 'Klip 60 Saat' },
+    tabSparks: { en: 'Insight Sparks', bm: 'Percikan Hikmah' },
+    tabExplore: { en: 'Topic Map', bm: 'Peta Topik' },
+    directoryHeading: {
+      en: 'Every room of Nurtura Atlas',
+      bm: 'Setiap ruang di Nurtura Atlas',
+    },
+    directoryIntro: {
+      en: 'Jump straight to any section or subpage across the curriculum, interactive labs, playbooks, and 50-book library.',
+      bm: 'Terus menuju ke mana-mana bahagian atau subhalaman merentasi kurikulum, makmal interaktif, panduan krisis, dan perpustakaan 50 buku.',
+    },
   },
   startHere: {
     heading: {
@@ -544,6 +556,12 @@ export const UI_COPY = {
       en: 'Keep these numbers accessible during substance, online exploitation, or mental-health emergencies.',
       bm: 'Simpan nombor ini agar mudah dicapai semasa kecemasan ketagihan, pemerasan siber, atau krisis kesihatan mental.',
     },
+    tabAll: { en: 'All Sections', bm: 'Semua' },
+    tabPillars: { en: 'Fatherhood & Motherhood', bm: 'Peranan Ayah & Ibu' },
+    tabCoParenting: { en: 'Co-Parenting', bm: 'Kesepakatan Pasangan' },
+    tabSingleParent: { en: 'Single-Parent', bm: 'Ibu & Ayah Tunggal' },
+    tabRepair: { en: 'Repair & Reflection', bm: 'Pemulihan & Muhasabah' },
+    tabShura: { en: 'Family Shura', bm: 'Syura Keluarga' },
   },
   convergence: {
     heading: {
@@ -558,6 +576,11 @@ export const UI_COPY = {
     practiceAnchor: { en: 'Practical craft', bm: 'Amalan keluarga' },
     islamicAnchor: { en: 'Islamic tarbiyah', bm: 'Tarbiyah Islami' },
     dailyHabit: { en: 'Daily family habit', bm: 'Amalan harian keluarga' },
+    showAllLaws: { en: 'Show all 10 laws', bm: 'Lihat semua 10 hukum' },
+    focusOneLaw: { en: 'Focus 1 law at a time', bm: 'Fokus 1 hukum demi hukum' },
+    prevLaw: { en: 'Previous Law', bm: 'Hukum Sebelumnya' },
+    nextLaw: { en: 'Next Law', bm: 'Hukum Seterusnya' },
+    lawLabel: { en: 'Law', bm: 'Hukum' },
   },
   commandPalette: {
     placeholder: {
@@ -696,6 +719,62 @@ export const UI_COPY = {
     bookSubtitle: {
       en: 'Hear the core ideas explained straight from the author, a trusted scholar, or an established institution.',
       bm: 'Dengarkan gagasan teras yang dihuraikan terus oleh pengarang, ilmuwan dipercayai, atau institusi berwibawa.',
+    },
+    atlasHeading: {
+      en: 'Watch & start from home',
+      bm: 'Tonton & mulakan dari rumah',
+    },
+    atlasSubtitle: {
+      en: 'Curated talks introducing calm family leadership across brain science, daily practice, and timeless wisdom.',
+      bm: 'Ceramah pilihan yang memperkenalkan kepimpinan keluarga tenang merentasi sains otak, amalan harian, dan hikmah sepanjang zaman.',
+    },
+    startQuickHeading: {
+      en: 'Watch quick guidance for urgent moments',
+      bm: 'Tonton panduan pantas untuk saat mendesak',
+    },
+    startQuickSubtitle: {
+      en: 'Short, focused talks to steady your response before stepping into a hard moment at home.',
+      bm: 'Perkongsian ringkas dan terarah untuk menenangkan respons anda sebelum berhadapan detik sukar di rumah.',
+    },
+    startWisdomHeading: {
+      en: 'Watch reflections on sacred guidance',
+      bm: 'Tonton renungan tentang petunjuk wahyu',
+    },
+    startWisdomSubtitle: {
+      en: 'Talks connecting timeless verses, prayers, and prophetic mercy with everyday family life.',
+      bm: 'Perkongsian yang menghubungkan ayat pilihan, doa, dan rahmah Nabawi dengan kehidupan keluarga harian.',
+    },
+    libraryHeading: {
+      en: 'Watch talks from this library pillar',
+      bm: 'Tonton perkongsian daripada tunggak ini',
+    },
+    librarySubtitle: {
+      en: 'Curated lectures introducing the core thinkers and principles behind these books.',
+      bm: 'Kuliah pilihan yang memperkenalkan tokoh dan prinsip teras di sebalik buku-buku ini.',
+    },
+    studioBrainHeading: {
+      en: 'Watch & deepen this brain state',
+      bm: 'Tonton & dalami keadaan otak ini',
+    },
+    studioScenarioHeading: {
+      en: 'Watch guidance for this scenario',
+      bm: 'Tonton panduan bagi situasi ini',
+    },
+    studioTarbiyahHeading: {
+      en: 'Watch guidance for this pillar',
+      bm: 'Tonton panduan bagi teras ini',
+    },
+    studioTranslatorHeading: {
+      en: 'Watch scripts for this category',
+      bm: 'Tonton contoh skrip bagi kategori ini',
+    },
+    studioNeuroHeading: {
+      en: 'Watch & deepen this neurobiology view',
+      bm: 'Tonton & dalami topik neurobiologi ini',
+    },
+    studioResetHeading: {
+      en: 'Watch & listen to calm this room',
+      bm: 'Tonton & dengar untuk menenangkan ruang ini',
     },
   },
   shorts: {

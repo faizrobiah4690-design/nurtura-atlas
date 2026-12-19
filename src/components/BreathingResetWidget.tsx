@@ -13,6 +13,7 @@ import {
   Wind,
 } from 'lucide-react';
 import type { BilingualText, Lang } from '../types/parenting';
+import type { ResetSubView } from '../utils/router';
 import {
   getAmbientState,
   playBreathChime,
@@ -75,10 +76,32 @@ const TIMER_OPTIONS: SleepTimerMinutes[] = [0, 15, 30, 60];
 export function BreathingResetWidget({
   lang,
   compact = false,
+  subView: controlledSubView,
+  onSubViewChange,
 }: {
   lang: Lang;
   compact?: boolean;
+  subView?: ResetSubView;
+  onSubViewChange?: (sv: ResetSubView) => void;
 }) {
+  const [internalSubView, setInternalSubView] = useState<ResetSubView>(
+    controlledSubView ?? 'breath'
+  );
+  const activeSubView: ResetSubView = compact
+    ? 'breath'
+    : (controlledSubView ?? internalSubView);
+
+  const handleSelectSubView = (sv: ResetSubView) => {
+    if (controlledSubView === undefined) {
+      setInternalSubView(sv);
+    }
+    onSubViewChange?.(sv);
+  };
+
+  // Default 'breath' view renders both Breath SVG & Soundscape so both tools stay immediately reachable.
+  const showBreath = compact || activeSubView === 'breath';
+  const showSoundscape = true;
+
   const [breathingActive, setBreathingActive] = useState(false);
   const [phase, setPhase] = useState<BreathPhase>('inhale');
   const [phaseSecondsLeft, setPhaseSecondsLeft] = useState<number>(PHASE_DURATIONS.inhale);
@@ -177,12 +200,48 @@ export function BreathingResetWidget({
           ? 1.12
           : 0.78;
 
+  const subViewTabs: { id: ResetSubView; label: BilingualText }[] = [
+    { id: 'breath', label: { en: '60s Breath & Soundscape', bm: 'Jeda Nafas 60s & Bunyi' } },
+    { id: 'soundscape', label: { en: 'Sleep Soundscapes', bm: 'Bunyi Tenang' } },
+  ];
+
   return (
-    <div
-      className={`grid grid-cols-1 gap-6 ${
-        compact ? '' : 'lg:grid-cols-2'
-      }`}
-    >
+    <div className="space-y-4">
+      {!compact && (
+        <div
+          role="group"
+          aria-label={
+            lang === 'bm' ? 'Pilihan paparan alat tenang' : 'Reset tool view options'
+          }
+          className="flex flex-wrap gap-2"
+        >
+          {subViewTabs.map((tab) => {
+            const selected = activeSubView === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => handleSelectSubView(tab.id)}
+                className={`min-h-[44px] rounded-md border px-3.5 py-2 text-sm font-medium ${
+                  selected
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)] font-semibold'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                {tab.label[lang]}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div
+        className={`grid grid-cols-1 gap-6 ${
+          compact || activeSubView === 'soundscape' ? '' : 'lg:grid-cols-2'
+        }`}
+      >
+        {showBreath && (
       <section className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -334,7 +393,9 @@ export function BreathingResetWidget({
           </div>
         </div>
       </section>
+        )}
 
+        {showSoundscape && (
       <section className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--pillar-science)]">
@@ -444,6 +505,8 @@ export function BreathingResetWidget({
           </div>
         </div>
       </section>
+        )}
+      </div>
     </div>
   );
 }
