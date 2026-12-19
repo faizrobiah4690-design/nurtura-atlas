@@ -159,7 +159,7 @@ export function SharePosterModal({
       ) {
         await navigator.share({
           files: [file],
-          title: payload.headline[posterLang],
+          title: payload.hook[posterLang],
           text: caption,
         });
         return;
@@ -196,21 +196,14 @@ export function SharePosterModal({
         className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-5 text-[var(--ink-primary)] shadow-xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--pillar-islamic)]">
-              {uiLang === 'bm'
-                ? 'Studio Kad Kongsi · Eksport PNG HD'
-                : 'Share Poster Studio · HD PNG Export'}
-            </p>
-            <h2
-              id="share-poster-modal-title"
-              className="mt-0.5 font-display text-2xl font-semibold text-[var(--ink-primary)]"
-            >
-              {uiLang === 'bm'
-                ? 'Sediakan Poster Untuk Dikongsi'
-                : 'Craft a Calm Shareable Poster'}
-            </h2>
-          </div>
+          <h2
+            id="share-poster-modal-title"
+            className="font-display text-2xl font-semibold text-[var(--ink-primary)]"
+          >
+            {uiLang === 'bm'
+              ? 'Sediakan Poster Untuk Dikongsi'
+              : 'Craft a Calm Shareable Poster'}
+          </h2>
 
           <button
             type="button"
@@ -227,7 +220,7 @@ export function SharePosterModal({
             {previewDataUrl ? (
               <img
                 src={previewDataUrl}
-                alt={payload.headline[posterLang]}
+                alt={payload.hook[posterLang]}
                 className={`w-full rounded-lg border border-[var(--border-strong)] shadow-sm ${
                   aspect === 'story-9x16' ? 'max-w-[270px]' : 'max-w-[340px]'
                 } h-auto`}
@@ -301,7 +294,7 @@ export function SharePosterModal({
 
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
-                {uiLang === 'bm' ? '2. Latar Belakang Tenang' : '2. Archival Backdrop'}
+                {uiLang === 'bm' ? '2. Suasana & Cahaya' : '2. Mood & Light'}
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {POSTER_BACKDROPS.map((bg) => {
