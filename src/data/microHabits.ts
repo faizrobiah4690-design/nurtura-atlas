@@ -1207,9 +1207,9 @@ export const MICRO_HABITS: MicroHabitGuide[] = [
       bm: 'Rasulullah SAW sendiri bermesra dan bermain dengan al-Hasan dan al-Husayn, membiarkan mereka memanjat belakang baginda dengan penuh keceriaan, mengimbangi adab dan kegembiraan di rumah.',
     },
     shareCaption: {
-      en: 'Wild energy after school is not bad behavior. Try a 10-minute reset:\n\n1. Agree on one instant stop word ("Freeze!").\n2. Eight minutes of safe floor play with big laughs.\n3. Two minutes of slow breathing to land calmly.\n\nSafe rough play teaches gentle self-control better than lecturing.\n\n' +
+      en: 'Wild energy after school is not bad behavior. Try a 10-minute reset:\n\n1. Agree on one instant stop word ("Freeze.").\n2. Eight minutes of safe floor play with big laughs.\n3. Two minutes of slow breathing to land calmly.\n\nSafe rough play teaches gentle self-control better than lecturing.\n\n' +
         QUICK_GUIDE_URL,
-      bm: 'Tenaga berlebihan selepas sekolah bukan tanda anak nakal. Cuba aktiviti 10 minit ini:\n\n1. Sepakati satu kata berhenti serta-merta ("Beku!").\n2. Lapan minit bermain selamat di lantai dengan ketawa besar.\n3. Dua minit nafas perlahan untuk kembali tenang.\n\nPermainan fizikal selamat melatih kawalan diri jauh lebih berkesan daripada bebelan.\n\n' +
+      bm: 'Tenaga berlebihan selepas sekolah bukan tanda anak nakal. Cuba aktiviti 10 minit ini:\n\n1. Sepakati satu kata berhenti serta-merta ("Beku.").\n2. Lapan minit bermain selamat di lantai dengan ketawa besar.\n3. Dua minit nafas perlahan untuk kembali tenang.\n\nPermainan fizikal selamat melatih kawalan diri jauh lebih berkesan daripada bebelan.\n\n' +
         QUICK_GUIDE_URL,
     },
     relatedBookNumbers: [7, 17, 19, 23],

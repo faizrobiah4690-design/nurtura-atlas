@@ -12,12 +12,19 @@ import type {
   StudioTarbiyahId,
 } from '../videos/studioScenarioTarbiyahVideos';
 import type { ParentsSubpage, ResetSubView } from '../../utils/router';
-import { TOPIC_ART_PATHS, type TopicArtId } from '../topicPosterArt';
+import {
+  TOPIC_ART_EN_PATHS,
+  TOPIC_ART_PATHS,
+  topicArtPair,
+  type TopicArtId,
+} from '../topicPosterArt';
 
 export interface TopicInfographicMeta {
   accentWord: BilingualText;
+  line?: BilingualText;
   points: BilingualText[];
   infographicArtSrc: string;
+  infographicArtSrcEn?: string;
   flagshipPosterSrc?: string;
   scriptSwap?: {
     insteadOf: BilingualText;
@@ -43,11 +50,19 @@ export function topicArt(id: TopicArtId): string {
   return TOPIC_ART_PATHS[id];
 }
 
+export function topicArtEn(id: TopicArtId): string | undefined {
+  return TOPIC_ART_EN_PATHS[id];
+}
+
 // ---------------------------------------------------------------------------
 // 7 Curriculum Steps
 // ---------------------------------------------------------------------------
 export const CURRICULUM_OVERVIEW_TOPIC_META: TopicInfographicMeta = {
   accentWord: { en: 'yourself first', bm: 'diri dahulu' },
+  line: {
+    en: 'Seven calm steps moving from adult regulation to brain wisdom, warmth, boundaries, rhythm, resilience, and faith.',
+    bm: 'Tujuh langkah tenang daripada kawalan diri ke sains otak, rasa selamat, sempadan, ritma, daya tahan, dan iman.',
+  },
   points: [
     {
       en: 'Calm the adult nervous system before correcting behavior.',
@@ -62,13 +77,17 @@ export const CURRICULUM_OVERVIEW_TOPIC_META: TopicInfographicMeta = {
       bm: 'Jaga kehangatan, sempadan jelas, tidur, main, dan doa.',
     },
   ],
-  infographicArtSrc: topicArt('curriculum-01'),
+  infographicArtSrc: topicArt('curriculum-overview'),
   flagshipPosterSrc: FLAGSHIP.curriculum,
 };
 
 export const CURRICULUM_STEP_TOPIC_META: Record<number, TopicInfographicMeta> = {
   1: {
     accentWord: { en: 'Yourself First', bm: 'Diri Anda' },
+    line: {
+      en: 'Your child borrows your nervous system first; pausing sixty seconds breaks inherited cycles of yelling.',
+      bm: 'Anak meminjam ketenangan sistem saraf anda; berhenti enam puluh saat memutus tabiat menjerit lama.',
+    },
     points: [
       {
         en: 'Spot tight jaw, raised shoulders, and rushed breathing early.',
@@ -87,7 +106,11 @@ export const CURRICULUM_STEP_TOPIC_META: Record<number, TopicInfographicMeta> = 
     flagshipPosterSrc: FLAGSHIP.curriculum,
   },
   2: {
-    accentWord: { en: 'hard time', bm: 'waktu sukar' },
+    accentWord: { en: 'Brain & Heart', bm: 'Otak & Hati' },
+    line: {
+      en: 'Meltdowns signal overloaded survival brains and lagging skills, never bad character or willful disrespect.',
+      bm: 'Ledakan emosi menandakan otak bertahan terbeban dan kemahiran belum matang, bukan akhlak jahat.',
+    },
     points: [
       {
         en: 'Pause lectures while survival brain eclipses thinking logic.',
@@ -106,7 +129,11 @@ export const CURRICULUM_STEP_TOPIC_META: Record<number, TopicInfographicMeta> = 
     flagshipPosterSrc: FLAGSHIP.curriculum,
   },
   3: {
-    accentWord: { en: 'warmth', bm: 'kehangatan' },
+    accentWord: { en: 'Warmth', bm: 'Kehangatan' },
+    line: {
+      en: 'Steady affection builds a secure inner base so children recover faster from stress and setbacks.',
+      bm: 'Kasih sayang yang tekal membina tapak jiwa selamat agar anak cepat pulih daripada tekanan.',
+    },
     points: [
       {
         en: 'Give ten phone-free minutes of child-led delight each day.',
@@ -125,7 +152,11 @@ export const CURRICULUM_STEP_TOPIC_META: Record<number, TopicInfographicMeta> = 
     flagshipPosterSrc: FLAGSHIP.curriculum,
   },
   4: {
-    accentWord: { en: 'firmness', bm: 'ketegasan' },
+    accentWord: { en: 'Without Yelling', bm: 'Tanpa Menjerit' },
+    line: {
+      en: 'Validate every big feeling fully while holding calm, clear boundaries with fewer words.',
+      bm: 'Iktiraf perasaan anak sepenuhnya sambil memegang sempadan jelas dan tenang dengan kata ringkas.',
+    },
     points: [
       {
         en: 'Walk close and kneel before giving one clear direction.',
@@ -144,7 +175,11 @@ export const CURRICULUM_STEP_TOPIC_META: Record<number, TopicInfographicMeta> = 
     flagshipPosterSrc: FLAGSHIP.curriculum,
   },
   5: {
-    accentWord: { en: 'rhythm', bm: 'ritma' },
+    accentWord: { en: 'Rhythm', bm: 'Ritma' },
+    line: {
+      en: 'Predictable sleep, uncluttered rooms, outdoor play, and shared chores prevent most daily friction naturally.',
+      bm: 'Tidur teratur, ruang kemas, main luar, dan kerja bersama mencegah kebanyakan geseran harian.',
+    },
     points: [
       {
         en: 'Guard a screen-free twenty-minute wind-down before sleep.',
@@ -163,7 +198,11 @@ export const CURRICULUM_STEP_TOPIC_META: Record<number, TopicInfographicMeta> = 
     flagshipPosterSrc: FLAGSHIP.curriculum,
   },
   6: {
-    accentWord: { en: 'effort', bm: 'usaha' },
+    accentWord: { en: 'Resilient, Honest', bm: 'Tahan Uji, Jujur' },
+    line: {
+      en: 'Resilience grows when parents praise real effort and let kids handle safe, age-appropriate struggles.',
+      bm: 'Daya tahan terbina bila ibu bapa memuji usaha dan membenarkan anak mengurus cabaran kecil.',
+    },
     points: [
       {
         en: 'Praise strategy and persistence instead of smart labels.',
@@ -182,7 +221,11 @@ export const CURRICULUM_STEP_TOPIC_META: Record<number, TopicInfographicMeta> = 
     flagshipPosterSrc: FLAGSHIP.curriculum,
   },
   7: {
-    accentWord: { en: 'mercy', bm: 'rahmah' },
+    accentWord: { en: 'Timeless Wisdom', bm: 'Hikmah Sepanjang Zaman' },
+    line: {
+      en: 'Values become lifelong anchors when children witness parents living gratitude, mercy, and honesty calmly.',
+      bm: 'Nilai murni menjadi pasak jiwa apabila anak melihat ibu bapa hidup bersyukur dan jujur.',
+    },
     points: [
       {
         en: 'Introduce Allah as loving and merciful before strict rules.',
@@ -207,6 +250,10 @@ export const CURRICULUM_STEP_TOPIC_META: Record<number, TopicInfographicMeta> = 
 // ---------------------------------------------------------------------------
 export const AGE_COMPASS_OVERVIEW_TOPIC_META: TopicInfographicMeta = {
   accentWord: { en: 'real stage', bm: 'fasa sebenar' },
+  line: {
+    en: 'From newborn safety to young adult consultation, each stage calls for calmer, matched leadership.',
+    bm: 'Daripada keselamatan bayi hingga musyawarah dewasa, setiap usia memerlukan gaya bimbingan sepadan.',
+  },
   points: [
     {
       en: 'Newborn to toddler: responsive safety and calm co-regulation.',
@@ -221,13 +268,18 @@ export const AGE_COMPASS_OVERVIEW_TOPIC_META: TopicInfographicMeta = {
       bm: 'Remaja hingga dewasa: dialog hormat, syura, dan doa.',
     },
   ],
-  infographicArtSrc: topicArt('stage-early'),
+  infographicArtSrc: topicArt('compass-overview'),
+  infographicArtSrcEn: topicArtEn('compass-overview'),
   flagshipPosterSrc: FLAGSHIP.compass,
 };
 
 export const AGE_STAGE_TOPIC_META: Record<AgeStageId, TopicInfographicMeta> = {
   newborn: {
-    accentWord: { en: 'answered cry', bm: 'dakapan hadir' },
+    accentWord: { en: 'Safety & Attachment', bm: 'Rasa Selamat' },
+    line: {
+      en: 'Every answered cry teaches an infant brain that the world feels dependable and safe.',
+      bm: 'Setiap tangisan yang disahut mengajar otak bayi bahawa dunia ini selamat untuk berteduh.',
+    },
     points: [
       {
         en: 'Responsive holding never spoils a developing newborn brain.',
@@ -246,7 +298,11 @@ export const AGE_STAGE_TOPIC_META: Record<AgeStageId, TopicInfographicMeta> = {
     flagshipPosterSrc: FLAGSHIP.compass,
   },
   toddler: {
-    accentWord: { en: 'little brakes', bm: 'kawalan kecil' },
+    accentWord: { en: 'Little Brakes', bm: 'Kawalan Masih Kecil' },
+    line: {
+      en: 'Toddlers experience loud emotions while their impulse brakes remain gently under construction.',
+      bm: 'Anak kecil merasai emosi besar sementara brek kawalan diri masih dalam pembinaan.',
+    },
     points: [
       {
         en: 'Kneel, name big feelings, and hold safe limits calmly.',
@@ -265,7 +321,11 @@ export const AGE_STAGE_TOPIC_META: Record<AgeStageId, TopicInfographicMeta> = {
     flagshipPosterSrc: FLAGSHIP.compass,
   },
   early: {
-    accentWord: { en: 'primary engine', bm: 'bengkel utama' },
+    accentWord: { en: 'Gentle Habits', bm: 'Kebiasaan Lembut' },
+    line: {
+      en: 'At ages four to six, unhurried play drives focus, empathy, and self-control.',
+      bm: 'Pada usia empat hingga enam, bermain bebas membina fokus, empati, dan kawalan diri.',
+    },
     points: [
       {
         en: 'Free pretend play builds focus better than early drills.',
@@ -284,7 +344,11 @@ export const AGE_STAGE_TOPIC_META: Record<AgeStageId, TopicInfographicMeta> = {
     flagshipPosterSrc: FLAGSHIP.compass,
   },
   middle: {
-    accentWord: { en: 'steady skills', bm: 'kemahiran kukuh' },
+    accentWord: { en: 'Character & Tamyiz', bm: 'Akhlak & Usia Tamyiz' },
+    line: {
+      en: 'School years grow moral discernment, steady chores, and joyful habits of daily prayer.',
+      bm: 'Usia sekolah menumbuhkan timbang rasa moral, tugas rumah, dan solat penuh kemesraan.',
+    },
     points: [
       {
         en: 'Build sleep, reading, and real household ownership habits.',
@@ -303,7 +367,11 @@ export const AGE_STAGE_TOPIC_META: Record<AgeStageId, TopicInfographicMeta> = {
     flagshipPosterSrc: FLAGSHIP.compass,
   },
   teen: {
-    accentWord: { en: 'trusted harbor', bm: 'pelabuhan selamat' },
+    accentWord: { en: 'Trusted Consultant', bm: 'Penasihat Dipercayai' },
+    line: {
+      en: 'Teens stay open to guidance when respected through calm listening rather than constant control.',
+      bm: 'Remaja kekal sudi dibimbing apabila dihormati melalui pendengaran tenang tanpa kawalan keras.',
+    },
     points: [
       {
         en: 'Listen seventy percent before offering calm thirty percent advice.',
@@ -322,7 +390,11 @@ export const AGE_STAGE_TOPIC_META: Record<AgeStageId, TopicInfographicMeta> = {
     flagshipPosterSrc: FLAGSHIP.compass,
   },
   adult: {
-    accentWord: { en: 'wise consultant', bm: 'penasihat berhikmah' },
+    accentWord: { en: 'Legacy & Dua', bm: 'Legasi & Doa' },
+    line: {
+      en: 'Parenting adult children shifts gracefully toward mutual respect, requested counsel, and steady dua.',
+      bm: 'Mendidik anak dewasa beralih kepada hormat timbal balik, nasihat bila diminta, dan doa.',
+    },
     points: [
       {
         en: 'Shift from managing choices to respectful consultation.',
@@ -347,6 +419,10 @@ export const AGE_STAGE_TOPIC_META: Record<AgeStageId, TopicInfographicMeta> = {
 // ---------------------------------------------------------------------------
 export const CONVERGENCE_OVERVIEW_TOPIC_META: TopicInfographicMeta = {
   accentWord: { en: 'ten laws', bm: 'sepuluh hukum' },
+  line: {
+    en: 'Across fifty books, neuroscience, global family practice, and prophetic mercy share ten quiet habits.',
+    bm: 'Merentas lima puluh buku, neurosains, amalan sejagat, dan rahmah Nabawi sepakat pada sepuluh tabiat.',
+  },
   points: [
     {
       en: 'Neuroscience, global practice, and Islamic mercy all agree.',
@@ -361,13 +437,17 @@ export const CONVERGENCE_OVERVIEW_TOPIC_META: TopicInfographicMeta = {
       bm: 'Lindungi main, keunikan, pembaikan ikhlas, dan doa berterusan.',
     },
   ],
-  infographicArtSrc: topicArt('law-01'),
+  infographicArtSrc: topicArt('convergence-overview'),
   flagshipPosterSrc: FLAGSHIP.convergence,
 };
 
 export const CONVERGENCE_LAW_TOPIC_META: Record<string, TopicInfographicMeta> = {
   'law-01-co-regulation': {
     accentWord: { en: 'Contagious', bm: 'Berjangkit' },
+    line: {
+      en: 'Children borrow your steady nervous system; calm cannot be taught with panicking voices.',
+      bm: 'Anak meminjam sistem saraf anda; ketenangan tidak mampu diajar dengan suara cemas.',
+    },
     points: [
       {
         en: 'Children borrow adult nervous system calm before logic.',
@@ -387,6 +467,10 @@ export const CONVERGENCE_LAW_TOPIC_META: Record<string, TopicInfographicMeta> = 
   },
   'law-02-connection-before-correction': {
     accentWord: { en: 'Connection', bm: 'Hubung Hati' },
+    line: {
+      en: 'Hearts listen to correction only after feeling emotionally safe, heard, and warmly held.',
+      bm: 'Hati menerima teguran hanya selepas berasa selamat, didengari, dan disayangi seadanya.',
+    },
     points: [
       {
         en: 'Hearts open to guidance only after feeling truly safe.',
@@ -406,6 +490,10 @@ export const CONVERGENCE_LAW_TOPIC_META: Record<string, TopicInfographicMeta> = 
   },
   'law-03-warmth-and-structure': {
     accentWord: { en: 'Together', bm: 'Beriringan' },
+    line: {
+      en: 'Children flourish best when generous warmth walks beside clear, predictable household boundaries.',
+      bm: 'Anak mekar apabila kasih sayang hangat seiring dengan sempadan rumah yang jelas.',
+    },
     points: [
       {
         en: 'Harsh fear and anxious permissiveness both weaken resilience.',
@@ -425,6 +513,10 @@ export const CONVERGENCE_LAW_TOPIC_META: Record<string, TopicInfographicMeta> = 
   },
   'law-04-qudwah-modeling': {
     accentWord: { en: 'What You Live', bm: 'Anda Hidupkan' },
+    line: {
+      en: 'Your tone under stress, spouse kindness, and quiet prayer teach louder than sermons.',
+      bm: 'Nada ketika penat, adab pada pasangan, dan solat mendidik lebih kuat daripada ceramah.',
+    },
     points: [
       {
         en: 'Children copy how you speak when tired more than lectures.',
@@ -444,6 +536,10 @@ export const CONVERGENCE_LAW_TOPIC_META: Record<string, TopicInfographicMeta> = 
   },
   'law-05-autonomy-and-struggle': {
     accentWord: { en: 'Struggle', bm: 'Berusaha' },
+    line: {
+      en: 'Rushing to rescue small problems accidentally steals competence, grit, and personal agency.',
+      bm: 'Terlalu cepat menyelamatkan masalah kecil merampas kecekapan, ketabahan, dan daya usaha anak.',
+    },
     points: [
       {
         en: 'Over-rescuing steals confidence and healthy problem solving.',
@@ -463,6 +559,10 @@ export const CONVERGENCE_LAW_TOPIC_META: Record<string, TopicInfographicMeta> = 
   },
   'law-06-lagging-skills-not-bad-kids': {
     accentWord: { en: 'Beneath', bm: 'Di Sebalik' },
+    line: {
+      en: 'Tough behavior signals sensory overload or unlearned skills, never a broken inner heart.',
+      bm: 'Tingkah sukar menandakan deria terbeban atau kemahiran belum dilatih, bukan hati rosak.',
+    },
     points: [
       {
         en: 'Tough moments signal overload or skills still under construction.',
@@ -482,6 +582,10 @@ export const CONVERGENCE_LAW_TOPIC_META: Record<string, TopicInfographicMeta> = 
   },
   'law-07-play-nature-rhythm': {
     accentWord: { en: 'Play, Sleep', bm: 'Mainan, Tidur' },
+    line: {
+      en: 'Unhurried play, outdoor light, and deep sleep build steadier minds than packed schedules.',
+      bm: 'Main santai, cahaya luar, dan tidur lena membina minda stabil mengatasi jadual padat.',
+    },
     points: [
       {
         en: 'Outdoor green play strengthens executive focus naturally.',
@@ -501,6 +605,10 @@ export const CONVERGENCE_LAW_TOPIC_META: Record<string, TopicInfographicMeta> = 
   },
   'law-08-unique-dignity-no-comparison': {
     accentWord: { en: 'Uniqueness', bm: 'Keunikan' },
+    line: {
+      en: 'Each child carries distinct gifts; sibling comparisons plant quiet rivalry and lasting shame.',
+      bm: 'Setiap anak membawa bakat tersendiri; perbandingan menyemai cemburu dan luka rendah diri.',
+    },
     points: [
       {
         en: 'Each child carries a distinct pace, temperament, and gift.',
@@ -520,6 +628,10 @@ export const CONVERGENCE_LAW_TOPIC_META: Record<string, TopicInfographicMeta> = 
   },
   'law-09-rupture-and-repair': {
     accentWord: { en: 'Repair', bm: 'Baiki' },
+    line: {
+      en: 'Home stays emotionally safe when parents apologize cleanly and mend swiftly after snapping.',
+      bm: 'Rumah kekal selamat bila ibu bapa cepat memohon maaf dan membaiki hubungan.',
+    },
     points: [
       {
         en: 'Fast sincere apologies teach kids conflict never ends love.',
@@ -539,6 +651,10 @@ export const CONVERGENCE_LAW_TOPIC_META: Record<string, TopicInfographicMeta> = 
   },
   'law-10-consultant-and-dua': {
     accentWord: { en: 'Consultant', bm: 'Penasihat' },
+    line: {
+      en: 'Maturing love trades firm orders for shared shura, calm trust, and lifelong prayer.',
+      bm: 'Kasih yang matang menukar arahan keras kepada syura, kepercayaan, dan doa berterusan.',
+    },
     points: [
       {
         en: 'Trade rigid orders for shura as children mature.',
@@ -566,7 +682,11 @@ export const PARENTS_SUBPAGE_TOPIC_META: Record<
   TopicInfographicMeta
 > = {
   all: {
-    accentWord: { en: 'teamwork', bm: 'pasukan' },
+    accentWord: { en: 'teamwork', bm: 'kerjasama' },
+    line: {
+      en: 'Shared values, tag-team rest, sincere repair, weekly shura, and steady support unite families.',
+      bm: 'Nilai sepakat, giliran rehat, maaf tulus, syura mingguan, dan sokongan menyatukan keluarga.',
+    },
     points: [
       {
         en: 'Pair steady fatherly presence with supported maternal peace.',
@@ -581,11 +701,15 @@ export const PARENTS_SUBPAGE_TOPIC_META: Record<
         bm: 'Keluarga tunggal kekal utuh dengan batas dan komuniti.',
       },
     ],
-    infographicArtSrc: topicArt('parents-pillars'),
+    infographicArtSrc: topicArt('parents-all'),
     flagshipPosterSrc: FLAGSHIP.parents,
   },
   pillars: {
     accentWord: { en: 'gentle strength', bm: 'kekuatan lembut' },
+    line: {
+      en: 'A father’s steady presence pairs with a supported, rested mother to anchor household peace.',
+      bm: 'Kehadiran ayah yang stabil bersama ibu yang disokong memelihara kedamaian rumah tangga.',
+    },
     points: [
       {
         en: 'Fathers build safety through presence, play, and lived adab.',
@@ -605,6 +729,10 @@ export const PARENTS_SUBPAGE_TOPIC_META: Record<
   },
   'co-parenting': {
     accentWord: { en: 'teammates', bm: 'rakan sepasukan' },
+    line: {
+      en: 'Back each other openly, honor quick rest handoffs, and keep warm spouse talks alive.',
+      bm: 'Saling menyokong di depan anak, bertukar rehat cepat, dan pelihara bualan pasangan.',
+    },
     points: [
       {
         en: 'Back each other up in front of children, debate later.',
@@ -624,6 +752,10 @@ export const PARENTS_SUBPAGE_TOPIC_META: Record<
   },
   repair: {
     accentWord: { en: 'Sincere repair', bm: 'Maaf tulus' },
+    line: {
+      en: 'Own loud reactions cleanly without blaming children, listen openly, and reconnect before sleep.',
+      bm: 'Akui reaksi kasar tanpa menyalahkan anak, dengar mereka, dan berbaik sebelum tidur.',
+    },
     points: [
       {
         en: 'Cool your body first before returning to reconnect.',
@@ -642,7 +774,11 @@ export const PARENTS_SUBPAGE_TOPIC_META: Record<
     flagshipPosterSrc: FLAGSHIP.parents,
   },
   shura: {
-    accentWord: { en: 'family council', bm: 'syura keluarga' },
+    accentWord: { en: 'family shura', bm: 'syura keluarga' },
+    line: {
+      en: 'Fifteen calm minutes of gratitude, shared listening, fair chores, and closing dua unite home.',
+      bm: 'Lima belas minit penuh syukur, mendengar, agihan tugas adil, dan doa menyatukan rumah.',
+    },
     points: [
       {
         en: 'Open with gratitude so every heart enters feeling safe.',
@@ -668,6 +804,10 @@ export const SINGLE_PARENT_TRACK_TOPIC_META: Record<
 > = {
   'single-mother-son': {
     accentWord: { en: 'Teenage Son', bm: 'Remaja Lelaki' },
+    line: {
+      en: 'Honor his growing maturity with trust and mentors without loading adult worries onto him.',
+      bm: 'Hormati kematangannya dengan amanah dan mentor tanpa membebankan urusan orang dewasa.',
+    },
     points: [
       {
         en: 'Protect him from adult marital worries and emotional burdens.',
@@ -686,7 +826,11 @@ export const SINGLE_PARENT_TRACK_TOPIC_META: Record<
     flagshipPosterSrc: FLAGSHIP.parents,
   },
   'single-father-daughter': {
-    accentWord: { en: 'affirming warmth', bm: 'kehangatan ikhlas' },
+    accentWord: { en: 'Teenage Daughter', bm: 'Remaja Perempuan' },
+    line: {
+      en: 'Meet feminine milestones and deep feelings with calm paternal warmth and trusted female guides.',
+      bm: 'Santuni perubahan diri dan emosi anak gadis dengan kasih ayah dan bimbingan wanita.',
+    },
     points: [
       {
         en: 'Treat menstruation and health needs calmly without shame.',
@@ -705,7 +849,11 @@ export const SINGLE_PARENT_TRACK_TOPIC_META: Record<
     flagshipPosterSrc: FLAGSHIP.parents,
   },
   'solo-village': {
-    accentWord: { en: 'whole home', bm: 'keluarga utuh' },
+    accentWord: { en: 'Your Village', bm: 'Sokongan' },
+    line: {
+      en: 'Build simple home rhythms and reliable community backup when parenting solo without another adult.',
+      bm: 'Bina rutin ringkas dan rangkaian bantuan amanah apabila mengurus keluarga seorang diri.',
+    },
     points: [
       {
         en: 'Keep a three-minute solo reset when stress hits red.',
@@ -720,7 +868,8 @@ export const SINGLE_PARENT_TRACK_TOPIC_META: Record<
         bm: 'Catat tiga dewasa amanah untuk bantuan dan sokongan.',
       },
     ],
-    infographicArtSrc: topicArt('parents-coparenting'),
+    infographicArtSrc: topicArt('single-parent-solo-village'),
+    infographicArtSrcEn: topicArtEn('single-parent-solo-village'),
     flagshipPosterSrc: FLAGSHIP.parents,
   },
 };
@@ -734,6 +883,10 @@ export const BRAIN_ZONE_TOPIC_META: Record<
 > = {
   calm: {
     accentWord: { en: 'Green Zone', bm: 'Zon Hijau' },
+    line: {
+      en: 'Thinking brain connects warmly with emotion, ready for calm reflection, learning, and planning.',
+      bm: 'Otak pemikir terhubung penuh dengan emosi, sedia untuk refleksi dan pembelajaran.',
+    },
     points: [
       {
         en: 'Upstairs thinking brain stays connected to emotional heart.',
@@ -753,6 +906,10 @@ export const BRAIN_ZONE_TOPIC_META: Record<
   },
   spark: {
     accentWord: { en: 'Amber Zone', bm: 'Zon Kuning' },
+    line: {
+      en: 'Early tiredness or hunger nudges stress upward; keep cues brief, warm, and concrete.',
+      bm: 'Letih atau lapar mula menaikkan stres; kekalkan isyarat pendek dan lembut.',
+    },
     points: [
       {
         en: 'Tiredness and hunger are nudging the stress alarm up.',
@@ -767,11 +924,15 @@ export const BRAIN_ZONE_TOPIC_META: Record<
         bm: 'Beri air, sentuhan, atau satu nafas tenang lebih awal.',
       },
     ],
-    infographicArtSrc: topicArt('studio-brain-calm'),
+    infographicArtSrc: topicArt('brain-spark'),
     flagshipPosterSrc: FLAGSHIP.brainZones,
   },
   flipping: {
     accentWord: { en: 'Orange Zone', bm: 'Zon Jingga' },
+    line: {
+      en: 'Downstairs emotions rise quickly; pause reasoning and lend steady physical safety first.',
+      bm: 'Emosi bawah memuncak laju; tangguhkan hujah dan hadirkan keselamatan fizikal dahulu.',
+    },
     points: [
       {
         en: 'Adrenaline rises and the logical lid lifts away.',
@@ -786,11 +947,15 @@ export const BRAIN_ZONE_TOPIC_META: Record<
         bm: 'Jaga keselamatan fizikal dan kekal tenang di sisi anak.',
       },
     ],
-    infographicArtSrc: topicArt('studio-brain-storm'),
+    infographicArtSrc: topicArt('brain-flipping'),
     flagshipPosterSrc: FLAGSHIP.brainZones,
   },
   storm: {
     accentWord: { en: 'Red Zone', bm: 'Zon Merah' },
+    line: {
+      en: 'Survival brain leads fully; anchor quiet presence, space, and calm mercy until settled.',
+      bm: 'Otak bertahan menguasai penuh; kekalkan diam tenang dan ruang selamat hingga reda.',
+    },
     points: [
       {
         en: 'Survival brain leads fully; lectures sound like danger.',
@@ -815,7 +980,11 @@ export const SCENARIO_TOPIC_META: Record<
   TopicInfographicMeta
 > = {
   'toddler-dinner-throw': {
-    accentWord: { en: 'matter-of-fact', bm: 'tenang dan jelas' },
+    accentWord: { en: 'Dinner Bowl', bm: 'Mangkuk Nasi' },
+    line: {
+      en: 'Hold the food boundary calmly without yelling, then invite small hands to wipe together.',
+      bm: 'Pegang sempadan makanan tanpa menjerit, lalu ajak tangan kecil mengelap bersama.',
+    },
     points: [
       {
         en: 'Tired two-year-olds still lack steady motor impulse brakes.',
@@ -833,7 +1002,11 @@ export const SCENARIO_TOPIC_META: Record<
     infographicArtSrc: topicArt('studio-scenario'),
   },
   'sibling-hitting': {
-    accentWord: { en: 'safe hands', bm: 'tangan selamat' },
+    accentWord: { en: 'Younger Sibling', bm: 'Adik' },
+    line: {
+      en: 'Stop rough hands immediately, soothe the hurt child, then coach both toward fairness.',
+      bm: 'Hentikan tangan kasar segera, tenangkan yang sakit, lalu bimbing penyelesaian adil.',
+    },
     points: [
       {
         en: 'Block the hit firmly while keeping your voice low.',
@@ -848,10 +1021,15 @@ export const SCENARIO_TOPIC_META: Record<
         bm: 'Tenangkan adik dahulu, kemudian bimbing guna kata.',
       },
     ],
-    infographicArtSrc: topicArt('crisis-siblings'),
+    infographicArtSrc: topicArt('scenario-sibling-hitting'),
+    infographicArtSrcEn: topicArtEn('scenario-sibling-hitting'),
   },
   'bedtime-stall': {
-    accentWord: { en: 'predictable', bm: 'teratur' },
+    accentWord: { en: 'Bedtime Stall', bm: 'Mengelak Tidur' },
+    line: {
+      en: 'A calm predictable check-in ritual reassures lonely kids and signals real rest time.',
+      bm: 'Rutin jenguk yang tetap menenangkan hati cemas dan memberi isyarat tidur.',
+    },
     points: [
       {
         en: 'Stalling often hides craving for one more warm connection.',
@@ -866,10 +1044,14 @@ export const SCENARIO_TOPIC_META: Record<
         bm: 'Tutup dengan kisah pendek, doa lembut, dan pelukan.',
       },
     ],
-    infographicArtSrc: topicArt('stage-early'),
+    infographicArtSrc: topicArt('scenario-bedtime-stall'),
   },
   'age8-lying': {
-    accentWord: { en: 'truth safety', bm: 'ruang jujur' },
+    accentWord: { en: 'Breaking a Mug', bm: 'Berbohong' },
+    line: {
+      en: 'Skip trap questions so honest confession feels safer than hiding mistakes from parents.',
+      bm: 'Elak soalan perangkap agar pengakuan jujur lebih selamat daripada menyorok silap.',
+    },
     points: [
       {
         en: 'Fear-based interrogation teaches children to hide mistakes.',
@@ -884,10 +1066,15 @@ export const SCENARIO_TOPIC_META: Record<
         bm: 'Hargai pengakuan jujur dan baiki kerosakan bersama.',
       },
     ],
-    infographicArtSrc: topicArt('studio-scenario'),
+    infographicArtSrc: topicArt('scenario-age8-lying'),
+    infographicArtSrcEn: topicArtEn('scenario-age8-lying'),
   },
   'salah-refusal': {
-    accentWord: { en: 'warm bridge', bm: 'jambatan mesra' },
+    accentWord: { en: 'Maghrib Salah', bm: 'Solat Maghrib' },
+    line: {
+      en: 'Replace shouted prayer orders with warm invitation side by side on the mat.',
+      bm: 'Ganti arahan keras solat dengan ajakan mesra di sebelah sejadah.',
+    },
     points: [
       {
         en: 'Fear turns prayer into an escape from angry parents.',
@@ -902,10 +1089,15 @@ export const SCENARIO_TOPIC_META: Record<
         bm: 'Kaitkan solat dengan syukur dan kasih sayang Allah.',
       },
     ],
-    infographicArtSrc: topicArt('pillar-islamic'),
+    infographicArtSrc: topicArt('scenario-salah-refusal'),
+    infographicArtSrcEn: topicArtEn('scenario-salah-refusal'),
   },
   'teen-slammed-door': {
-    accentWord: { en: 'pause first', bm: 'jeda dahulu' },
+    accentWord: { en: 'Screen Boundary', bm: 'Had Skrin' },
+    line: {
+      en: 'Let stormy heat settle overnight before returning calmly to build respected sleep agreements.',
+      bm: 'Biarkan bahang malam reda dahulu sebelum berbincang perjanjian tidur dan telefon.',
+    },
     points: [
       {
         en: 'Storming in escalates defensiveness and shuts real dialogue.',
@@ -920,13 +1112,17 @@ export const SCENARIO_TOPIC_META: Record<
         bm: 'Kembali tenang pegang sempadan sambil jaga hubungan.',
       },
     ],
-    infographicArtSrc: topicArt('crisis-teen-bridge'),
+    infographicArtSrc: topicArt('scenario-teen-slammed-door'),
   },
 };
 
 export const TARBIYAH_TOPIC_META: Record<StudioTarbiyahId, TopicInfographicMeta> = {
   iman: {
-    accentWord: { en: 'love first', bm: 'cinta dahulu' },
+    accentWord: { en: 'Loving Allah', bm: 'Iman' },
+    line: {
+      en: 'Anchor the heart in awe, gratitude, and love for Allah before strict rules.',
+      bm: 'Tautkan hati anak dengan rasa takjub, syukur, dan cinta kepada Allah dahulu.',
+    },
     points: [
       {
         en: 'Anchor awe and gratitude in daily life before strict rules.',
@@ -945,7 +1141,11 @@ export const TARBIYAH_TOPIC_META: Record<StudioTarbiyahId, TopicInfographicMeta>
     flagshipPosterSrc: FLAGSHIP.tarbiyah,
   },
   akhlaq: {
-    accentWord: { en: 'living adab', bm: 'adab hidup' },
+    accentWord: { en: 'Moral Character', bm: 'Akhlak' },
+    line: {
+      en: 'Grow honesty, mercy, and gentle speech primarily through what parents live each day.',
+      bm: 'Suburkan jujur, rahmah, dan tutur lembut melalui teladan hidup seharian ibu bapa.',
+    },
     points: [
       {
         en: 'Children absorb parental tone under stress more than lectures.',
@@ -960,11 +1160,15 @@ export const TARBIYAH_TOPIC_META: Record<StudioTarbiyahId, TopicInfographicMeta>
         bm: 'Tunjukkan permohonan maaf ikhlas secara terbuka di rumah.',
       },
     ],
-    infographicArtSrc: topicArt('studio-tarbiyah'),
+    infographicArtSrc: topicArt('tarbiyah-akhlaq'),
     flagshipPosterSrc: FLAGSHIP.tarbiyah,
   },
   jasmani: {
-    accentWord: { en: 'amanah', bm: 'amanah' },
+    accentWord: { en: 'Physical Vitality', bm: 'Jasmani' },
+    line: {
+      en: 'Protect sleep, wholesome meals, sunlight, and active play as sacred bodily stewardship.',
+      bm: 'Jaga tidur, makanan baik, cahaya pagi, dan main aktif sebagai amanah tubuh.',
+    },
     points: [
       {
         en: 'Guard nine to eleven hours of screen-free growing sleep.',
@@ -979,11 +1183,16 @@ export const TARBIYAH_TOPIC_META: Record<StudioTarbiyahId, TopicInfographicMeta>
         bm: 'Sediakan makanan sihat bersama di meja makan tenang.',
       },
     ],
-    infographicArtSrc: topicArt('law-07'),
+    infographicArtSrc: topicArt('tarbiyah-jasmani'),
+    infographicArtSrcEn: topicArtEn('tarbiyah-jasmani'),
     flagshipPosterSrc: FLAGSHIP.tarbiyah,
   },
   aqli: {
-    accentWord: { en: 'curiosity', bm: 'ingin tahu' },
+    accentWord: { en: 'Curiosity', bm: 'Akal' },
+    line: {
+      en: 'Feed questioning, reading, and thoughtful reflection instead of anxious rote pressure.',
+      bm: 'Suburkan minat bertanya, membaca, dan tafakkur berbanding tekanan hafalan kaku.',
+    },
     points: [
       {
         en: 'Answer sincere why questions with warmth and vivid stories.',
@@ -998,11 +1207,16 @@ export const TARBIYAH_TOPIC_META: Record<StudioTarbiyahId, TopicInfographicMeta>
         bm: 'Hidupkan diskusi meja makan tentang etika dan kehidupan.',
       },
     ],
-    infographicArtSrc: topicArt('pillar-science'),
+    infographicArtSrc: topicArt('tarbiyah-aqli'),
+    infographicArtSrcEn: topicArtEn('tarbiyah-aqli'),
     flagshipPosterSrc: FLAGSHIP.tarbiyah,
   },
   nafsiyyah: {
-    accentWord: { en: 'safe heart', bm: 'jiwa selamat' },
+    accentWord: { en: 'Psychological Security', bm: 'Kejiwaan' },
+    line: {
+      en: 'Shield young hearts from shame and favoritism so courage and steady calm grow.',
+      bm: 'Lindungi jiwa anak daripada penghinaan dan pilih kasih agar berani membesar.',
+    },
     points: [
       {
         en: 'Guard children from chronic shame, mockery, and favoritism.',
@@ -1017,11 +1231,15 @@ export const TARBIYAH_TOPIC_META: Record<StudioTarbiyahId, TopicInfographicMeta>
         bm: 'Dengar tangisan senyap agar kesunyian tiada ruang.',
       },
     ],
-    infographicArtSrc: topicArt('curriculum-03'),
+    infographicArtSrc: topicArt('tarbiyah-nafsiyyah'),
     flagshipPosterSrc: FLAGSHIP.tarbiyah,
   },
   ijtimai: {
-    accentWord: { en: 'community', bm: 'berkhidmat' },
+    accentWord: { en: 'Social Mercy', bm: 'Sosial' },
+    line: {
+      en: 'Raise generous contributors who help at home, honor elders, and serve neighbors kindly.',
+      bm: 'Didik anak ringan tulang membantu rumah, menyantuni warga emas, dan berkhidmat jiran.',
+    },
     points: [
       {
         en: 'Share real household chores matched gently to each age.',
@@ -1036,11 +1254,16 @@ export const TARBIYAH_TOPIC_META: Record<StudioTarbiyahId, TopicInfographicMeta>
         bm: 'Libatkan remaja dalam khidmat masyarakat dan rakan baik.',
       },
     ],
-    infographicArtSrc: topicArt('pillar-practice'),
+    infographicArtSrc: topicArt('tarbiyah-ijtimai'),
+    infographicArtSrcEn: topicArtEn('tarbiyah-ijtimai'),
     flagshipPosterSrc: FLAGSHIP.tarbiyah,
   },
   haya: {
-    accentWord: { en: 'dignity', bm: 'maruah' },
+    accentWord: { en: 'Modesty, Privacy', bm: 'Haya’ & Privasi' },
+    line: {
+      en: 'Guide privacy, body safety, and digital modesty gradually with dignity and zero disgust.',
+      bm: 'Bimbing privasi, keselamatan tubuh, dan adab digital secara bermaruah tanpa rasa jijik.',
+    },
     points: [
       {
         en: 'Use accurate body names calmly without disgust or shame.',
@@ -1055,7 +1278,8 @@ export const TARBIYAH_TOPIC_META: Record<StudioTarbiyahId, TopicInfographicMeta>
         bm: 'Mulakan bualan baligh dan adab digital lebih awal.',
       },
     ],
-    infographicArtSrc: topicArt('studio-dignity-modesty'),
+    infographicArtSrc: topicArt('tarbiyah-haya'),
+    infographicArtSrcEn: topicArtEn('tarbiyah-haya'),
     flagshipPosterSrc: FLAGSHIP.tarbiyah,
   },
 };
@@ -1065,7 +1289,11 @@ export const TRANSLATOR_CATEGORY_TOPIC_META: Record<
   TopicInfographicMeta
 > = {
   all: {
-    accentWord: { en: 'one shift', bm: 'satu tukaran' },
+    accentWord: { en: 'calmly', bm: 'tenang' },
+    line: {
+      en: 'Small daily phrase swaps lower household tension and invite genuine cooperation from children.',
+      bm: 'Tukaran ayat harian yang ringkas meredakan tegang dan membuka kerjasama anak.',
+    },
     points: [
       {
         en: 'Reactive threats trigger panic; calm phrasing opens listening.',
@@ -1083,7 +1311,11 @@ export const TRANSLATOR_CATEGORY_TOPIC_META: Record<
     infographicArtSrc: topicArt('studio-translator'),
   },
   calm: {
-    accentWord: { en: 'calm words', bm: 'ayat tenang' },
+    accentWord: { en: 'Drop volume', bm: 'Rendahkan suara' },
+    line: {
+      en: 'Soft steady words reach thinking brains faster than loud barking commands across rooms.',
+      bm: 'Tutur lembut dan tetap lebih mudah diterima berbanding jeritan dari jauh.',
+    },
     points: [
       {
         en: 'Lower volume first so your tone signals emotional safety.',
@@ -1098,10 +1330,15 @@ export const TRANSLATOR_CATEGORY_TOPIC_META: Record<
         bm: 'Ganti jeritan tergesa dengan isyarat satu langkah jelas.',
       },
     ],
-    infographicArtSrc: topicArt('studio-translator'),
+    infographicArtSrc: topicArt('translator-cat-calm'),
+    infographicArtSrcEn: topicArtEn('translator-cat-calm'),
   },
   emotions: {
-    accentWord: { en: 'feelings', bm: 'perasaan' },
+    accentWord: { en: 'Validate tears', bm: 'Iktiraf tangisan' },
+    line: {
+      en: 'Ten seconds of warm naming calms bumps and big feelings faster than dismissal.',
+      bm: 'Sepuluh saat mengakui perasaan menenangkan tangisan lebih pantas daripada penafian.',
+    },
     points: [
       {
         en: 'Never threaten abandonment when a young child cries.',
@@ -1116,10 +1353,15 @@ export const TRANSLATOR_CATEGORY_TOPIC_META: Record<
         bm: 'Namakan emosi lembut agar anak pulih lebih pantas.',
       },
     ],
-    infographicArtSrc: topicArt('curriculum-03'),
+    infographicArtSrc: topicArt('translator-cat-emotions'),
+    infographicArtSrcEn: topicArtEn('translator-cat-emotions'),
   },
   siblings: {
-    accentWord: { en: 'fair care', bm: 'kasih adil' },
+    accentWord: { en: 'fairness', bm: 'keadilan' },
+    line: {
+      en: 'Separate hurtful hands from identity and coach real repair instead of forced apologies.',
+      bm: 'Asingkan tindakan kasar daripada identiti serta bimbing pembaikan yang ikhlas.',
+    },
     points: [
       {
         en: 'Separate the hitting act from the child’s core worth.',
@@ -1134,10 +1376,15 @@ export const TRANSLATOR_CATEGORY_TOPIC_META: Record<
         bm: 'Tunjukkan pembaikan tulus dan ajar ayat marah selamat.',
       },
     ],
-    infographicArtSrc: topicArt('crisis-siblings'),
+    infographicArtSrc: topicArt('translator-cat-siblings'),
+    infographicArtSrcEn: topicArtEn('translator-cat-siblings'),
   },
   faith: {
-    accentWord: { en: 'mercy', bm: 'rahmah' },
+    accentWord: { en: 'through love', bm: 'dengan cinta' },
+    line: {
+      en: 'Turn daily prayer into warm shared gratitude rather than an escape from anger.',
+      bm: 'Jadikan solat harian ruang syukur bersama, bukan lari daripada marah.',
+    },
     points: [
       {
         en: 'Root prayer habits in gratitude rather than punishment threats.',
@@ -1152,10 +1399,15 @@ export const TRANSLATOR_CATEGORY_TOPIC_META: Record<
         bm: 'Pastikan bicara iman ceria, sabar, dan tanpa malu.',
       },
     ],
-    infographicArtSrc: topicArt('pillar-islamic'),
+    infographicArtSrc: topicArt('translator-cat-faith'),
+    infographicArtSrcEn: topicArtEn('translator-cat-faith'),
   },
   screens: {
-    accentWord: { en: 'together', bm: 'bersama' },
+    accentWord: { en: 'addictive app', bm: 'tarikan skrin' },
+    line: {
+      en: 'Shared evening phone baskets protect sleep without calling struggling teens untrustworthy.',
+      bm: 'Bakul telefon malam melindungi tidur tanpa melabel remaja tidak amanah.',
+    },
     points: [
       {
         en: 'Team up against addictive app design instead of attacking kids.',
@@ -1170,10 +1422,15 @@ export const TRANSLATOR_CATEGORY_TOPIC_META: Record<
         bm: 'Ganti rampasan keras dengan ritma sepakat dan main sebenar.',
       },
     ],
-    infographicArtSrc: topicArt('studio-translator'),
+    infographicArtSrc: topicArt('translator-cat-screens'),
+    infographicArtSrcEn: topicArtEn('translator-cat-screens'),
   },
   teens: {
-    accentWord: { en: 'worth', bm: 'harga diri' },
+    accentWord: { en: 'dignity high', bm: 'maruah remaja' },
+    line: {
+      en: 'Keep worth separate from grades and share tired feelings without blaming your children.',
+      bm: 'Pisahkan harga diri daripada markah serta kongsi penat tanpa menyalahkan anak.',
+    },
     points: [
       {
         en: 'Decouple unconditional love from exam scores and tuition.',
@@ -1188,7 +1445,8 @@ export const TRANSLATOR_CATEGORY_TOPIC_META: Record<
         bm: 'Kekalkan hormat dua hala agar kejujuran kekal selamat.',
       },
     ],
-    infographicArtSrc: topicArt('crisis-teen-bridge'),
+    infographicArtSrc: topicArt('translator-cat-teens'),
+    infographicArtSrcEn: topicArtEn('translator-cat-teens'),
   },
 };
 
@@ -1197,7 +1455,11 @@ export const NEURO_SUBVIEW_TOPIC_META: Record<
   TopicInfographicMeta
 > = {
   conflict: {
-    accentWord: { en: 'pause first', bm: 'tunggu reda' },
+    accentWord: { en: 'brain cools', bm: 'sejuk' },
+    line: {
+      en: 'Angry refractory states filter out good intent; settle pulse and body budget first.',
+      bm: 'Tempoh refraktori menapis keluar niat baik; tenangkan nadi dan bajet tubuh dahulu.',
+    },
     points: [
       {
         en: 'Angry brains filter out good intentions inside emotional storms.',
@@ -1212,10 +1474,15 @@ export const NEURO_SUBVIEW_TOPIC_META: Record<
         bm: 'Tunggu degupan jantung reda sebelum membuat keputusan.',
       },
     ],
-    infographicArtSrc: topicArt('studio-brain-storm'),
+    infographicArtSrc: topicArt('neuro-conflict'),
+    infographicArtSrcEn: topicArtEn('neuro-conflict'),
   },
   love: {
     accentWord: { en: 'judgment awake', bm: 'akal sedar' },
+    line: {
+      en: 'Early infatuation surges dopamine while damping vetting; covenant love guards clarity safely.',
+      bm: 'Lamunan awal lonjak dopamin dan tumpulkan akal; cinta berakad menjaga kejernihan.',
+    },
     points: [
       {
         en: 'Early infatuation spikes dopamine while dulling critical vetting.',
@@ -1234,6 +1501,10 @@ export const NEURO_SUBVIEW_TOPIC_META: Record<
   },
   sexed: {
     accentWord: { en: 'dignity', bm: 'maruah' },
+    line: {
+      en: 'Stepwise privacy, honest puberty talks, and zero shame protect innocence across ages.',
+      bm: 'Privasi berperingkat, ilmu baligh jujur, dan tanpa malu melindungi fitrah anak.',
+    },
     points: [
       {
         en: 'Teach accurate body names and safe secrets from toddlerhood.',
@@ -1251,7 +1522,11 @@ export const NEURO_SUBVIEW_TOPIC_META: Record<
     infographicArtSrc: topicArt('studio-dignity-modesty'),
   },
   pioneers: {
-    accentWord: { en: 'body budget', bm: 'bajet tubuh' },
+    accentWord: { en: 'Know the brain', bm: 'Kenali otak' },
+    line: {
+      en: 'Insights from ten researchers clarify emotion, stress hormones, bias, and digital reward.',
+      bm: 'Dapatan sepuluh tokoh sains menjelaskan emosi, hormon stres, bias, dan dopamin digital.',
+    },
     points: [
       {
         en: 'Ten landmark scientists illuminate emotion, bias, and reward.',
@@ -1266,13 +1541,18 @@ export const NEURO_SUBVIEW_TOPIC_META: Record<
         bm: 'Padukan persekitaran selamat dengan bimbingan penuh kasih.',
       },
     ],
-    infographicArtSrc: topicArt('pillar-science'),
+    infographicArtSrc: topicArt('neuro-pioneers'),
+    infographicArtSrcEn: topicArtEn('neuro-pioneers'),
   },
 };
 
 export const RESET_TOPIC_META: Record<ResetSubView, TopicInfographicMeta> = {
   breath: {
-    accentWord: { en: 'longer exhale', bm: 'hembus panjang' },
+    accentWord: { en: 'longer exhale', bm: 'Hembusan panjang' },
+    line: {
+      en: 'Inhale gently four seconds and exhale slowly for six to eight before answering.',
+      bm: 'Tarik nafas empat saat dan hembus enam ke lapan saat sebelum membalas.',
+    },
     points: [
       {
         en: 'Inhale gently for four seconds through a relaxed nose.',
@@ -1290,7 +1570,11 @@ export const RESET_TOPIC_META: Record<ResetSubView, TopicInfographicMeta> = {
     infographicArtSrc: topicArt('studio-reset-breath'),
   },
   soundscape: {
-    accentWord: { en: 'quiet room', bm: 'ruang tenang' },
+    accentWord: { en: 'Quiet sound', bm: 'Suasana tenang' },
+    line: {
+      en: 'Soft ambient rain, dim warm light, and calm presence settle tired households.',
+      bm: 'Bunyi hujan lembut, cahaya redup, dan kehadiran tenang memulihkan seisi keluarga.',
+    },
     points: [
       {
         en: 'Soft rain or breeze lowers sensory load for tired families.',
@@ -1305,7 +1589,7 @@ export const RESET_TOPIC_META: Record<ResetSubView, TopicInfographicMeta> = {
         bm: 'Tunjukkan diam tenang di sisi anak waktu peralihan.',
       },
     ],
-    infographicArtSrc: topicArt('studio-reset-breath'),
+    infographicArtSrc: topicArt('reset-soundscape'),
   },
 };
 
@@ -1318,6 +1602,10 @@ export const LIBRARY_PILLAR_TOPIC_META: Record<
 > = {
   all: {
     accentWord: { en: 'fifty books', bm: 'lima puluh buku' },
+    line: {
+      en: 'Brain science, global family craft, and timeless Islamic wisdom distilled into daily habits.',
+      bm: 'Sains otak, amalan keluarga sejagat, dan hikmah Islam disarikan kepada tabiat harian.',
+    },
     points: [
       {
         en: 'Brain science clarifies capacity, sleep, and emotional flooding.',
@@ -1332,11 +1620,15 @@ export const LIBRARY_PILLAR_TOPIC_META: Record<
         bm: 'Tarbiyah Islami memancangkan fitrah, adab, rahmah, dan doa.',
       },
     ],
-    infographicArtSrc: topicArt('pillar-science'),
+    infographicArtSrc: topicArt('library-all'),
     flagshipPosterSrc: FLAGSHIP.library,
   },
   science: {
     accentWord: { en: 'brain science', bm: 'sains otak' },
+    line: {
+      en: 'Twenty foundational books illuminating attachment, emotional flooding, sleep, play, and brain growth.',
+      bm: 'Dua puluh karya asas tentang ikatan kasih, emosi, tidur, bermain, dan perkembangan otak.',
+    },
     points: [
       {
         en: 'Twenty foundational works on attachment and emotional wiring.',
@@ -1355,7 +1647,11 @@ export const LIBRARY_PILLAR_TOPIC_META: Record<
     flagshipPosterSrc: FLAGSHIP.library,
   },
   practice: {
-    accentWord: { en: 'daily craft', bm: 'amalan harian' },
+    accentWord: { en: 'home rhythm', bm: 'ritma rumah' },
+    line: {
+      en: 'Fifteen global parenting classics turning clutter, rush, and rivalry into calm cooperation.',
+      bm: 'Lima belas karya amalan sejagat menukar serabut dan gaduh kepada kerjasama tenang.',
+    },
     points: [
       {
         en: 'Fifteen global guides on play, sleep, order, and grit.',
@@ -1375,6 +1671,10 @@ export const LIBRARY_PILLAR_TOPIC_META: Record<
   },
   islamic: {
     accentWord: { en: 'timeless mercy', bm: 'rahmah abadi' },
+    line: {
+      en: 'Fifteen classical and modern Islamic works anchoring lived qudwah, dignity, and steady dua.',
+      bm: 'Lima belas karya klasik dan moden memancangkan teladan hidup, maruah, dan doa.',
+    },
     points: [
       {
         en: 'Fifteen classical and modern works of prophetic upbringing.',
@@ -1399,6 +1699,10 @@ export const LIBRARY_PILLAR_TOPIC_META: Record<
 // ---------------------------------------------------------------------------
 export const SPECIAL_NEEDS_OVERVIEW_TOPIC_META: TopicInfographicMeta = {
   accentWord: { en: 'different wiring', bm: 'pendawaian berbeza' },
+  line: {
+    en: 'A calm guide to attention, speech, sensory load, learning differences, and early care.',
+    bm: 'Panduan tenang memahami tumpuan, pertuturan, beban deria, perbezaan belajar, dan sokongan awal.',
+  },
   points: [
     {
       en: 'Struggles reflect brain wiring and load, never bad parenting.',
@@ -1419,6 +1723,10 @@ export const SPECIAL_NEEDS_OVERVIEW_TOPIC_META: TopicInfographicMeta = {
 
 export const MALAYSIA_PATHWAY_TOPIC_META: TopicInfographicMeta = {
   accentWord: { en: 'five calm steps', bm: 'lima langkah tenang' },
+  line: {
+    en: 'Follow KKM screening, specialist reports, JKM Kad OKU, KPM schooling, and local PDK circles.',
+    bm: 'Ikuti saringan KKM, laporan pakar, Kad OKU JKM, penempatan KPM, serta sokongan PDK.',
+  },
   points: [
     {
       en: 'Start early at Klinik Kesihatan for screening and referral.',
@@ -1452,53 +1760,88 @@ export const SPECIAL_NEEDS_CONDITION_ART: Record<
 // ---------------------------------------------------------------------------
 // Smart Art Mappers for Books, Playbooks, Sparks & Sacred Wisdom
 // ---------------------------------------------------------------------------
-export function getBookInfographicArtSrc(pillar: Pillar, bookNumber: number): string {
-  if (pillar === 'islamic') return topicArt('pillar-islamic');
-  if (pillar === 'practice') {
-    if (bookNumber === 28) return topicArt('crisis-siblings');
-    if (bookNumber === 30 || bookNumber === 35) return topicArt('law-07');
-    return topicArt('pillar-practice');
-  }
-  if (bookNumber === 1 || bookNumber === 2 || bookNumber === 20) {
-    return topicArt('studio-brain-storm');
-  }
-  if (bookNumber === 16 || bookNumber === 18 || bookNumber === 19) {
-    return topicArt('stage-early');
-  }
-  return topicArt('pillar-science');
+export const PLAYBOOK_TOPIC_ART_IDS: Record<string, TopicArtId> = {
+  'tantrums-meltdowns': 'crisis-meltdown',
+  'explosive-defiant-behavior': 'pb-explosive-defiant',
+  'discipline-without-yelling': 'pb-discipline-no-yell',
+  'sibling-rivalry-jealousy': 'crisis-siblings',
+  'sleep-exhaustion': 'pb-sleep-exhaustion',
+  'screens-clutter-overstimulation': 'pb-screens-clutter',
+  'praise-motivation-honesty': 'pb-praise-drawing',
+  'academic-pressure-failure': 'pb-academic-pressure',
+  'repairing-after-losing-temper': 'pb-repair-temper',
+  'salah-quran-adab': 'pb-salah-adab',
+  'muslim-identity-peer-culture': 'pb-muslim-identity',
+  'reconnecting-distant-teen': 'crisis-teen-bridge',
+  'substance-vape-addiction': 'pb-vape-addiction',
+  'zina-explicit-media-crisis': 'pb-explicit-media',
+  'stealing-property-accountability': 'pb-stealing-return',
+  'chronic-lying-deception': 'pb-chronic-lying',
+  'bullying-aggressor-and-victim': 'pb-bullying-stand',
+  'major-moral-fall-and-taubah': 'crisis-safety-taubah',
+};
+
+export const WISDOM_TOPIC_ART_IDS: Record<string, TopicArtId> = {
+  'quran-25-74': 'wisdom-quran-nur',
+  'quran-31-13-19': 'wisdom-quran-31-13-19',
+  'quran-17-23-24': 'wisdom-quran-17-23-24',
+  'quran-14-40-41': 'wisdom-quran-14-40-41',
+  'quran-3-159': 'wisdom-quran-3-159',
+  'quran-46-15': 'wisdom-quran-46-15',
+  'quran-19-13-14': 'wisdom-quran-19-13-14',
+  'dua-protection-bukhari-3371': 'wisdom-dua-protection',
+  'dua-calmness-bukhari-6369': 'wisdom-dua-rahmah',
+  'prophetic-mercy-bukhari-5997': 'wisdom-prophetic-mercy',
+  'quran-30-21': 'wisdom-quran-30-21',
+  'quran-24-58': 'wisdom-quran-24-58',
+  'quran-39-53-mercy-taubah': 'wisdom-quran-39-53',
+};
+
+export function getBookInfographicArtPair(bookNumber: number): {
+  bm: string;
+  en?: string;
+} {
+  const id = `book-${String(bookNumber).padStart(2, '0')}` as TopicArtId;
+  return topicArtPair(id);
+}
+
+export function getBookInfographicArtSrc(
+  pillar: Pillar,
+  bookNumber: number
+): string {
+  void pillar;
+  return getBookInfographicArtPair(bookNumber).bm;
+}
+
+export function getPlaybookInfographicArtPair(playbookId: string): {
+  bm: string;
+  en?: string;
+} {
+  const artId = PLAYBOOK_TOPIC_ART_IDS[playbookId] ?? 'crisis-meltdown';
+  return topicArtPair(artId);
 }
 
 export function getPlaybookInfographicArtSrc(playbookId: string): string {
-  switch (playbookId) {
-    case 'sibling-rivalry-jealousy':
-      return topicArt('crisis-siblings');
-    case 'reconnecting-distant-teen':
-    case 'muslim-identity-peer-culture':
-    case 'academic-pressure-failure':
-      return topicArt('crisis-teen-bridge');
-    case 'substance-vape-addiction':
-    case 'zina-explicit-media-crisis':
-    case 'stealing-property-accountability':
-    case 'chronic-lying-deception':
-    case 'bullying-aggressor-and-victim':
-    case 'major-moral-fall-and-taubah':
-      return topicArt('crisis-safety-taubah');
-    case 'repairing-after-losing-temper':
-      return topicArt('parents-repair');
-    case 'salah-quran-adab':
-      return topicArt('pillar-islamic');
-    case 'sleep-exhaustion':
-    case 'screens-clutter-overstimulation':
-      return topicArt('law-07');
-    default:
-      return topicArt('crisis-meltdown');
+  return getPlaybookInfographicArtPair(playbookId).bm;
+}
+
+export function getSparkInfographicArtPair(sparkId: string): {
+  bm: string;
+  en?: string;
+} {
+  if (/^spark-(0[1-9]|1[0-9]|2[0-4])$/.test(sparkId)) {
+    return topicArtPair(sparkId as TopicArtId);
   }
+  return topicArtPair('studio-brain-calm');
 }
 
 export function getSparkInfographicArtSrc(
-  category: InsightSpark['category']
+  categoryOrId: InsightSpark['category'] | string
 ): string {
-  switch (category) {
+  if (/^spark-(0[1-9]|1[0-9]|2[0-4])$/.test(categoryOrId)) {
+    return topicArt(categoryOrId as TopicArtId);
+  }
+  switch (categoryOrId) {
     case 'brain':
       return topicArt('studio-brain-calm');
     case 'emotion':
@@ -1508,14 +1851,57 @@ export function getSparkInfographicArtSrc(
     case 'discipline':
       return topicArt('curriculum-04');
     case 'tarbiyah':
+    default:
       return topicArt('pillar-islamic');
   }
 }
 
+export function getWisdomInfographicArtPair(wisdomId: string): {
+  bm: string;
+  en?: string;
+} {
+  const artId = WISDOM_TOPIC_ART_IDS[wisdomId] ?? 'wisdom-quran-nur';
+  return topicArtPair(artId);
+}
+
 export function getWisdomInfographicArtSrc(
-  category: SacredWisdomItem['category']
+  categoryOrId: SacredWisdomItem['category'] | string
 ): string {
-  return category === 'dua'
+  const mapped = WISDOM_TOPIC_ART_IDS[categoryOrId];
+  if (mapped) return topicArt(mapped);
+  return categoryOrId === 'dua'
     ? topicArt('wisdom-dua-rahmah')
     : topicArt('wisdom-quran-nur');
+}
+
+export function getTranslatorItemArtPair(itemId: string): {
+  bm: string;
+  en?: string;
+} {
+  const id = `translator-${itemId}` as TopicArtId;
+  return topicArtPair(id);
+}
+
+export function getLovePathwayArtPair(pathwayId: string): {
+  bm: string;
+  en?: string;
+} {
+  const id = `love-${pathwayId}` as TopicArtId;
+  return topicArtPair(id);
+}
+
+export function getSexEdStageArtPair(stageId: AgeStageId): {
+  bm: string;
+  en?: string;
+} {
+  const id = `sexed-${stageId}` as TopicArtId;
+  return topicArtPair(id);
+}
+
+export function getThinkerArtPair(thinkerId: string): {
+  bm: string;
+  en?: string;
+} {
+  const id = `thinker-${thinkerId}` as TopicArtId;
+  return topicArtPair(id);
 }

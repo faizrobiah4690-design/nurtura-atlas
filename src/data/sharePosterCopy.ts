@@ -36,31 +36,42 @@ import {
   AGE_COMPASS_OVERVIEW_TOPIC_META,
   AGE_STAGE_TOPIC_META,
   BOOK_POSTER_COPY,
+  BOOK_POSTER_META,
   BRAIN_ZONE_TOPIC_META,
   CONVERGENCE_LAW_TOPIC_META,
   CONVERGENCE_OVERVIEW_TOPIC_META,
   CURRICULUM_OVERVIEW_TOPIC_META,
   CURRICULUM_STEP_TOPIC_META,
-  FLAGSHIP_POSTER_SRCS,
   LIBRARY_PILLAR_TOPIC_META,
+  LOVE_PATHWAY_META,
   MALAYSIA_PATHWAY_TOPIC_META,
   NEURO_SUBVIEW_TOPIC_META,
   PARENTS_SUBPAGE_TOPIC_META,
   PLAYBOOK_POSTER_COPY,
+  PLAYBOOK_POSTER_META,
   RESET_TOPIC_META,
   SCENARIO_TOPIC_META,
+  SEX_ED_STAGE_META,
   SINGLE_PARENT_TRACK_TOPIC_META,
   SPARK_POSTER_COPY,
+  SPARK_POSTER_META,
   SPECIAL_NEEDS_CONDITION_ART,
+  SPECIAL_NEEDS_CONDITION_META,
   SPECIAL_NEEDS_OVERVIEW_TOPIC_META,
   TARBIYAH_TOPIC_META,
+  THINKER_META,
   TRANSLATOR_CATEGORY_TOPIC_META,
+  TRANSLATOR_ITEM_META,
   WISDOM_POSTER_COPY,
-  getBookInfographicArtSrc,
-  getPlaybookInfographicArtSrc,
-  getSparkInfographicArtSrc,
-  getWisdomInfographicArtSrc,
-  topicArt,
+  WISDOM_POSTER_META,
+  getBookInfographicArtPair,
+  getLovePathwayArtPair,
+  getPlaybookInfographicArtPair,
+  getSexEdStageArtPair,
+  getSparkInfographicArtPair,
+  getThinkerArtPair,
+  getTranslatorItemArtPair,
+  getWisdomInfographicArtPair,
   type PosterArtId,
   type TopicInfographicMeta,
 } from './posterCopy';
@@ -105,6 +116,7 @@ export interface SharePosterPayload {
   defaultBackdrop: PosterBackdropId;
   // Extended archival infographic metadata
   infographicArtSrc?: string;
+  infographicArtSrcEn?: string;
   flagshipPosterSrc?: string;
   accentWord?: BilingualText;
   points?: BilingualText[];
@@ -161,11 +173,53 @@ function sanitizeMultiline(raw: string): string {
     .trim();
 }
 
+function sanitizeBilingual(text: BilingualText): BilingualText {
+  return {
+    en: sanitizeText(text.en),
+    bm: sanitizeText(text.bm),
+  };
+}
+
+function sanitizePoints(points: BilingualText[]): BilingualText[] {
+  return points.map((p) => sanitizeBilingual(p));
+}
+
+function sanitizeSwap(swap: {
+  insteadOf: BilingualText;
+  trySaying: BilingualText;
+}): { insteadOf: BilingualText; trySaying: BilingualText } {
+  return {
+    insteadOf: sanitizeBilingual(swap.insteadOf),
+    trySaying: sanitizeBilingual(swap.trySaying),
+  };
+}
+
+function artPairProps(pair: { bm: string; en?: string }): {
+  infographicArtSrc: string;
+  infographicArtSrcEn?: string;
+} {
+  return pair.en
+    ? { infographicArtSrc: pair.bm, infographicArtSrcEn: pair.en }
+    : { infographicArtSrc: pair.bm };
+}
+
+function metaArtProps(meta: TopicInfographicMeta): {
+  infographicArtSrc: string;
+  infographicArtSrcEn?: string;
+} {
+  return meta.infographicArtSrcEn
+    ? {
+        infographicArtSrc: meta.infographicArtSrc,
+        infographicArtSrcEn: meta.infographicArtSrcEn,
+      }
+    : { infographicArtSrc: meta.infographicArtSrc };
+}
+
 function clampWords(raw: string, maxWords: number): string {
   const cleaned = sanitizeText(raw);
   const words = cleaned.split(' ').filter(Boolean);
   if (words.length <= maxWords) return cleaned;
-  return `${words.slice(0, maxWords).join(' ').replace(/[,;:]$/, '')}...`;
+  return finalizePointSentence(words.slice(0, maxWords).join(' '));
 }
 
 const DANGLING_END_WORDS = new Set([
@@ -181,8 +235,7 @@ const DANGLING_END_WORDS = new Set([
   'antara', 'sambil', 'seperti', 'ialah', 'adalah', 'dalam', 'atas', 'pada',
   'oleh', 'agar', 'supaya', 'serta', 'namun', 'walaupun', 'tidak', 'bukan',
   'mengikut', 'merentas', 'sebagai', 'secara', 'selain', 'sepanjang', 'sekitar',
-  'mereka', 'anda', 'kita', 'kami', 'dia', 'ia', 'itu', 'ini', 'seorang',
-  'sebuah', 'satu', 'dua', 'tiga', 'semua', 'setiap', 'lebih', 'paling',
+  'seorang', 'sebuah', 'lebih', 'paling',
   'sangat', 'amat', 'sudah', 'telah', 'sedang', 'akan', 'boleh', 'perlu',
   'mesti', 'hanya', 'terus', 'mula',
 ]);
@@ -422,14 +475,19 @@ const SPARK_DEFAULT_ART: Record<InsightSpark['category'], PosterArtId> = {
 
 export function buildSparkPoster(spark: InsightSpark): SharePosterPayload {
   const copy = SPARK_POSTER_COPY[spark.id];
-  const hook: BilingualText = copy?.hook ?? {
-    en: clampWords(spark.mythPrompt.en, 9),
-    bm: clampWords(spark.mythPrompt.bm, 11),
-  };
-  const line: BilingualText = copy?.line ?? {
-    en: clampWords(spark.oneSentenceToday.en, 22),
-    bm: clampWords(spark.oneSentenceToday.bm, 26),
-  };
+  const meta = SPARK_POSTER_META[spark.id];
+  const hook: BilingualText = meta?.hook
+    ? sanitizeBilingual(meta.hook)
+    : copy?.hook ?? {
+        en: clampWords(spark.mythPrompt.en, 9),
+        bm: clampWords(spark.mythPrompt.bm, 11),
+      };
+  const line: BilingualText = meta?.line
+    ? sanitizeBilingual(meta.line)
+    : copy?.line ?? {
+        en: clampWords(spark.oneSentenceToday.en, 22),
+        bm: clampWords(spark.oneSentenceToday.bm, 26),
+      };
   const artId: PosterArtId = copy?.artId ?? SPARK_DEFAULT_ART[spark.category];
 
   const catLabel = SPARK_CATEGORY_LABELS[spark.category];
@@ -456,17 +514,19 @@ export function buildSparkPoster(spark: InsightSpark): SharePosterPayload {
         bm: 'Sains & Hikmah Keibubapaan',
       };
 
-  const points: BilingualText[] = [
-    clampPoint(spark.truthReveal, 16),
-    clampPoint(spark.oneSentenceToday, 16),
-    clampPoint(
-      {
-        en: 'Pause briefly and anchor warmth before correcting.',
-        bm: 'Berhenti sejenak dan hadirkan kasih sebelum menegur.',
-      },
-      14
-    ),
-  ];
+  const points: BilingualText[] = meta?.points
+    ? sanitizePoints(meta.points)
+    : [
+        clampPoint(spark.truthReveal, 16),
+        clampPoint(spark.oneSentenceToday, 16),
+        clampPoint(
+          {
+            en: 'Pause briefly and anchor warmth before correcting.',
+            bm: 'Berhenti sejenak dan hadirkan kasih sebelum menegur.',
+          },
+          14
+        ),
+      ];
 
   return {
     id: `poster-${spark.id}`,
@@ -482,23 +542,29 @@ export function buildSparkPoster(spark: InsightSpark): SharePosterPayload {
     attribution,
     shareCaption: buildShareCaption(hook, line, source, '/atlas/sparks'),
     defaultBackdrop: SPARK_BACKDROPS[spark.category],
-    infographicArtSrc: getSparkInfographicArtSrc(spark.category),
-    accentWord: pickAccentPhrase(hook),
+    ...artPairProps(getSparkInfographicArtPair(spark.id)),
+    accentWord: ensureAccentMatch(hook, meta?.accentWord),
     points,
+    ...(meta?.scriptSwap ? { scriptSwap: sanitizeSwap(meta.scriptSwap) } : {}),
     defaultLayout: 'infographic',
   };
 }
 
 export function buildWisdomPoster(item: SacredWisdomItem): SharePosterPayload {
   const copy = WISDOM_POSTER_COPY[item.id];
-  const hook: BilingualText = copy?.hook ?? {
-    en: clampWords(item.title.en, 9),
-    bm: clampWords(item.title.bm, 11),
-  };
-  const line: BilingualText = copy?.line ?? {
-    en: clampWords(item.universalReflection.en, 22),
-    bm: clampWords(item.universalReflection.bm, 26),
-  };
+  const meta = WISDOM_POSTER_META[item.id];
+  const hook: BilingualText = meta?.hook
+    ? sanitizeBilingual(meta.hook)
+    : copy?.hook ?? {
+        en: clampWords(item.title.en, 9),
+        bm: clampWords(item.title.bm, 11),
+      };
+  const line: BilingualText = meta?.line
+    ? sanitizeBilingual(meta.line)
+    : copy?.line ?? {
+        en: clampWords(item.universalReflection.en, 22),
+        bm: clampWords(item.universalReflection.bm, 26),
+      };
   const artId: PosterArtId =
     copy?.artId ??
     (item.category === 'dua' ? 'dua-hands-light' : 'quran-rehal-light');
@@ -513,11 +579,13 @@ export function buildWisdomPoster(item: SacredWisdomItem): SharePosterPayload {
     bm: clampWords(item.universalReflection.bm, 34),
   };
 
-  const points: BilingualText[] = [
-    clampPoint(item.title, 20),
-    clampPoint(item.universalReflection, 24),
-    clampPoint(item.scienceBridge, 24),
-  ];
+  const points: BilingualText[] = meta?.points
+    ? sanitizePoints(meta.points)
+    : [
+        clampPoint(item.title, 20),
+        clampPoint(item.universalReflection, 24),
+        clampPoint(item.scienceBridge, 24),
+      ];
 
   return {
     id: `poster-${item.id}`,
@@ -534,9 +602,10 @@ export function buildWisdomPoster(item: SacredWisdomItem): SharePosterPayload {
     attribution: item.sourceRef,
     shareCaption: buildShareCaption(hook, line, source, '/start/wisdom'),
     defaultBackdrop: item.category === 'dua' ? 'dawn-mist' : 'botanical-olive',
-    infographicArtSrc: getWisdomInfographicArtSrc(item.category),
-    accentWord: pickAccentPhrase(hook),
+    ...artPairProps(getWisdomInfographicArtPair(item.id)),
+    accentWord: ensureAccentMatch(hook, meta?.accentWord),
     points,
+    ...(meta?.scriptSwap ? { scriptSwap: sanitizeSwap(meta.scriptSwap) } : {}),
     defaultLayout: 'infographic',
   };
 }
@@ -555,14 +624,19 @@ export function buildBookPoster(book: BookEntry): SharePosterPayload {
   const takeawaySource = rawScript ?? fallbackTakeaway;
 
   const copy = BOOK_POSTER_COPY[book.number];
-  const hook: BilingualText = copy?.hook ?? {
-    en: clampWords(book.title, 9),
-    bm: clampWords(book.malayTitle ?? book.title, 11),
-  };
-  const line: BilingualText = copy?.line ?? {
-    en: clampWords(takeawaySource.en, 22),
-    bm: clampWords(takeawaySource.bm, 26),
-  };
+  const meta = BOOK_POSTER_META[book.number];
+  const hook: BilingualText = meta?.hook
+    ? sanitizeBilingual(meta.hook)
+    : copy?.hook ?? {
+        en: clampWords(book.title, 9),
+        bm: clampWords(book.malayTitle ?? book.title, 11),
+      };
+  const line: BilingualText = meta?.line
+    ? sanitizeBilingual(meta.line)
+    : copy?.line ?? {
+        en: clampWords(takeawaySource.en, 22),
+        bm: clampWords(takeawaySource.bm, 26),
+      };
   const artId: PosterArtId =
     copy?.artId ??
     (book.pillar === 'islamic'
@@ -591,11 +665,20 @@ export function buildBookPoster(book: BookEntry): SharePosterPayload {
     bm: `${authorText} · Buku #${book.number}`,
   };
 
-  const points = (
-    book.keyTakeaways.length > 0 ? book.keyTakeaways : [book.oneLineEssence]
-  )
-    .slice(0, 3)
-    .map((item) => clampPoint(item, 24));
+  const points: BilingualText[] = meta?.points
+    ? sanitizePoints(meta.points)
+    : (book.keyTakeaways.length > 0 ? book.keyTakeaways : [book.oneLineEssence])
+        .slice(0, 3)
+        .map((item) => clampPoint(item, 24));
+
+  const scriptSwap = meta?.scriptSwap
+    ? sanitizeSwap(meta.scriptSwap)
+    : firstScript
+      ? {
+          insteadOf: sanitizeBilingual(firstScript.insteadOf),
+          trySaying: sanitizeBilingual(firstScript.trySaying),
+        }
+      : undefined;
 
   return {
     id: `poster-${book.id}`,
@@ -621,16 +704,10 @@ export function buildBookPoster(book: BookEntry): SharePosterPayload {
         : book.pillar === 'practice'
           ? 'courtyard-linen'
           : 'dawn-mist',
-    infographicArtSrc: getBookInfographicArtSrc(book.pillar, book.number),
-    flagshipPosterSrc: FLAGSHIP_POSTER_SRCS.library,
-    accentWord: pickAccentPhrase(hook),
+    ...artPairProps(getBookInfographicArtPair(book.number)),
+    accentWord: ensureAccentMatch(hook, meta?.accentWord),
     points,
-    scriptSwap: firstScript
-      ? {
-          insteadOf: clampPoint(firstScript.insteadOf, 18),
-          trySaying: clampPoint(firstScript.trySaying, 22),
-        }
-      : undefined,
+    scriptSwap,
     defaultLayout: 'infographic',
   };
 }
@@ -648,14 +725,19 @@ export function buildPlaybookPoster(
       : { en: 'In-the-Moment Parent Guide', bm: 'Panduan Saat Genting di Rumah' };
 
   const copy = PLAYBOOK_POSTER_COPY[playbook.id];
-  const hook: BilingualText = copy?.hook ?? {
-    en: clampWords(playbook.title.en, 9),
-    bm: clampWords(playbook.title.bm, 11),
-  };
-  const line: BilingualText = copy?.line ?? {
-    en: clampWords(takeawaySource.en, 22),
-    bm: clampWords(takeawaySource.bm, 26),
-  };
+  const meta = PLAYBOOK_POSTER_META[playbook.id];
+  const hook: BilingualText = meta?.hook
+    ? sanitizeBilingual(meta.hook)
+    : copy?.hook ?? {
+        en: clampWords(playbook.title.en, 9),
+        bm: clampWords(playbook.title.bm, 11),
+      };
+  const line: BilingualText = meta?.line
+    ? sanitizeBilingual(meta.line)
+    : copy?.line ?? {
+        en: clampWords(takeawaySource.en, 22),
+        bm: clampWords(takeawaySource.bm, 26),
+      };
   const artId: PosterArtId = copy?.artId ?? 'rain-window-calm';
 
   const source: BilingualText = {
@@ -672,11 +754,23 @@ export function buildPlaybookPoster(
     bm: clampWords(takeawaySource.bm, 34),
   };
 
-  const points: BilingualText[] = [
-    clampPoint(playbook.step1RegulateParent, 17),
-    clampPoint(playbook.step2BeneathBehavior, 17),
-    clampPoint(playbook.longTermPrevention[0] ?? playbook.urgencyNote, 17),
-  ];
+  const points: BilingualText[] = meta?.points
+    ? sanitizePoints(meta.points)
+    : [
+        clampPoint(playbook.step1RegulateParent, 17),
+        clampPoint(playbook.step2BeneathBehavior, 17),
+        clampPoint(playbook.longTermPrevention[0] ?? playbook.urgencyNote, 17),
+      ];
+
+  const scriptSwap =
+    scriptIndex === 0 && meta?.scriptSwap
+      ? sanitizeSwap(meta.scriptSwap)
+      : chosenScript
+        ? {
+            insteadOf: sanitizeBilingual(chosenScript.insteadOf),
+            trySaying: sanitizeBilingual(chosenScript.trySaying),
+          }
+        : undefined;
 
   return {
     id: `poster-pb-${playbook.id}`,
@@ -700,16 +794,10 @@ export function buildPlaybookPoster(
       `/playbooks/${playbook.id}`
     ),
     defaultBackdrop: 'evening-lantern',
-    infographicArtSrc: getPlaybookInfographicArtSrc(playbook.id),
-    flagshipPosterSrc: FLAGSHIP_POSTER_SRCS.crisis,
-    accentWord: pickAccentPhrase(hook),
+    ...artPairProps(getPlaybookInfographicArtPair(playbook.id)),
+    accentWord: ensureAccentMatch(hook, meta?.accentWord),
     points,
-    scriptSwap: chosenScript
-      ? {
-          insteadOf: clampPoint(chosenScript.insteadOf, 18),
-          trySaying: clampPoint(chosenScript.trySaying, 22),
-        }
-      : undefined,
+    scriptSwap,
     defaultLayout: 'infographic',
   };
 }
@@ -717,18 +805,17 @@ export function buildPlaybookPoster(
 export function buildSpecialNeedsPoster(
   condition: SpecialNeedsConditionGuide
 ): SharePosterPayload {
+  const meta = SPECIAL_NEEDS_CONDITION_META[condition.id];
   const kicker: BilingualText = {
     en: 'Special Needs & Neurodiversity',
     bm: 'Anak Istimewa & Neurodiversiti',
   };
-  const hook: BilingualText = {
-    en: sanitizeText(condition.posterHook.en),
-    bm: sanitizeText(condition.posterHook.bm),
-  };
-  const line: BilingualText = {
-    en: sanitizeText(condition.posterLine.en),
-    bm: sanitizeText(condition.posterLine.bm),
-  };
+  const hook: BilingualText = meta?.hook
+    ? sanitizeBilingual(meta.hook)
+    : sanitizeBilingual(condition.posterHook);
+  const line: BilingualText = meta?.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(condition.posterLine);
   const source: BilingualText = {
     en: `Nurtura Atlas · ${sanitizeText(condition.shortLabel.en)}`,
     bm: `Nurtura Atlas · ${sanitizeText(condition.shortLabel.bm)}`,
@@ -743,14 +830,27 @@ export function buildSpecialNeedsPoster(
   };
 
   const firstScript = condition.parentScripts[0];
-  const points: BilingualText[] = [
-    clampPoint(condition.oneLineCompass, 17),
-    clampPoint(
-      condition.dailyHomeToolkit[0]?.steps[0] ?? condition.hiddenStrengths[0] ?? condition.oneLineCompass,
-      17
-    ),
-    clampPoint(condition.islamicAndRahmahLens.principle, 17),
-  ];
+  const points: BilingualText[] = meta?.points
+    ? sanitizePoints(meta.points)
+    : [
+        clampPoint(condition.oneLineCompass, 17),
+        clampPoint(
+          condition.dailyHomeToolkit[0]?.steps[0] ??
+            condition.hiddenStrengths[0] ??
+            condition.oneLineCompass,
+          17
+        ),
+        clampPoint(condition.islamicAndRahmahLens.principle, 17),
+      ];
+
+  const scriptSwap = meta?.scriptSwap
+    ? sanitizeSwap(meta.scriptSwap)
+    : firstScript
+      ? {
+          insteadOf: sanitizeBilingual(firstScript.insteadOf),
+          trySaying: sanitizeBilingual(firstScript.trySaying),
+        }
+      : undefined;
 
   return {
     id: `poster-sn-${condition.id}`,
@@ -775,15 +875,9 @@ export function buildSpecialNeedsPoster(
     ),
     defaultBackdrop: 'botanical-olive',
     infographicArtSrc: SPECIAL_NEEDS_CONDITION_ART[condition.id],
-    flagshipPosterSrc: FLAGSHIP_POSTER_SRCS.malaysia,
-    accentWord: pickAccentPhrase(hook),
+    accentWord: ensureAccentMatch(hook, meta?.accentWord),
     points,
-    scriptSwap: firstScript
-      ? {
-          insteadOf: clampPoint(firstScript.insteadOf, 18),
-          trySaying: clampPoint(firstScript.trySaying, 22),
-        }
-      : undefined,
+    scriptSwap,
     defaultLayout: 'infographic',
   };
 }
@@ -822,8 +916,7 @@ export function buildCurriculumOverviewPoster(): SharePosterPayload {
     attribution: source,
     shareCaption: buildShareCaption(hook, line, source, '/start/curriculum'),
     defaultBackdrop: 'courtyard-linen',
-    infographicArtSrc: CURRICULUM_OVERVIEW_TOPIC_META.infographicArtSrc,
-    flagshipPosterSrc: CURRICULUM_OVERVIEW_TOPIC_META.flagshipPosterSrc,
+    ...metaArtProps(CURRICULUM_OVERVIEW_TOPIC_META),
     accentWord: ensureAccentMatch(hook, CURRICULUM_OVERVIEW_TOPIC_META.accentWord),
     points: buildMetaPoints(CURRICULUM_OVERVIEW_TOPIC_META, []),
     defaultLayout: 'infographic',
@@ -834,14 +927,10 @@ export function buildCurriculumStepPoster(
   mod: CurriculumModule
 ): SharePosterPayload {
   const meta = CURRICULUM_STEP_TOPIC_META[mod.stepNumber] ?? CURRICULUM_OVERVIEW_TOPIC_META;
-  const hook: BilingualText = {
-    en: clampWords(mod.title.en, 9),
-    bm: clampWords(mod.title.bm, 11),
-  };
-  const line: BilingualText = {
-    en: clampWords(mod.newUnderstanding.en, 22),
-    bm: clampWords(mod.newUnderstanding.bm, 26),
-  };
+  const hook: BilingualText = sanitizeBilingual(mod.title);
+  const line: BilingualText = meta.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(mod.newUnderstanding);
   const source: BilingualText = {
     en: `Curriculum Step ${mod.stepNumber} · ${mod.estimatedMinutes} min`,
     bm: `Langkah ${mod.stepNumber} Kurikulum · ${mod.estimatedMinutes} minit`,
@@ -874,10 +963,9 @@ export function buildCurriculumStepPoster(
       `/start/curriculum/step-${mod.stepNumber}`
     ),
     defaultBackdrop: mod.stepNumber === 7 ? 'botanical-olive' : 'courtyard-linen',
-    infographicArtSrc: meta.infographicArtSrc,
-    flagshipPosterSrc: meta.flagshipPosterSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(meta, mod.actionSteps),
+    points: sanitizePoints(meta.points),
     defaultLayout: 'infographic',
   };
 }
@@ -912,10 +1000,9 @@ export function buildAgeCompassOverviewPoster(): SharePosterPayload {
     attribution: source,
     shareCaption: buildShareCaption(hook, line, source, '/compass'),
     defaultBackdrop: 'courtyard-linen',
-    infographicArtSrc: AGE_COMPASS_OVERVIEW_TOPIC_META.infographicArtSrc,
-    flagshipPosterSrc: AGE_COMPASS_OVERVIEW_TOPIC_META.flagshipPosterSrc,
+    ...metaArtProps(AGE_COMPASS_OVERVIEW_TOPIC_META),
     accentWord: ensureAccentMatch(hook, AGE_COMPASS_OVERVIEW_TOPIC_META.accentWord),
-    points: buildMetaPoints(AGE_COMPASS_OVERVIEW_TOPIC_META, []),
+    points: sanitizePoints(AGE_COMPASS_OVERVIEW_TOPIC_META.points),
     defaultLayout: 'infographic',
   };
 }
@@ -923,14 +1010,10 @@ export function buildAgeCompassOverviewPoster(): SharePosterPayload {
 export function buildAgeStagePoster(stage: AgeStageGuide): SharePosterPayload {
   const meta = AGE_STAGE_TOPIC_META[stage.id] ?? AGE_COMPASS_OVERVIEW_TOPIC_META;
   const firstScript = stage.keyScripts[0];
-  const hook: BilingualText = {
-    en: clampWords(stage.title.en, 9),
-    bm: clampWords(stage.title.bm, 11),
-  };
-  const line: BilingualText = {
-    en: clampWords(stage.headline.en, 22),
-    bm: clampWords(stage.headline.bm, 26),
-  };
+  const hook: BilingualText = sanitizeBilingual(stage.title);
+  const line: BilingualText = meta.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(stage.headline);
   const source: BilingualText = {
     en: `Age Compass · ${sanitizeText(stage.ageRange.en)}`,
     bm: `Kompas Usia · ${sanitizeText(stage.ageRange.bm)}`,
@@ -969,14 +1052,13 @@ export function buildAgeStagePoster(stage: AgeStageGuide): SharePosterPayload {
       `/compass/${stage.id}`
     ),
     defaultBackdrop: stage.id === 'teen' ? 'evening-lantern' : 'courtyard-linen',
-    infographicArtSrc: meta.infographicArtSrc,
-    flagshipPosterSrc: meta.flagshipPosterSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(meta, stage.startDoing),
+    points: sanitizePoints(meta.points),
     scriptSwap: firstScript
       ? {
-          insteadOf: clampPoint(firstScript.insteadOf, 18),
-          trySaying: clampPoint(firstScript.trySaying, 22),
+          insteadOf: sanitizeBilingual(firstScript.insteadOf),
+          trySaying: sanitizeBilingual(firstScript.trySaying),
         }
       : undefined,
     defaultLayout: 'infographic',
@@ -1013,10 +1095,9 @@ export function buildConvergenceOverviewPoster(): SharePosterPayload {
     attribution: source,
     shareCaption: buildShareCaption(hook, line, source, '/convergence'),
     defaultBackdrop: 'botanical-olive',
-    infographicArtSrc: CONVERGENCE_OVERVIEW_TOPIC_META.infographicArtSrc,
-    flagshipPosterSrc: CONVERGENCE_OVERVIEW_TOPIC_META.flagshipPosterSrc,
+    ...metaArtProps(CONVERGENCE_OVERVIEW_TOPIC_META),
     accentWord: ensureAccentMatch(hook, CONVERGENCE_OVERVIEW_TOPIC_META.accentWord),
-    points: buildMetaPoints(CONVERGENCE_OVERVIEW_TOPIC_META, []),
+    points: sanitizePoints(CONVERGENCE_OVERVIEW_TOPIC_META.points),
     defaultLayout: 'infographic',
   };
 }
@@ -1027,14 +1108,10 @@ export function buildConvergenceLawPoster(
 ): SharePosterPayload {
   const num = index + 1;
   const meta = CONVERGENCE_LAW_TOPIC_META[law.id] ?? CONVERGENCE_OVERVIEW_TOPIC_META;
-  const hook: BilingualText = {
-    en: clampWords(law.title.en, 9),
-    bm: clampWords(law.title.bm, 11),
-  };
-  const line: BilingualText = {
-    en: clampWords(law.principle.en, 22),
-    bm: clampWords(law.principle.bm, 26),
-  };
+  const hook: BilingualText = sanitizeBilingual(law.title);
+  const line: BilingualText = meta.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(law.principle);
   const source: BilingualText = {
     en: `Convergence Law ${num} of 10 · Nurtura Atlas`,
     bm: `Hukum Pertemuan ${num} daripada 10 · Nurtura Atlas`,
@@ -1067,10 +1144,9 @@ export function buildConvergenceLawPoster(
       `/convergence/${law.id}`
     ),
     defaultBackdrop: 'botanical-olive',
-    infographicArtSrc: meta.infographicArtSrc,
-    flagshipPosterSrc: meta.flagshipPosterSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(meta, [law.dailyHabit]),
+    points: sanitizePoints(meta.points),
     defaultLayout: 'infographic',
   };
 }
@@ -1160,10 +1236,9 @@ export function buildLibraryPillarPoster(
       pillar === 'all' ? '/library' : `/library/${pillar}`
     ),
     defaultBackdrop: cfg.bg,
-    infographicArtSrc: meta.infographicArtSrc,
-    flagshipPosterSrc: meta.flagshipPosterSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(cfg.hook, meta.accentWord),
-    points: buildMetaPoints(meta, []),
+    points: sanitizePoints(meta.points),
     defaultLayout: 'infographic',
   };
 }
@@ -1193,9 +1268,7 @@ export function buildParentsSubpagePoster(
         en: 'Gentle strength anchors both father and mother.',
         bm: 'Kekuatan lembut menjadi sauh ibu dan ayah.',
       },
-      line:
-        guide.fatherhoodPillars[0]?.summary ??
-        guide.motherhoodPillars[0].summary,
+      line: meta.line ?? (guide.fatherhoodPillars[0]?.summary ?? guide.motherhoodPillars[0].summary),
       kicker: { en: 'Parents Hub · Core Pillars', bm: 'Ruang Ibu Bapa · Teras Utama' },
     },
     'co-parenting': {
@@ -1225,7 +1298,7 @@ export function buildParentsSubpagePoster(
               en: 'I yelled because you never listen to me.',
               bm: 'Saya jerit sebab awak tidak pernah dengar cakap.',
             },
-            trySaying: clampPoint(guide.ruptureRepairSteps[2].script, 22),
+            trySaying: sanitizeBilingual(guide.ruptureRepairSteps[2].script),
           }
         : undefined,
     },
@@ -1242,10 +1315,7 @@ export function buildParentsSubpagePoster(
     },
   };
   const cfg = headerMap[subpage];
-  const lineClamped: BilingualText = {
-    en: clampWords(cfg.line.en, 22),
-    bm: clampWords(cfg.line.bm, 26),
-  };
+  const lineSafe: BilingualText = sanitizeBilingual(cfg.line);
   const source: BilingualText = {
     en: `Nurtura Atlas · ${cfg.kicker.en}`,
     bm: `Nurtura Atlas · ${cfg.kicker.bm}`,
@@ -1255,24 +1325,23 @@ export function buildParentsSubpagePoster(
     kind: 'spark',
     kicker: cfg.kicker,
     hook: cfg.hook,
-    line: lineClamped,
+    line: lineSafe,
     artId: 'family-tea-table',
     source,
     headline: cfg.hook,
-    body: lineClamped,
-    heartTakeaway: lineClamped,
+    body: lineSafe,
+    heartTakeaway: lineSafe,
     attribution: source,
     shareCaption: buildShareCaption(
       cfg.hook,
-      lineClamped,
+      lineSafe,
       source,
       subpage === 'all' ? '/parents' : `/parents/${subpage}`
     ),
     defaultBackdrop: 'courtyard-linen',
-    infographicArtSrc: meta.infographicArtSrc,
-    flagshipPosterSrc: meta.flagshipPosterSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(cfg.hook, meta.accentWord),
-    points: buildMetaPoints(meta, []),
+    points: sanitizePoints(meta.points),
     scriptSwap: cfg.swap,
     defaultLayout: 'infographic',
   };
@@ -1285,14 +1354,10 @@ export function buildSingleParentTrackPoster(
     SINGLE_PARENT_TRACK_TOPIC_META[track.id] ??
     SINGLE_PARENT_TRACK_TOPIC_META['solo-village'];
   const firstScript = track.scripts[0];
-  const hook: BilingualText = {
-    en: clampWords(track.title.en, 9),
-    bm: clampWords(track.title.bm, 11),
-  };
-  const line: BilingualText = {
-    en: clampWords(track.subtitle.en, 22),
-    bm: clampWords(track.subtitle.bm, 26),
-  };
+  const hook: BilingualText = sanitizeBilingual(track.title);
+  const line: BilingualText = meta.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(track.subtitle);
   const source: BilingualText = {
     en: 'Nurtura Atlas · Solo Parent Support',
     bm: 'Nurtura Atlas · Sokongan Ibu Bapa Tunggal',
@@ -1325,14 +1390,13 @@ export function buildSingleParentTrackPoster(
       `/parents/single-parent/${track.id}`
     ),
     defaultBackdrop: 'dawn-mist',
-    infographicArtSrc: meta.infographicArtSrc,
-    flagshipPosterSrc: meta.flagshipPosterSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(meta, track.keyPrinciples),
+    points: sanitizePoints(meta.points),
     scriptSwap: firstScript
       ? {
-          insteadOf: clampPoint(firstScript.insteadOf, 18),
-          trySaying: clampPoint(firstScript.trySaying, 22),
+          insteadOf: sanitizeBilingual(firstScript.insteadOf),
+          trySaying: sanitizeBilingual(firstScript.trySaying),
         }
       : undefined,
     defaultLayout: 'infographic',
@@ -1369,10 +1433,9 @@ export function buildSpecialNeedsOverviewPoster(): SharePosterPayload {
     attribution: source,
     shareCaption: buildShareCaption(hook, line, source, '/special-needs'),
     defaultBackdrop: 'botanical-olive',
-    infographicArtSrc: SPECIAL_NEEDS_OVERVIEW_TOPIC_META.infographicArtSrc,
-    flagshipPosterSrc: SPECIAL_NEEDS_OVERVIEW_TOPIC_META.flagshipPosterSrc,
+    ...metaArtProps(SPECIAL_NEEDS_OVERVIEW_TOPIC_META),
     accentWord: ensureAccentMatch(hook, SPECIAL_NEEDS_OVERVIEW_TOPIC_META.accentWord),
-    points: buildMetaPoints(SPECIAL_NEEDS_OVERVIEW_TOPIC_META, []),
+    points: sanitizePoints(SPECIAL_NEEDS_OVERVIEW_TOPIC_META.points),
     defaultLayout: 'infographic',
   };
 }
@@ -1412,10 +1475,9 @@ export function buildMalaysiaPathwayPoster(): SharePosterPayload {
       '/special-needs/malaysia-pathway'
     ),
     defaultBackdrop: 'botanical-olive',
-    infographicArtSrc: MALAYSIA_PATHWAY_TOPIC_META.infographicArtSrc,
-    flagshipPosterSrc: MALAYSIA_PATHWAY_TOPIC_META.flagshipPosterSrc,
+    ...metaArtProps(MALAYSIA_PATHWAY_TOPIC_META),
     accentWord: ensureAccentMatch(hook, MALAYSIA_PATHWAY_TOPIC_META.accentWord),
-    points: buildMetaPoints(MALAYSIA_PATHWAY_TOPIC_META, []),
+    points: sanitizePoints(MALAYSIA_PATHWAY_TOPIC_META.points),
     defaultLayout: 'infographic',
   };
 }
@@ -1424,14 +1486,10 @@ export function buildBrainZonePoster(
   zone: BrainStateZone
 ): SharePosterPayload {
   const meta = BRAIN_ZONE_TOPIC_META[zone.id as StudioBrainZoneId];
-  const hook: BilingualText = {
-    en: clampWords(zone.stateName.en, 9),
-    bm: clampWords(zone.stateName.bm, 11),
-  };
-  const line: BilingualText = {
-    en: clampWords(zone.canReasonLabel.en, 22),
-    bm: clampWords(zone.canReasonLabel.bm, 26),
-  };
+  const hook: BilingualText = sanitizeBilingual(zone.stateName);
+  const line: BilingualText = meta.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(zone.canReasonLabel);
   const source: BilingualText = {
     en: `Studio Brain Lab · ${sanitizeText(zone.brainLabel.en)}`,
     bm: `Makmal Otak · ${sanitizeText(zone.brainLabel.bm)}`,
@@ -1467,13 +1525,12 @@ export function buildBrainZonePoster(
       zone.id === 'storm' || zone.id === 'flipping'
         ? 'evening-lantern'
         : 'courtyard-linen',
-    infographicArtSrc: meta.infographicArtSrc,
-    flagshipPosterSrc: meta.flagshipPosterSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(meta, [zone.canReasonLabel, zone.sunnahParallel]),
+    points: sanitizePoints(meta.points),
     scriptSwap: {
-      insteadOf: clampPoint(zone.insteadOf, 18),
-      trySaying: clampPoint(zone.trySaying, 22),
+      insteadOf: sanitizeBilingual(zone.insteadOf),
+      trySaying: sanitizeBilingual(zone.trySaying),
     },
     defaultLayout: 'infographic',
   };
@@ -1488,14 +1545,10 @@ export function buildScenarioPoster(
   const bestChoice =
     dilemma.choices.find((c) => c.tone === 'safety') ?? dilemma.choices[0];
   const threatChoice = dilemma.choices.find((c) => c.tone === 'threat');
-  const hook: BilingualText = {
-    en: clampWords(dilemma.title.en, 9),
-    bm: clampWords(dilemma.title.bm, 11),
-  };
-  const line: BilingualText = {
-    en: clampWords(bestChoice?.repairScript.words.en ?? dilemma.context.en, 22),
-    bm: clampWords(bestChoice?.repairScript.words.bm ?? dilemma.context.bm, 26),
-  };
+  const hook: BilingualText = sanitizeBilingual(dilemma.title);
+  const line: BilingualText = meta.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(bestChoice?.repairScript.words ?? dilemma.context);
   const source: BilingualText = {
     en: `Studio Scenario · ${sanitizeText(dilemma.stageLabel.en)}`,
     bm: `Senario Studio · ${sanitizeText(dilemma.stageLabel.bm)}`,
@@ -1525,14 +1578,14 @@ export function buildScenarioPoster(
       `/studio/scenario/${dilemma.id}`
     ),
     defaultBackdrop: 'courtyard-linen',
-    infographicArtSrc: meta.infographicArtSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(meta, [dilemma.childSignal]),
+    points: sanitizePoints(meta.points),
     scriptSwap:
       threatChoice && bestChoice
         ? {
-            insteadOf: clampPoint(threatChoice.parentLine, 18),
-            trySaying: clampPoint(bestChoice.parentLine, 22),
+            insteadOf: sanitizeBilingual(threatChoice.parentLine),
+            trySaying: sanitizeBilingual(bestChoice.parentLine),
           }
         : undefined,
     defaultLayout: 'infographic',
@@ -1545,14 +1598,10 @@ export function buildTarbiyahWedgePoster(
   const meta =
     TARBIYAH_TOPIC_META[wedge.id as StudioTarbiyahId] ??
     TARBIYAH_TOPIC_META.iman;
-  const hook: BilingualText = {
-    en: clampWords(wedge.name.en, 9),
-    bm: clampWords(wedge.name.bm, 11),
-  };
-  const line: BilingualText = {
-    en: clampWords(wedge.essence.en, 22),
-    bm: clampWords(wedge.essence.bm, 26),
-  };
+  const hook: BilingualText = sanitizeBilingual(wedge.name);
+  const line: BilingualText = meta.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(wedge.essence);
   const source: BilingualText = {
     en: 'Nurtura Atlas · 7 Pillars of Tarbiyah',
     bm: 'Nurtura Atlas · 7 Teras Tarbiyah Ulwan',
@@ -1586,10 +1635,9 @@ export function buildTarbiyahWedgePoster(
       `/studio/tarbiyah/${wedge.id}`
     ),
     defaultBackdrop: 'botanical-olive',
-    infographicArtSrc: meta.infographicArtSrc,
-    flagshipPosterSrc: meta.flagshipPosterSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(meta, [wedge.propheticAnchor, wedge.scienceParallel]),
+    points: sanitizePoints(meta.points),
     defaultLayout: 'infographic',
   };
 }
@@ -1597,21 +1645,33 @@ export function buildTarbiyahWedgePoster(
 export function buildScriptTranslatorPoster(
   item: ScriptTranslationItem
 ): SharePosterPayload {
-  const meta =
-    TRANSLATOR_CATEGORY_TOPIC_META[item.category] ??
-    TRANSLATOR_CATEGORY_TOPIC_META.all;
-  const hook: BilingualText = {
-    en: 'Trade reactive words for calm safety.',
-    bm: 'Tukar ayat reaktif kepada rasa selamat.',
-  };
-  const line: BilingualText = {
-    en: clampWords(item.calmScript.en, 22),
-    bm: clampWords(item.calmScript.bm, 26),
-  };
+  const meta = TRANSLATOR_ITEM_META[item.id];
+  const hook: BilingualText = meta?.hook
+    ? sanitizeBilingual(meta.hook)
+    : {
+        en: 'Trade reactive words for calm safety.',
+        bm: 'Tukar ayat reaktif kepada rasa selamat.',
+      };
+  const line: BilingualText = meta?.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(item.calmScript);
   const source: BilingualText = {
     en: `Script Translator · ${sanitizeText(item.ageLabel.en)}`,
     bm: `Penterjemah Skrip · ${sanitizeText(item.ageLabel.bm)}`,
   };
+  const points: BilingualText[] = meta?.points
+    ? sanitizePoints(meta.points)
+    : [
+        clampPoint(item.whatChildHears, 16),
+        clampPoint(item.reframeExplanation, 16),
+        clampPoint(item.calmScript, 16),
+      ];
+  const scriptSwap = meta?.scriptSwap
+    ? sanitizeSwap(meta.scriptSwap)
+    : {
+        insteadOf: sanitizeBilingual(item.reactivePhrase),
+        trySaying: sanitizeBilingual(item.calmScript),
+      };
   return {
     id: `translator-${item.id}`,
     kind: 'script',
@@ -1637,17 +1697,10 @@ export function buildScriptTranslatorPoster(
       `/studio/translator/${item.category}`
     ),
     defaultBackdrop: 'courtyard-linen',
-    infographicArtSrc: meta.infographicArtSrc,
-    accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: [
-      clampPoint(item.whatChildHears, 16),
-      clampPoint(item.reframeExplanation, 16),
-      clampPoint(item.calmScript, 16),
-    ],
-    scriptSwap: {
-      insteadOf: clampPoint(item.reactivePhrase, 18),
-      trySaying: clampPoint(item.calmScript, 22),
-    },
+    ...artPairProps(getTranslatorItemArtPair(item.id)),
+    accentWord: ensureAccentMatch(hook, meta?.accentWord),
+    points,
+    scriptSwap,
     defaultLayout: 'script-swap',
   };
 }
@@ -1666,13 +1719,12 @@ export function buildTranslatorCategoryPoster(
     teens: { en: 'Keep dignity high when stakes rise.', bm: 'Jaga maruah remaja ketika isu berat.' },
   };
   const hook = titles[category];
-  const line: BilingualText = {
-    en: meta.points[0].en,
-    bm: meta.points[0].bm,
-  };
+  const line: BilingualText = meta.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(meta.points[0]);
   const source: BilingualText = {
-    en: `Nurtura Atlas · Script Translator`,
-    bm: `Nurtura Atlas · Penterjemah Skrip`,
+    en: 'Nurtura Atlas · Script Translator',
+    bm: 'Nurtura Atlas · Penterjemah Skrip',
   };
   return {
     id: `translator-cat-${category}`,
@@ -1696,9 +1748,9 @@ export function buildTranslatorCategoryPoster(
       category === 'all' ? '/studio/translator' : `/studio/translator/${category}`
     ),
     defaultBackdrop: 'courtyard-linen',
-    infographicArtSrc: meta.infographicArtSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(meta, []),
+    points: sanitizePoints(meta.points),
     defaultLayout: 'infographic',
   };
 }
@@ -1760,9 +1812,9 @@ export function buildNeuroSubviewPoster(
       `/studio/neurobiology/${subview}`
     ),
     defaultBackdrop: cfg.bg,
-    infographicArtSrc: meta.infographicArtSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(cfg.hook, meta.accentWord),
-    points: buildMetaPoints(meta, []),
+    points: sanitizePoints(meta.points),
     defaultLayout: 'infographic',
   };
 }
@@ -1770,15 +1822,13 @@ export function buildNeuroSubviewPoster(
 export function buildLovePathwayPoster(
   pathway: LovePathwayComparison
 ): SharePosterPayload {
-  const meta = NEURO_SUBVIEW_TOPIC_META.love;
-  const hook: BilingualText = {
-    en: clampWords(pathway.title.en, 9),
-    bm: clampWords(pathway.title.bm, 11),
-  };
-  const line: BilingualText = {
-    en: clampWords(pathway.subtitle.en, 22),
-    bm: clampWords(pathway.subtitle.bm, 26),
-  };
+  const meta = LOVE_PATHWAY_META[pathway.id];
+  const hook: BilingualText = meta?.hook
+    ? sanitizeBilingual(meta.hook)
+    : sanitizeBilingual(pathway.title);
+  const line: BilingualText = meta?.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(pathway.subtitle);
   const source: BilingualText = {
     en: 'Nurtura Atlas · Biology of Love',
     bm: 'Nurtura Atlas · Biologi Cinta',
@@ -1808,9 +1858,11 @@ export function buildLovePathwayPoster(
       '/studio/neurobiology/love'
     ),
     defaultBackdrop: 'evening-lantern',
-    infographicArtSrc: meta.infographicArtSrc,
-    accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(undefined, pathway.protectiveGuidance),
+    ...artPairProps(getLovePathwayArtPair(pathway.id)),
+    accentWord: ensureAccentMatch(hook, meta?.accentWord),
+    points: meta?.points
+      ? sanitizePoints(meta.points)
+      : buildMetaPoints(undefined, pathway.protectiveGuidance),
     defaultLayout: 'infographic',
   };
 }
@@ -1818,19 +1870,23 @@ export function buildLovePathwayPoster(
 export function buildSexEdStagePoster(
   stage: SexEdStageGuide
 ): SharePosterPayload {
-  const meta = NEURO_SUBVIEW_TOPIC_META.sexed;
-  const hook: BilingualText = {
-    en: clampWords(stage.title.en, 9),
-    bm: clampWords(stage.title.bm, 11),
-  };
-  const line: BilingualText = {
-    en: clampWords(stage.coreTheme.en, 22),
-    bm: clampWords(stage.coreTheme.bm, 26),
-  };
+  const meta = SEX_ED_STAGE_META[stage.id];
+  const hook: BilingualText = meta?.hook
+    ? sanitizeBilingual(meta.hook)
+    : sanitizeBilingual(stage.title);
+  const line: BilingualText = meta?.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(stage.coreTheme);
   const source: BilingualText = {
     en: `Modesty & Safety · ${sanitizeText(stage.ageRange.en)}`,
     bm: `Maruah & Haya · ${sanitizeText(stage.ageRange.bm)}`,
   };
+  const scriptSwap = meta?.scriptSwap
+    ? sanitizeSwap(meta.scriptSwap)
+    : {
+        insteadOf: sanitizeBilingual(stage.parentScript.insteadOf),
+        trySaying: sanitizeBilingual(stage.parentScript.trySaying),
+      };
   return {
     id: `sexed-${stage.id}`,
     kind: 'script',
@@ -1856,13 +1912,12 @@ export function buildSexEdStagePoster(
       '/studio/neurobiology/sexed'
     ),
     defaultBackdrop: 'botanical-olive',
-    infographicArtSrc: topicArt(`stage-${stage.id}`),
-    accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(undefined, stage.whatToTeach.map((t) => ({ en: concisePoint(t.en, 24), bm: concisePoint(t.bm, 24) }))),
-    scriptSwap: {
-      insteadOf: clampPoint(stage.parentScript.insteadOf, 18),
-      trySaying: clampPoint(stage.parentScript.trySaying, 22),
-    },
+    ...artPairProps(getSexEdStageArtPair(stage.id)),
+    accentWord: ensureAccentMatch(hook, meta?.accentWord),
+    points: meta?.points
+      ? sanitizePoints(meta.points)
+      : buildMetaPoints(undefined, stage.whatToTeach),
+    scriptSwap,
     defaultLayout: 'infographic',
   };
 }
@@ -1870,15 +1925,16 @@ export function buildSexEdStagePoster(
 export function buildThinkerPoster(
   thinker: NeurobiologyThinker
 ): SharePosterPayload {
-  const meta = NEURO_SUBVIEW_TOPIC_META.pioneers;
-  const hook: BilingualText = {
-    en: clampWords(`${thinker.name}: ${thinker.field.en}`, 9),
-    bm: clampWords(`${thinker.name}: ${thinker.field.bm}`, 11),
-  };
-  const line: BilingualText = {
-    en: clampWords(thinker.coreDiscovery.en, 22),
-    bm: clampWords(thinker.coreDiscovery.bm, 26),
-  };
+  const meta = THINKER_META[thinker.id];
+  const hook: BilingualText = meta?.hook
+    ? sanitizeBilingual(meta.hook)
+    : sanitizeBilingual({
+        en: `${thinker.name}: ${thinker.field.en}`,
+        bm: `${thinker.name}: ${thinker.field.bm}`,
+      });
+  const line: BilingualText = meta?.line
+    ? sanitizeBilingual(meta.line)
+    : sanitizeBilingual(thinker.coreDiscovery);
   const source: BilingualText = {
     en: sanitizeText(thinker.landmarkWork),
     bm: sanitizeText(thinker.landmarkWork),
@@ -1911,13 +1967,15 @@ export function buildThinkerPoster(
       '/studio/neurobiology/pioneers'
     ),
     defaultBackdrop: 'courtyard-linen',
-    infographicArtSrc: meta.infographicArtSrc,
-    accentWord: pickAccentPhrase(hook),
-    points: [
-      clampPoint(thinker.coreDiscovery, 17),
-      clampPoint(thinker.forParentsInConflict, 17),
-      clampPoint(thinker.forUnderstandingChildren, 17),
-    ],
+    ...artPairProps(getThinkerArtPair(thinker.id)),
+    accentWord: ensureAccentMatch(hook, meta?.accentWord),
+    points: meta?.points
+      ? sanitizePoints(meta.points)
+      : [
+          clampPoint(thinker.coreDiscovery, 17),
+          clampPoint(thinker.forParentsInConflict, 17),
+          clampPoint(thinker.forUnderstandingChildren, 17),
+        ],
     defaultLayout: 'infographic',
   };
 }
@@ -1964,9 +2022,9 @@ export function buildResetPoster(subView: ResetSubView): SharePosterPayload {
       subView === 'soundscape' ? '/studio/reset/soundscape' : '/studio/reset'
     ),
     defaultBackdrop: 'dawn-mist',
-    infographicArtSrc: meta.infographicArtSrc,
+    ...metaArtProps(meta),
     accentWord: ensureAccentMatch(hook, meta.accentWord),
-    points: buildMetaPoints(meta, []),
+    points: sanitizePoints(meta.points),
     defaultLayout: 'infographic',
   };
 }

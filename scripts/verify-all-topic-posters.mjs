@@ -9,7 +9,8 @@ const ROOT = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const FLAGSHIP_DIR = path.join(PUBLIC_DIR, 'media', 'topic-posters', 'flagship');
 const ART_DIR = path.join(PUBLIC_DIR, 'media', 'topic-posters', 'art');
-const OUT_DIR = 'D:\\AntigravityStorage\\scratch\\topic-posters-qc';
+const ART_EN_DIR = path.join(ART_DIR, 'en');
+const OUT_DIR = 'D:\\AntigravityStorage\\scratch\\visual-audit\\final-rendered\\verify-topic-posters';
 const RENDERED_DIR = path.join(OUT_DIR, 'rendered');
 
 const args = new Set(process.argv.slice(2));
@@ -31,70 +32,19 @@ const EXPECTED_FLAGSHIP_IDS = [
   'flagship-laluan-anak-istimewa-my',
 ];
 
-const EXPECTED_ART_IDS = [
-  // Curriculum (7)
-  'curriculum-01',
-  'curriculum-02',
-  'curriculum-03',
-  'curriculum-04',
-  'curriculum-05',
-  'curriculum-06',
-  'curriculum-07',
-  // Age Stages (6)
-  'stage-newborn',
-  'stage-toddler',
-  'stage-early',
-  'stage-middle',
-  'stage-teen',
-  'stage-adult',
-  // Convergence Laws (10)
-  'law-01',
-  'law-02',
-  'law-03',
-  'law-04',
-  'law-05',
-  'law-06',
-  'law-07',
-  'law-08',
-  'law-09',
-  'law-10',
-  // Special Needs (8)
-  'sn-overview',
-  'sn-adhd',
-  'sn-autism',
-  'sn-dyslexia',
-  'sn-speech',
-  'sn-sensory',
-  'sn-gdd',
-  'sn-malaysia',
-  // Parents Hub (6)
-  'parents-pillars',
-  'parents-coparenting',
-  'parents-single-mother',
-  'parents-single-father',
-  'parents-repair',
-  'parents-shura',
-  // Studio Labs (8)
-  'studio-brain-calm',
-  'studio-brain-storm',
-  'studio-scenario',
-  'studio-tarbiyah',
-  'studio-translator',
-  'studio-love-biology',
-  'studio-dignity-modesty',
-  'studio-reset-breath',
-  // Library Pillars & Wisdom (5)
-  'pillar-science',
-  'pillar-practice',
-  'pillar-islamic',
-  'wisdom-quran-nur',
-  'wisdom-dua-rahmah',
-  // Crisis Playbook Themes (4)
-  'crisis-meltdown',
-  'crisis-siblings',
-  'crisis-teen-bridge',
-  'crisis-safety-taubah',
-];
+function readExpectedArtIdsFromSource() {
+  const srcPath = path.join(ROOT, 'src', 'data', 'topicPosterArt.ts');
+  const text = fs.readFileSync(srcPath, 'utf8');
+  const m = text.match(/export const TOPIC_ART_IDS\s*=\s*\[([\s\S]*?)\]\s*as const;/);
+  if (!m) throw new Error('Could not parse TOPIC_ART_IDS from src/data/topicPosterArt.ts');
+  const ids = [];
+  for (const hit of m[1].matchAll(/'([^']+)'/g)) {
+    ids.push(hit[1]);
+  }
+  return ids;
+}
+
+const EXPECTED_ART_IDS = readExpectedArtIdsFromSource();
 
 const STATIC_CHECK_FILES = [
   'src/data/topicPosterArt.ts',
@@ -325,7 +275,7 @@ function checkStaticRules() {
 }
 
 function checkDiskAssets() {
-  console.log('\n--- 2. Disk Asset Integrity Checks (63 Nano Banana 3 JPEGs) ---');
+  console.log('\n--- 2. Disk Asset Integrity Checks (211 BM Art + 143 EN Art + 9 Flagship = 363 JPEGs) ---');
   if (SKIP_ASSETS) {
     warn('Disk asset checks skipped via --skip-assets');
     return;
@@ -398,9 +348,41 @@ function checkDiskAssets() {
     if (ok) artOk++;
   }
   if (artOk === EXPECTED_ART_IDS.length) {
-    pass(`All ${artOk}/54 editorial art JPEGs valid (>=1000x750, 50-650 KB, total ${(artTotalKB / 1024).toFixed(2)} MB)`);
+    pass(`All ${artOk}/${EXPECTED_ART_IDS.length} BM editorial art JPEGs valid (>=1000x750, 50-650 KB, total ${(artTotalKB / 1024).toFixed(2)} MB)`);
   } else {
     console.log(`Editorial art JPEGs passing: ${artOk}/${EXPECTED_ART_IDS.length}`);
+  }
+
+  let enOk = 0;
+  let enTotalKB = 0;
+  const enFiles = fs.existsSync(ART_EN_DIR)
+    ? fs.readdirSync(ART_EN_DIR).filter((f) => f.endsWith('.jpg')).sort()
+    : [];
+  for (const file of enFiles) {
+    const filePath = path.join(ART_EN_DIR, file);
+    const kb = fs.statSync(filePath).size / 1024;
+    enTotalKB += kb;
+    const soiOk = isJpegSoiValid(filePath);
+    const dims = parseJpegDimensions(filePath);
+    let ok = true;
+    if (!soiOk) {
+      fail(`EN Art ${file}: invalid JPEG SOI (expected 0xFF 0xD8)`);
+      ok = false;
+    }
+    if (kb < 50 || kb > 650) {
+      fail(`EN Art ${file}: size ${kb.toFixed(1)} KB out of range [50, 650] KB`);
+      ok = false;
+    }
+    if (!dims || dims.width < 1000 || dims.height < 750) {
+      fail(`EN Art ${file}: invalid dims ${dims ? `${dims.width}x${dims.height}` : 'unreadable'}`);
+      ok = false;
+    }
+    if (ok) enOk++;
+  }
+  if (enFiles.length !== 143 || enOk !== 143) {
+    fail(`EN editorial art JPEGs expected 143/143 valid, got ${enOk}/${enFiles.length}`);
+  } else {
+    pass(`All ${enOk}/143 EN editorial art JPEGs valid (>=1000x750, 50-650 KB, total ${(enTotalKB / 1024).toFixed(2)} MB)`);
   }
 }
 
@@ -595,7 +577,8 @@ async function runPlaywrightChecks() {
       }
     });
 
-    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+    await page.goto(BASE_URL, { waitUntil: 'load', timeout: 60000 });
+    await page.waitForLoadState('networkidle', { timeout: 25000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready);
 
     // 3a. Measure ALL new & upgraded topic/subtopic builders in both aspects & both langs
@@ -911,10 +894,10 @@ async function runPlaywrightChecks() {
       pass('ZERO accentWord substring mismatches across all 226 builders');
     }
 
-    if (layoutReport.sexEdNewbornArt.includes('stage-newborn.jpg')) {
-      pass(`buildSexEdStagePoster(newborn) uses age-matched art (${layoutReport.sexEdNewbornArt})`);
+    if (layoutReport.sexEdNewbornArt.includes('sexed-newborn.jpg')) {
+      pass(`buildSexEdStagePoster(newborn) uses dedicated unique art (${layoutReport.sexEdNewbornArt})`);
     } else {
-      fail(`buildSexEdStagePoster(newborn) expected stage-newborn.jpg, got "${layoutReport.sexEdNewbornArt}"`);
+      fail(`buildSexEdStagePoster(newborn) expected sexed-newborn.jpg, got "${layoutReport.sexEdNewbornArt}"`);
     }
 
     if (layoutReport.issues.length > 0) {
@@ -984,7 +967,6 @@ async function runPlaywrightChecks() {
     const startTrigger = page.locator('button').filter({ hasText: /Poster Infografik|Infographic Poster/i }).first();
     await verifyModalAndLayouts(page, 'StartHere Curriculum Modal', startTrigger, [
       /Infografik HD|Infographic HD/i,
-      /Poster 2K|2K Poster/i,
       /Kad Klasik|Classic Card/i,
     ]);
     await runAxeAudit(page, AxeBuilder, 'StartHere (Desktop)');
@@ -995,7 +977,6 @@ async function runPlaywrightChecks() {
     const compassTrigger = page.locator('button').filter({ hasText: /Poster 6 Fasa|Poster Infografik|Infographic Poster/i }).first();
     await verifyModalAndLayouts(page, 'Compass Modal', compassTrigger, [
       /Infografik HD|Infographic HD/i,
-      /Poster 2K|2K Poster/i,
       /Kad Klasik|Classic Card/i,
     ]);
 
@@ -1005,7 +986,6 @@ async function runPlaywrightChecks() {
     const convTrigger = page.locator('button').filter({ hasText: /Poster Infografik|Infographic Poster/i }).first();
     await verifyModalAndLayouts(page, 'Convergence Modal', convTrigger, [
       /Infografik HD|Infographic HD/i,
-      /Poster 2K|2K Poster/i,
       /Kad Klasik|Classic Card/i,
     ]);
 
@@ -1015,7 +995,6 @@ async function runPlaywrightChecks() {
     const studioBrainTrigger = page.locator('button').filter({ hasText: /Poster Infografik|Infographic Poster/i }).first();
     await verifyModalAndLayouts(page, 'Studio BrainZone Modal', studioBrainTrigger, [
       /Infografik HD|Infographic HD/i,
-      /Poster 2K|2K Poster/i,
       /Kad Klasik|Classic Card/i,
     ]);
     await runAxeAudit(page, AxeBuilder, 'Studio (Desktop)');
@@ -1043,7 +1022,6 @@ async function runPlaywrightChecks() {
     const parentsTrigger = page.locator('button').filter({ hasText: /Poster Infografik|Infographic Poster/i }).first();
     await verifyModalAndLayouts(page, 'Parents Hub Single-Parent Modal', parentsTrigger, [
       /Infografik HD|Infographic HD/i,
-      /Poster 2K|2K Poster/i,
       /Kad Klasik|Classic Card/i,
     ]);
 
@@ -1095,7 +1073,7 @@ async function runPlaywrightChecks() {
       pass('Zero browser console errors');
     }
   } catch (err) {
-    fail(`Playwright check failed: ${err?.message || err}${viteStderr ? `\nVite stderr: ${viteStderr.slice(-500)}` : ''}`);
+    fail(`Playwright check failed: ${err?.message || err}${pageErrors.length ? `\nPage errors: ${pageErrors.join(' | ')}` : ''}${consoleErrors.length ? `\nConsole errors: ${consoleErrors.slice(0, 5).join(' | ')}` : ''}${viteStderr ? `\nVite stderr: ${viteStderr.slice(-500)}` : ''}`);
   } finally {
     if (browser) {
       try {

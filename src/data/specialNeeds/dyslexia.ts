@@ -23,7 +23,7 @@ export const DYSLEXIA_GUIDE: SpecialNeedsConditionGuide = {
     bm: 'Laluan membaca berbeza, minda tetap cerah dan utuh',
   },
   posterLine: {
-    en: 'Letters dance when wiring differs. Touch, rhythm, patience, and mercy unlock reading without shame.',
+    en: 'Letters dance when wiring differs. Touch, rhythm, patience, and mercy open reading without shame.',
     bm: 'Huruf terasa menari apabila pendawaian otak berbeza. Sentuhan, irama, sabar, dan rahmah membuka pintu membaca tanpa rasa malu.',
   },
   posterArtId: 'quran-rehal-light',

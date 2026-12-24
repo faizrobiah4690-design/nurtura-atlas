@@ -13,7 +13,7 @@ import type { BookEntry, FamilyProfile, Lang } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
 import { startAmbient, stopAmbient } from '../audio/soundEngine';
 import { buildBookPoster, type SharePosterPayload } from '../data/sharePosterCopy';
-import { EDITORIAL_PHOTOS } from '../data/mediaCatalog';
+import { topicArtPair, type TopicArtId } from '../data/topicPosterArt';
 import { AGE_STAGE_LABELS, UI_COPY, t } from '../data/uiCopy';
 import { BOOK_VIDEOS } from '../data/videos/bookVideos';
 import { CuratedVideoSection } from './CuratedVideoSection';
@@ -133,7 +133,14 @@ export function BookDossierView({
   };
 
   const pillarColor = getPillarColorVar(book.pillar);
-  const bannerPhoto = EDITORIAL_PHOTOS[book.pillar];
+  const bookArtId = `book-${String(book.number).padStart(2, '0')}` as TopicArtId;
+  const bookPlatePair = topicArtPair(bookArtId);
+  const bookPlateSrc =
+    lang === 'en' && bookPlatePair.en ? bookPlatePair.en : bookPlatePair.bm;
+  const bookPlateAlt =
+    lang === 'bm'
+      ? `Ilustrasi plat buku #${book.number}: ${book.malayTitle ?? book.title}`
+      : `Archival bookplate illustration for Book #${book.number}: ${book.title}`;
   const isQuickMode = profile.learningStyle === 'quick';
   const ummiFirst = profile.role === 'ummi' || profile.role === 'single-mother';
 
@@ -429,13 +436,16 @@ export function BookDossierView({
       </div>
 
       {!focusMode && (
-        <div className="mt-6 overflow-hidden rounded-lg border border-[var(--border-hairline)]">
-          <img
-            src={bannerPhoto.src}
-            alt={t(bannerPhoto.alt, lang)}
-            className="h-44 w-full object-cover sm:h-56"
-          />
-        </div>
+        <figure className="mt-6 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recess)] p-3 sm:p-4">
+          <div className="mx-auto flex max-w-2xl items-center justify-center overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-2 sm:p-3">
+            <img
+              src={bookPlateSrc}
+              alt={bookPlateAlt}
+              className="max-h-72 w-full object-contain sm:max-h-80"
+              loading="eager"
+            />
+          </div>
+        </figure>
       )}
 
       <header
