@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Volume2 } from 'lucide-react';
+import { BookOpen, Share2, Volume2 } from 'lucide-react';
 import type { AgeStageId, Lang } from '../../types/parenting';
 import type { AudioTrack } from '../../audio/speechEngine';
 import type { StudioTarbiyahId } from '../../data/videos/studioScenarioTarbiyahVideos';
@@ -8,6 +8,10 @@ import {
   TARBIYAH_WEDGES,
   buildTarbiyahWedgeAudioTrack,
 } from '../../data/interactiveLabs';
+import {
+  buildTarbiyahWedgePoster,
+  type SharePosterPayload,
+} from '../../data/sharePosterCopy';
 
 const STAGE_IDS: AgeStageId[] = [
   'newborn',
@@ -55,6 +59,7 @@ export function TarbiyahWheelLab({
   onWedgeChange,
   onOpenBook,
   onPlayAudio,
+  onSharePoster,
 }: {
   lang: Lang;
   activeChildStage?: AgeStageId;
@@ -62,6 +67,7 @@ export function TarbiyahWheelLab({
   onWedgeChange?: (id: StudioTarbiyahId) => void;
   onOpenBook: (n: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
+  onSharePoster?: (payload: SharePosterPayload) => void;
 }) {
   const [internalSelectedId, setInternalSelectedId] = useState<StudioTarbiyahId>(
     controlledWedgeId ?? TARBIYAH_WEDGES[0].id
@@ -115,14 +121,31 @@ export function TarbiyahWheelLab({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onPlayAudio(buildTarbiyahWedgeAudioTrack(activeWedge, stage))}
-          className="inline-flex items-center gap-2 rounded-md bg-[var(--pillar-islamic)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]"
-        >
-          <Volume2 className="h-4 w-4" aria-hidden="true" />
-          <span>{lang === 'bm' ? 'Dengar Teras Ini' : 'Listen to Pillar'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {onSharePoster && (
+            <button
+              type="button"
+              onClick={() => onSharePoster(buildTarbiyahWedgePoster(activeWedge))}
+              aria-label={
+                lang === 'bm'
+                  ? `Poster Infografik: ${activeWedge.name.bm}`
+                  : `Infographic Poster: ${activeWedge.name.en}`
+              }
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--pillar-islamic)]"
+            >
+              <Share2 className="h-4 w-4 text-[var(--pillar-islamic)]" aria-hidden="true" />
+              <span>{lang === 'bm' ? 'Poster Infografik' : 'Infographic Poster'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onPlayAudio(buildTarbiyahWedgeAudioTrack(activeWedge, stage))}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--pillar-islamic)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]"
+          >
+            <Volume2 className="h-4 w-4" aria-hidden="true" />
+            <span>{lang === 'bm' ? 'Dengar Teras Ini' : 'Listen to Pillar'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">

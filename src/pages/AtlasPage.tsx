@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Download,
   Headphones,
+  Share2,
   SlidersHorizontal,
 } from 'lucide-react';
 import type {
@@ -20,7 +22,14 @@ import type { AtlasTab, ParsedRoute } from '../utils/router';
 import { getRecommendedBooks, getRecommendedPlaybooks } from '../hooks/useFamilyProfile';
 import type { LearningMomentumState } from '../hooks/useLearningMomentum';
 import { useLocalStorageState } from '../hooks/usePersistentState';
-import type { SharePosterPayload } from '../data/sharePosterCopy';
+import {
+  buildFlagshipTopicPosterPayload,
+  type SharePosterPayload,
+} from '../data/sharePosterCopy';
+import {
+  getAllFlagshipPosters,
+  type FlagshipPosterSection,
+} from '../data/topicPosterArt';
 import { CURRICULUM_MODULES } from '../data/curriculum';
 import { BROLL_VIDEOS } from '../data/mediaCatalog';
 import { ATLAS_SUBPAGE_VIDEOS } from '../data/videos/pageSubpageVideos';
@@ -164,6 +173,9 @@ export function AtlasPage({
   onPlayAudio: (track: AudioTrack) => void;
 }) {
   const [internalTab, setInternalTab] = useState<AtlasTab>('overview');
+  const [flagshipFilter, setFlagshipFilter] = useState<
+    'all' | 'curriculum-age' | 'studio-crisis' | 'family-special' | 'quick-guide'
+  >('all');
   const activeTab = controlledTab ?? internalTab;
   const handleSelectTab = (tab: AtlasTab) => {
     if (controlledTab === undefined) {
@@ -171,6 +183,22 @@ export function AtlasPage({
     }
     onTabChange?.(tab);
   };
+
+  const allFlagshipPosters = useMemo(() => getAllFlagshipPosters(), []);
+  const filteredFlagshipPosters = useMemo(() => {
+    if (flagshipFilter === 'all') return allFlagshipPosters;
+    const sectionMap: Record<
+      Exclude<typeof flagshipFilter, 'all'>,
+      FlagshipPosterSection[]
+    > = {
+      'curriculum-age': ['start', 'compass', 'convergence'],
+      'studio-crisis': ['studio', 'playbooks'],
+      'family-special': ['library', 'abi-ummi', 'special-needs'],
+      'quick-guide': ['quick-guide'],
+    };
+    const allowed = sectionMap[flagshipFilter];
+    return allFlagshipPosters.filter((poster) => allowed.includes(poster.section));
+  }, [allFlagshipPosters, flagshipFilter]);
 
   const booksByNumber = useMemo(() => {
     const map = new Map<number, BookEntry>();
@@ -835,6 +863,141 @@ export function AtlasPage({
                 >
                   {t(habit.title, lang)}
                 </button>
+              ))}
+            </div>
+          </section>
+
+          <section
+            data-atlas-flagship-gallery
+            className="mt-12 border-t border-[var(--border-hairline)] pt-10"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl min-w-0">
+                <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
+                  {t(UI_COPY.flagshipGallery.heading, lang)}
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                  {t(UI_COPY.flagshipGallery.subtitle, lang)}
+                </p>
+              </div>
+              <p className="text-sm font-medium text-[var(--ink-muted)] tabular-nums">
+                {filteredFlagshipPosters.length}{' '}
+                {t(UI_COPY.flagshipGallery.countUnit, lang)}
+              </p>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label={t(UI_COPY.flagshipGallery.heading, lang)}
+              className="mt-5 flex flex-wrap gap-2"
+            >
+              {(
+                [
+                  {
+                    id: 'all' as const,
+                    label: t(UI_COPY.flagshipGallery.filterAll, lang),
+                  },
+                  {
+                    id: 'curriculum-age' as const,
+                    label: t(UI_COPY.flagshipGallery.filterCurriculum, lang),
+                  },
+                  {
+                    id: 'studio-crisis' as const,
+                    label: t(UI_COPY.flagshipGallery.filterStudio, lang),
+                  },
+                  {
+                    id: 'family-special' as const,
+                    label: t(UI_COPY.flagshipGallery.filterFamily, lang),
+                  },
+                  {
+                    id: 'quick-guide' as const,
+                    label: t(UI_COPY.flagshipGallery.filterQuickGuide, lang),
+                  },
+                ] as const
+              ).map((tab) => {
+                const selected = flagshipFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setFlagshipFilter(tab.id)}
+                    className={`min-h-[44px] rounded-md border px-3.5 py-2 text-sm font-medium ${
+                      selected
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] font-semibold text-[var(--ink-primary)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredFlagshipPosters.map((poster) => (
+                <article
+                  key={poster.id}
+                  className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)]"
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSharePoster(buildFlagshipTopicPosterPayload(poster))
+                    }
+                    className="group block w-full overflow-hidden bg-[var(--bg-recess)] text-left"
+                    aria-label={`${t(UI_COPY.flagshipGallery.openPoster, lang)}: ${t(poster.title, lang)}`}
+                  >
+                    <img
+                      src={poster.imageSrc}
+                      alt={t(poster.imageAlt, lang)}
+                      loading="lazy"
+                      className="aspect-[4/5] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  </button>
+                  <div className="flex flex-1 flex-col justify-between gap-4 p-4">
+                    <div className="min-w-0">
+                      <h3 className="font-display text-lg font-semibold leading-snug text-[var(--ink-primary)]">
+                        {t(poster.title, lang)}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                        {t(poster.subtitle, lang)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSharePoster(buildFlagshipTopicPosterPayload(poster))
+                        }
+                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3 py-2 text-xs font-semibold text-[var(--on-accent)] hover:opacity-90"
+                      >
+                        <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t(UI_COPY.flagshipGallery.openPoster, lang)}</span>
+                      </button>
+                      <a
+                        href={poster.imageSrc}
+                        download={`${poster.id}.jpg`}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                        aria-label={`${t(UI_COPY.flagshipGallery.downloadPoster, lang)}: ${t(poster.title, lang)}`}
+                      >
+                        <Download className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+                        <span>{t(UI_COPY.flagshipGallery.downloadPoster, lang)}</span>
+                      </a>
+                      {onOpenRoute && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenRoute(poster.targetRoute)}
+                          className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                          aria-label={`${t(UI_COPY.flagshipGallery.openTopic, lang)}: ${t(poster.title, lang)}`}
+                        >
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </article>
               ))}
             </div>
           </section>

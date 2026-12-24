@@ -7,6 +7,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Share2,
   Trees,
   Volume2,
   VolumeX,
@@ -14,6 +15,10 @@ import {
 } from 'lucide-react';
 import type { BilingualText, Lang } from '../types/parenting';
 import type { ResetSubView } from '../utils/router';
+import {
+  buildResetPoster,
+  type SharePosterPayload,
+} from '../data/sharePosterCopy';
 import {
   getAmbientState,
   playBreathChime,
@@ -78,11 +83,13 @@ export function BreathingResetWidget({
   compact = false,
   subView: controlledSubView,
   onSubViewChange,
+  onSharePoster,
 }: {
   lang: Lang;
   compact?: boolean;
   subView?: ResetSubView;
   onSubViewChange?: (sv: ResetSubView) => void;
+  onSharePoster?: (payload: SharePosterPayload) => void;
 }) {
   const [internalSubView, setInternalSubView] = useState<ResetSubView>(
     controlledSubView ?? 'breath'
@@ -208,31 +215,52 @@ export function BreathingResetWidget({
   return (
     <div className="space-y-4">
       {!compact && (
-        <div
-          role="group"
-          aria-label={
-            lang === 'bm' ? 'Pilihan paparan alat tenang' : 'Reset tool view options'
-          }
-          className="flex flex-wrap gap-2"
-        >
-          {subViewTabs.map((tab) => {
-            const selected = activeSubView === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => handleSelectSubView(tab.id)}
-                className={`min-h-[44px] rounded-md border px-3.5 py-2 text-sm font-medium ${
-                  selected
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)] font-semibold'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                {tab.label[lang]}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            role="group"
+            aria-label={
+              lang === 'bm' ? 'Pilihan paparan alat tenang' : 'Reset tool view options'
+            }
+            className="flex flex-wrap gap-2"
+          >
+            {subViewTabs.map((tab) => {
+              const selected = activeSubView === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => handleSelectSubView(tab.id)}
+                  className={`min-h-[44px] rounded-md border px-3.5 py-2 text-sm font-medium ${
+                    selected
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)] font-semibold'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {tab.label[lang]}
+                </button>
+              );
+            })}
+          </div>
+          {onSharePoster && (
+            <button
+              type="button"
+              onClick={() => onSharePoster(buildResetPoster(activeSubView))}
+              aria-label={
+                lang === 'bm'
+                  ? `Poster Infografik: ${
+                      activeSubView === 'breath' ? 'Jeda Nafas 60s' : 'Bunyi Tenang'
+                    }`
+                  : `Infographic Poster: ${
+                      activeSubView === 'breath' ? '60s Calm Breath' : 'Sleep Soundscapes'
+                    }`
+              }
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+            >
+              <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{lang === 'bm' ? 'Poster Infografik' : 'Infographic Poster'}</span>
+            </button>
+          )}
         </div>
       )}
 

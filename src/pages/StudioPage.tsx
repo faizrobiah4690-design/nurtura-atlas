@@ -19,6 +19,7 @@ import type {
 } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
 import type { ResetSubView } from '../utils/router';
+import type { SharePosterPayload } from '../data/sharePosterCopy';
 import {
   BRAIN_STATE_ZONES,
   SCENARIO_DILEMMAS,
@@ -130,6 +131,7 @@ export function StudioPage({
   onOpenBook,
   onPlayAudio,
   onOpenProfile,
+  onSharePoster,
 }: {
   lang: Lang;
   profile: FamilyProfile;
@@ -142,6 +144,7 @@ export function StudioPage({
   onOpenBook: (n: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
   onOpenProfile: () => void;
+  onSharePoster?: (payload: SharePosterPayload) => void;
 }) {
   const [activeTab, setActiveTab] = useState<StudioTab>(initialTab);
   const [brainZone, setBrainZone] = useState<StudioBrainZoneId>('flipping');
@@ -433,6 +436,7 @@ export function StudioPage({
             }}
             onOpenBook={onOpenBook}
             onPlayAudio={onPlayAudio}
+            onSharePoster={onSharePoster}
           />
         )}
         {activeTab === 'scenario' && (
@@ -446,6 +450,7 @@ export function StudioPage({
             }}
             onOpenBook={onOpenBook}
             onPlayAudio={onPlayAudio}
+            onSharePoster={onSharePoster}
           />
         )}
         {activeTab === 'tarbiyah' && (
@@ -459,6 +464,7 @@ export function StudioPage({
             }}
             onOpenBook={onOpenBook}
             onPlayAudio={onPlayAudio}
+            onSharePoster={onSharePoster}
           />
         )}
         {activeTab === 'translator' && (
@@ -471,6 +477,7 @@ export function StudioPage({
             }}
             onOpenBook={onOpenBook}
             onPlayAudio={onPlayAudio}
+            onSharePoster={onSharePoster}
           />
         )}
         {activeTab === 'neurobiology' && (
@@ -483,6 +490,7 @@ export function StudioPage({
               onSubTopicChange?.('neurobiology', sv);
             }}
             onPlayAudio={onPlayAudio}
+            onSharePoster={onSharePoster}
           />
         )}
         {activeTab === 'reset' && (
@@ -493,6 +501,7 @@ export function StudioPage({
               setResetSubView(sv);
               onSubTopicChange?.('reset', sv);
             }}
+            onSharePoster={onSharePoster}
           />
         )}
       </div>

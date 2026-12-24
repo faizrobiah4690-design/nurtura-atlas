@@ -21,7 +21,12 @@ import type { AudioTrack } from '../audio/speechEngine';
 import type { StartTab } from '../utils/router';
 import type { SpecialNeedsSubpage } from '../data/specialNeeds/types';
 import { startAmbient, stopAmbient } from '../audio/soundEngine';
-import { buildWisdomPoster, type SharePosterPayload } from '../data/sharePosterCopy';
+import {
+  buildCurriculumOverviewPoster,
+  buildCurriculumStepPoster,
+  buildWisdomPoster,
+  type SharePosterPayload,
+} from '../data/sharePosterCopy';
 import { CURRICULUM_MODULES, QUICK_ISSUE_LINKS } from '../data/curriculum';
 import { SACRED_WISDOM } from '../data/sacredWisdom';
 import { CURRICULUM_VIDEOS } from '../data/videoCatalog';
@@ -322,14 +327,24 @@ export function StartHerePage({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onPlayAudio(buildModuleAudioTrack(mod))}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-          >
-            <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-            <span>{t(UI_COPY.startHere.listenModule, lang)}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onPlayAudio(buildModuleAudioTrack(mod))}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+            >
+              <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{t(UI_COPY.startHere.listenModule, lang)}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSharePoster(buildCurriculumStepPoster(mod))}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+            >
+              <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -641,15 +656,25 @@ export function StartHerePage({
             )}
 
             {!focusMode && (
-              <button
-                type="button"
-                onClick={() => setShowAllSteps((prev) => !prev)}
-                className="min-h-[44px] text-sm font-semibold text-[var(--accent-primary)] underline underline-offset-4"
-              >
-                {showAllSteps
-                  ? t(UI_COPY.startHere.focusOneStep, lang)
-                  : t(UI_COPY.startHere.showAllSteps, lang)}
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onSharePoster(buildCurriculumOverviewPoster())}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAllSteps((prev) => !prev)}
+                  className="min-h-[44px] text-sm font-semibold text-[var(--accent-primary)] underline underline-offset-4"
+                >
+                  {showAllSteps
+                    ? t(UI_COPY.startHere.focusOneStep, lang)
+                    : t(UI_COPY.startHere.showAllSteps, lang)}
+                </button>
+              </div>
             )}
           </div>
 

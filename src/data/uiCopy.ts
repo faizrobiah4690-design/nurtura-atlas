@@ -127,6 +127,10 @@ export const UI_COPY = {
     rainSoundOn: { en: 'Rain On', bm: 'Bunyi Hujan' },
     rainSoundOff: { en: 'Rain Off', bm: 'Henti Hujan' },
     sharePoster: { en: 'Share Poster', bm: 'Kongsi Poster' },
+    shareInfographic: { en: 'Infographic Poster', bm: 'Poster Infografik' },
+    flagshipPoster: { en: '2K Poster', bm: 'Poster 2K' },
+    posterShort: { en: 'Poster', bm: 'Poster' },
+    overviewPoster: { en: '6-Stage Poster (2K)', bm: 'Poster 6 Fasa (2K)' },
     dismissToast: { en: 'Dismiss', bm: 'Tutup' },
   },
   momentum: {
@@ -902,5 +906,24 @@ export const UI_COPY = {
       en: '12 everyday micro-habits, instant karenah matcher, HD poster studio, and 6 illustrated infographic posters.',
       bm: '12 tabiat harian ringkas, padanan karenah pantas, studio poster HD, dan 6 poster infografik bergambar.',
     },
+  },
+  flagshipGallery: {
+    heading: {
+      en: '15 Flagship Infographic Posters',
+      bm: 'Galeri 15 Poster Infografik Utama',
+    },
+    subtitle: {
+      en: 'Save high-resolution 2K editorial posters for daily home reference or share them cleanly across WhatsApp and family circles.',
+      bm: 'Simpan poster editorial 2K beresolusi tinggi untuk rujukan harian di rumah atau kongsikan terus bersama pasangan dan keluarga.',
+    },
+    filterAll: { en: 'All', bm: 'Semua' },
+    filterCurriculum: { en: 'Curriculum & Age', bm: 'Kurikulum & Usia' },
+    filterStudio: { en: 'Studio & Crisis', bm: 'Studio & Krisis' },
+    filterFamily: { en: 'Family & Special Needs', bm: 'Keluarga & Istimewa' },
+    filterQuickGuide: { en: 'Quick Guide', bm: 'Panduan Ringkas' },
+    openPoster: { en: 'Open & Share', bm: 'Buka & Kongsi' },
+    downloadPoster: { en: 'Download HD', bm: 'Muat Turun HD' },
+    openTopic: { en: 'Open Guide', bm: 'Buka Panduan' },
+    countUnit: { en: 'posters', bm: 'poster' },
   },
 } as const;

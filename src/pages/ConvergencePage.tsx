@@ -1,6 +1,11 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Share2 } from 'lucide-react';
 import type { BookEntry, ConvergenceLaw, Lang, TraditionLens } from '../types/parenting';
+import {
+  buildConvergenceLawPoster,
+  buildConvergenceOverviewPoster,
+  type SharePosterPayload,
+} from '../data/sharePosterCopy';
 import { UI_COPY, t } from '../data/uiCopy';
 import { CONVERGENCE_VIDEOS } from '../data/videos/convergenceVideos';
 import { CuratedVideoSection } from '../components/CuratedVideoSection';
@@ -14,6 +19,7 @@ export function ConvergencePage({
   activeLawId: controlledLawId,
   onSelectLaw,
   onSelectBook,
+  onSharePoster,
 }: {
   lang: Lang;
   laws: ConvergenceLaw[];
@@ -22,6 +28,7 @@ export function ConvergencePage({
   activeLawId?: string | null;
   onSelectLaw?: (lawId: string | null) => void;
   onSelectBook: (bookNumber: number) => void;
+  onSharePoster?: (payload: SharePosterPayload) => void;
 }) {
   const [internalLawId, setInternalLawId] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -51,13 +58,26 @@ export function ConvergencePage({
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6">
-      <header className="max-w-3xl border-b border-[var(--border-hairline)] pb-8">
-        <h1 className="font-display text-3xl font-semibold text-[var(--ink-primary)] sm:text-4xl">
-          {t(UI_COPY.convergence.heading, lang)}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
-          {t(UI_COPY.convergence.intro, lang)}
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-8">
+        <div className="max-w-3xl min-w-0">
+          <h1 className="font-display text-3xl font-semibold text-[var(--ink-primary)] sm:text-4xl">
+            {t(UI_COPY.convergence.heading, lang)}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+            {t(UI_COPY.convergence.intro, lang)}
+          </p>
+        </div>
+
+        {onSharePoster && (
+          <button
+            type="button"
+            onClick={() => onSharePoster(buildConvergenceOverviewPoster())}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+          >
+            <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+          </button>
+        )}
       </header>
 
       <div
@@ -106,18 +126,33 @@ export function ConvergencePage({
       </div>
 
       <div className="mt-10 space-y-10">
-        {visibleLaws.map((law) => (
+        {visibleLaws.map((law) => {
+          const actualIndex = laws.findIndex((item) => item.id === law.id);
+          const safeIndex = actualIndex >= 0 ? actualIndex : 0;
+          return (
           <section
             key={law.id}
             className="border-b border-[var(--border-hairline)] pb-10 last:border-b-0"
           >
-            <div className="max-w-3xl">
-              <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
-                {t(law.title, lang)}
-              </h2>
-              <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
-                {t(law.principle, lang)}
-              </p>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="max-w-3xl min-w-0">
+                <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
+                  {t(law.title, lang)}
+                </h2>
+                <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
+                  {t(law.principle, lang)}
+                </p>
+              </div>
+              {onSharePoster && (
+                <button
+                  type="button"
+                  onClick={() => onSharePoster(buildConvergenceLawPoster(law, safeIndex))}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+                </button>
+              )}
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -229,7 +264,8 @@ export function ConvergencePage({
               </div>
             )}
           </section>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

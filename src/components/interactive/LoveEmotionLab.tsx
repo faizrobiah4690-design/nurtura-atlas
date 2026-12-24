@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronUp,
   HeartHandshake,
+  Share2,
   Shield,
   Sparkles,
   Volume2,
@@ -22,6 +23,13 @@ import {
   NEUROBIOLOGY_THINKERS,
   SEX_ED_STAGES,
 } from '../../data/neurobiologyLove';
+import {
+  buildLovePathwayPoster,
+  buildNeuroSubviewPoster,
+  buildSexEdStagePoster,
+  buildThinkerPoster,
+  type SharePosterPayload,
+} from '../../data/sharePosterCopy';
 
 type SubView = StudioNeuroSubView;
 type ConflictSubject = 'parent' | 'child';
@@ -55,12 +63,14 @@ export function LoveEmotionLab({
   activeSubView: controlledSubView,
   onSubViewChange,
   onPlayAudio,
+  onSharePoster,
 }: {
   lang: Lang;
   activeChildStage?: AgeStageId;
   activeSubView?: SubView;
   onSubViewChange?: (sv: SubView) => void;
   onPlayAudio: (track: AudioTrack) => void;
+  onSharePoster?: (payload: SharePosterPayload) => void;
 }) {
   const [internalSubView, setInternalSubView] = useState<SubView>(
     controlledSubView ?? 'conflict'
@@ -489,14 +499,31 @@ export function LoveEmotionLab({
                     {conflictMetrics.statusLabel[lang]}
                   </h3>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleListenConflict}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)]"
-                >
-                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{lang === 'bm' ? 'Dengar Panduan' : 'Listen'}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {onSharePoster && (
+                    <button
+                      type="button"
+                      onClick={() => onSharePoster(buildNeuroSubviewPoster('conflict'))}
+                      aria-label={
+                        lang === 'bm'
+                          ? 'Poster Infografik: Konflik & Rampasan Emosi'
+                          : 'Infographic Poster: Conflict & Emotional Hijack'
+                      }
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+                    >
+                      <Share2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                      <span>{lang === 'bm' ? 'Poster Infografik' : 'Infographic Poster'}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleListenConflict}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)]"
+                  >
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{lang === 'bm' ? 'Dengar Panduan' : 'Listen'}</span>
+                  </button>
+                </div>
               </div>
 
               {/* SVG Neurobiology Gauge */}
@@ -601,12 +628,9 @@ export function LoveEmotionLab({
               {LOVE_PATHWAYS.map((pathway) => {
                 const active = pathway.id === selectedPathwayId;
                 return (
-                  <button
+                  <div
                     key={pathway.id}
-                    type="button"
-                    onClick={() => setSelectedPathwayId(pathway.id)}
-                    aria-pressed={active}
-                    className={`rounded-lg border px-4 py-2.5 text-left text-sm font-semibold ${
+                    className={`flex min-w-0 items-center gap-1 rounded-lg border p-1 ${
                       active
                         ? pathway.id === 'covenant-first-love'
                           ? 'border-[var(--pillar-islamic)] bg-[var(--pillar-islamic)] text-[var(--on-accent)]'
@@ -614,20 +638,59 @@ export function LoveEmotionLab({
                         : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
                     }`}
                   >
-                    {pathway.title[lang]}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPathwayId(pathway.id)}
+                      aria-pressed={active}
+                      className="min-h-[44px] min-w-0 rounded-md px-3 py-2 text-left text-sm font-semibold"
+                    >
+                      {pathway.title[lang]}
+                    </button>
+                    {onSharePoster && (
+                      <button
+                        type="button"
+                        onClick={() => onSharePoster(buildLovePathwayPoster(pathway))}
+                        aria-label={
+                          lang === 'bm'
+                            ? `Poster: ${pathway.title.bm}`
+                            : `Poster: ${pathway.title.en}`
+                        }
+                        className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+                      >
+                        <Share2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                        <span>Poster</span>
+                      </button>
+                    )}
+                  </div>
                 );
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={handleListenPathway}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--on-accent)]"
-            >
-              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{lang === 'bm' ? 'Dengar Perbandingan' : 'Listen to Pathway'}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {onSharePoster && (
+                <button
+                  type="button"
+                  onClick={() => onSharePoster(buildNeuroSubviewPoster('love'))}
+                  aria-label={
+                    lang === 'bm'
+                      ? 'Poster Infografik: Biologi Cinta'
+                      : 'Infographic Poster: Biology of Love'
+                  }
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+                >
+                  <Share2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>{lang === 'bm' ? 'Poster Infografik' : 'Infographic Poster'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleListenPathway}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--on-accent)]"
+              >
+                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{lang === 'bm' ? 'Dengar Perbandingan' : 'Listen to Pathway'}</span>
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -774,14 +837,31 @@ export function LoveEmotionLab({
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={handleListenSexEd}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--on-accent)]"
-            >
-              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{lang === 'bm' ? 'Dengar Panduan Usia' : 'Listen to Stage Guide'}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {onSharePoster && (
+                <button
+                  type="button"
+                  onClick={() => onSharePoster(buildSexEdStagePoster(activeSexEd))}
+                  aria-label={
+                    lang === 'bm'
+                      ? `Poster Infografik: ${activeSexEd.title.bm}`
+                      : `Infographic Poster: ${activeSexEd.title.en}`
+                  }
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--pillar-islamic)]"
+                >
+                  <Share2 className="h-3.5 w-3.5 text-[var(--pillar-islamic)]" aria-hidden="true" />
+                  <span>{lang === 'bm' ? 'Poster Infografik' : 'Infographic Poster'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleListenSexEd}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--on-accent)]"
+              >
+                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{lang === 'bm' ? 'Dengar Panduan Usia' : 'Listen to Stage Guide'}</span>
+              </button>
+            </div>
           </div>
 
           <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6">
@@ -873,16 +953,40 @@ export function LoveEmotionLab({
       )}
 
       {subView === 'pioneers' && (
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="mt-6 space-y-4">
+          {onSharePoster && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="min-w-0 text-xs font-semibold uppercase tracking-wide text-[var(--pillar-science)]">
+                {lang === 'bm'
+                  ? '10 Perintis Sains Neurobiologi & Emosi'
+                  : '10 Pioneers of Emotion & Neurobiology'}
+              </p>
+              <button
+                type="button"
+                onClick={() => onSharePoster(buildNeuroSubviewPoster('pioneers'))}
+                aria-label={
+                  lang === 'bm'
+                    ? 'Poster Infografik: 10 Perintis Neurobiologi'
+                    : 'Infographic Poster: 10 Neurobiology Pioneers'
+                }
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+              >
+                <Share2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>{lang === 'bm' ? 'Poster Infografik' : 'Infographic Poster'}</span>
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {NEUROBIOLOGY_THINKERS.map((thinker) => {
             const expanded = expandedThinkerId === thinker.id;
             return (
               <article
                 key={thinker.id}
-                className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5"
+                className="min-w-0 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold uppercase tracking-wide text-[var(--pillar-science)]">
                       {thinker.field[lang]}
                     </p>
@@ -894,7 +998,22 @@ export function LoveEmotionLab({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {onSharePoster && (
+                      <button
+                        type="button"
+                        onClick={() => onSharePoster(buildThinkerPoster(thinker))}
+                        aria-label={
+                          lang === 'bm'
+                            ? `Poster: ${thinker.name}`
+                            : `Poster: ${thinker.name}`
+                        }
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+                      >
+                        <Share2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                        <span>Poster</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleListenThinker(thinker)}
@@ -903,7 +1022,7 @@ export function LoveEmotionLab({
                           ? `Dengar ringkasan ${thinker.name}`
                           : `Listen to summary of ${thinker.name}`
                       }
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
                     >
                       <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -922,7 +1041,7 @@ export function LoveEmotionLab({
                             ? `Buka butiran ${thinker.name}`
                             : `Expand ${thinker.name}`
                       }
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)]"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)]"
                     >
                       {expanded ? (
                         <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -978,6 +1097,7 @@ export function LoveEmotionLab({
               </article>
             );
           })}
+          </div>
         </div>
       )}
     </section>

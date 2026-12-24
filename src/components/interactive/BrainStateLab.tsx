@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, AlertTriangle, ShieldAlert, Volume2 } from 'lucide-react';
+import { BookOpen, CheckCircle2, AlertTriangle, Share2, ShieldAlert, Volume2 } from 'lucide-react';
 import type { Lang } from '../../types/parenting';
 import type { AudioTrack } from '../../audio/speechEngine';
 import type { StudioBrainZoneId } from '../../data/videos/studioDeepLabVideos';
@@ -7,6 +7,10 @@ import {
   BRAIN_STATE_ZONES,
   buildBrainZoneAudioTrack,
 } from '../../data/interactiveLabs';
+import {
+  buildBrainZonePoster,
+  type SharePosterPayload,
+} from '../../data/sharePosterCopy';
 
 const ZONE_REPRESENTATIVE_STRESS: Record<StudioBrainZoneId, number> = {
   calm: 1,
@@ -29,12 +33,14 @@ export function BrainStateLab({
   onZoneChange,
   onOpenBook,
   onPlayAudio,
+  onSharePoster,
 }: {
   lang: Lang;
   activeZoneId?: StudioBrainZoneId;
   onZoneChange?: (zoneId: StudioBrainZoneId) => void;
   onOpenBook: (n: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
+  onSharePoster?: (payload: SharePosterPayload) => void;
 }) {
   const [stressLevel, setStressLevel] = useState<number>(() =>
     activeZoneId ? ZONE_REPRESENTATIVE_STRESS[activeZoneId] : 7
@@ -107,14 +113,31 @@ export function BrainStateLab({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onPlayAudio(buildBrainZoneAudioTrack(activeZone))}
-          className="inline-flex items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]"
-        >
-          <Volume2 className="h-4 w-4" aria-hidden="true" />
-          <span>{lang === 'bm' ? 'Dengar Panduan Zon Ini' : 'Listen to Zone Guide'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {onSharePoster && (
+            <button
+              type="button"
+              onClick={() => onSharePoster(buildBrainZonePoster(activeZone))}
+              aria-label={
+                lang === 'bm'
+                  ? `Poster Infografik: ${activeZone.stateName.bm}`
+                  : `Infographic Poster: ${activeZone.stateName.en}`
+              }
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+            >
+              <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{lang === 'bm' ? 'Poster Infografik' : 'Infographic Poster'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onPlayAudio(buildBrainZoneAudioTrack(activeZone))}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]"
+          >
+            <Volume2 className="h-4 w-4" aria-hidden="true" />
+            <span>{lang === 'bm' ? 'Dengar Panduan Zon Ini' : 'Listen to Zone Guide'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">

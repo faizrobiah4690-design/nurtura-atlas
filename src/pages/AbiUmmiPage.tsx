@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bookmark, Check, Headphones, PhoneCall, RotateCcw } from 'lucide-react';
+import { Bookmark, Check, Headphones, PhoneCall, RotateCcw, Share2 } from 'lucide-react';
 import type {
   AbiUmmiSection,
   BookEntry,
@@ -8,6 +8,11 @@ import type {
   SingleParentTrack,
 } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
+import {
+  buildParentsSubpagePoster,
+  buildSingleParentTrackPoster,
+  type SharePosterPayload,
+} from '../data/sharePosterCopy';
 import type { ParentsSubpage } from '../utils/router';
 import { EDITORIAL_PHOTOS } from '../data/mediaCatalog';
 import { UI_COPY, t } from '../data/uiCopy';
@@ -68,6 +73,7 @@ export function AbiUmmiPage({
   onSelectBook,
   onSavePrompt,
   onPlayAudio,
+  onSharePoster,
 }: {
   lang: Lang;
   profile: FamilyProfile;
@@ -80,6 +86,7 @@ export function AbiUmmiPage({
   onSelectBook: (bookNumber: number) => void;
   onSavePrompt: (promptText: string) => void;
   onPlayAudio: (track: AudioTrack) => void;
+  onSharePoster?: (payload: SharePosterPayload) => void;
 }) {
   const [checkedItems, setCheckedItems] = useLocalStorageState<number[]>(
     'abi-ummi-shura-checks-v1',
@@ -206,14 +213,26 @@ export function AbiUmmiPage({
                 {t(activeTrack.subtitle, lang)}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onPlayAudio(buildSingleParentTrackAudio(activeTrack))}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3.5 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
-            >
-              <Headphones className="h-4 w-4" aria-hidden="true" />
-              <span>{t(UI_COPY.abiUmmi.listenTrack, lang)}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onPlayAudio(buildSingleParentTrackAudio(activeTrack))}
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3.5 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
+              >
+                <Headphones className="h-4 w-4" aria-hidden="true" />
+                <span>{t(UI_COPY.abiUmmi.listenTrack, lang)}</span>
+              </button>
+              {onSharePoster && (
+                <button
+                  type="button"
+                  onClick={() => onSharePoster(buildSingleParentTrackPoster(activeTrack))}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="border-l-4 border-[var(--accent-primary)] bg-[var(--bg-recess)] p-5 rounded-r-lg">
@@ -384,8 +403,21 @@ export function AbiUmmiPage({
         <>
           <section
             id="parent-pillars"
-            className="mt-10 scroll-mt-20 grid grid-cols-1 gap-8 lg:grid-cols-2"
+            className="mt-10 scroll-mt-20 space-y-6"
           >
+            {onSharePoster && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => onSharePoster(buildParentsSubpagePoster('pillars', guide))}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+                </button>
+              </div>
+            )}
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="min-w-0">
           <div className="mb-4 overflow-hidden rounded-lg border border-[var(--border-hairline)]">
             <img
@@ -460,8 +492,9 @@ export function AbiUmmiPage({
               </div>
             ))}
           </div>
-        </div>
-      </section>
+            </div>
+            </div>
+          </section>
 
       <section className="mt-6 space-y-6">
         <CuratedVideoSection
@@ -490,9 +523,21 @@ export function AbiUmmiPage({
 
       {showCoParenting && (
       <section className="mt-12 border-t border-[var(--border-hairline)] pt-10">
-        <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
-          {t(UI_COPY.abiUmmi.alignment, lang)}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
+            {t(UI_COPY.abiUmmi.alignment, lang)}
+          </h2>
+          {onSharePoster && (
+            <button
+              type="button"
+              onClick={() => onSharePoster(buildParentsSubpagePoster('co-parenting', guide))}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+            >
+              <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+            </button>
+          )}
+        </div>
         <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
           {guide.coParentingAlignment.map((item, idx) => (
             <div
@@ -543,9 +588,21 @@ export function AbiUmmiPage({
             id="repair-and-reflection"
             className="mt-12 scroll-mt-20 border-t border-[var(--border-hairline)] pt-10"
           >
-        <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
-          {t(UI_COPY.abiUmmi.repair, lang)}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
+            {t(UI_COPY.abiUmmi.repair, lang)}
+          </h2>
+          {onSharePoster && (
+            <button
+              type="button"
+              onClick={() => onSharePoster(buildParentsSubpagePoster('repair', guide))}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+            >
+              <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+            </button>
+          )}
+        </div>
 
         <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
           <div className="min-w-0 self-start">
@@ -640,14 +697,26 @@ export function AbiUmmiPage({
               {t(UI_COPY.abiUmmi.shuraSub, lang)}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setCheckedItems([])}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span>{t(UI_COPY.abiUmmi.shuraReset, lang)}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {onSharePoster && (
+              <button
+                type="button"
+                onClick={() => onSharePoster(buildParentsSubpagePoster('shura', guide))}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+              >
+                <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setCheckedItems([])}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>{t(UI_COPY.abiUmmi.shuraReset, lang)}</span>
+            </button>
+          </div>
         </div>
 
         <div className="mt-5 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">

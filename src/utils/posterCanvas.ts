@@ -3,13 +3,17 @@ import { POSTER_ART } from '../data/posterArt';
 import type {
   PosterAspect,
   PosterBackdropId,
+  PosterLayoutMode,
   SharePosterPayload,
 } from '../data/sharePosterCopy';
+
+export type { PosterLayoutMode };
 
 export interface RenderPosterOptions {
   lang: Lang;
   aspect: PosterAspect;
   backdropId: PosterBackdropId;
+  layout?: PosterLayoutMode;
 }
 
 export interface PosterLayoutMetrics {
@@ -18,6 +22,14 @@ export interface PosterLayoutMetrics {
   lineLines: string[];
   arabicShown: boolean;
   textTop: number;
+  overflow: boolean;
+}
+
+export interface InfographicLayoutMetrics {
+  headlineFontSize: number;
+  headlineLines: string[];
+  pointsCount: number;
+  artAvailHeight: number;
   overflow: boolean;
 }
 
@@ -31,6 +43,21 @@ interface MoodGrade {
   inkMuted: string;
   divider: string;
   accent: string;
+}
+
+interface ArchivalPalette {
+  bg: string;
+  surface: string;
+  ink: string;
+  inkSecondary: string;
+  inkMuted: string;
+  accent: string;
+  accentSoft: string;
+  hairline: string;
+  outerBorder: string;
+  sage: string;
+  artMatBg: string;
+  isDark: boolean;
 }
 
 const MOOD_GRADES: Record<PosterBackdropId, MoodGrade> = {
@@ -80,8 +107,70 @@ const MOOD_GRADES: Record<PosterBackdropId, MoodGrade> = {
   },
 };
 
+const ARCHIVAL_PALETTES: Record<PosterBackdropId, ArchivalPalette> = {
+  'courtyard-linen': {
+    bg: '#F7F3EA',
+    surface: '#EFE9DC',
+    ink: '#1A211E',
+    inkSecondary: '#38403B',
+    inkMuted: '#5B625D',
+    accent: '#B83B1D',
+    accentSoft: 'rgba(184, 59, 29, 0.11)',
+    hairline: 'rgba(26, 33, 30, 0.14)',
+    outerBorder: 'rgba(26, 33, 30, 0.18)',
+    sage: '#3A6653',
+    artMatBg: '#F7F3EA',
+    isDark: false,
+  },
+  'botanical-olive': {
+    bg: '#EFF3EC',
+    surface: '#E4EBE0',
+    ink: '#19221C',
+    inkSecondary: '#334037',
+    inkMuted: '#556359',
+    accent: '#A63F1E',
+    accentSoft: 'rgba(166, 63, 30, 0.11)',
+    hairline: 'rgba(25, 34, 28, 0.14)',
+    outerBorder: 'rgba(25, 34, 28, 0.18)',
+    sage: '#2D5D48',
+    artMatBg: '#EFF3EC',
+    isDark: false,
+  },
+  'dawn-mist': {
+    bg: '#F7F0ED',
+    surface: '#EFE5E1',
+    ink: '#1E1D1E',
+    inkSecondary: '#3C383B',
+    inkMuted: '#625C60',
+    accent: '#9E4438',
+    accentSoft: 'rgba(158, 68, 56, 0.11)',
+    hairline: 'rgba(30, 29, 30, 0.14)',
+    outerBorder: 'rgba(30, 29, 30, 0.18)',
+    sage: '#4D6B59',
+    artMatBg: '#F7F0ED',
+    isDark: false,
+  },
+  'evening-lantern': {
+    bg: '#1A1E1B',
+    surface: '#232824',
+    ink: '#F4EFE4',
+    inkSecondary: '#D8D1C4',
+    inkMuted: '#A8A194',
+    accent: '#E07A56',
+    accentSoft: 'rgba(224, 122, 86, 0.16)',
+    hairline: 'rgba(244, 239, 228, 0.16)',
+    outerBorder: 'rgba(244, 239, 228, 0.22)',
+    sage: '#77B398',
+    artMatBg: '#F7F3EA',
+    isDark: true,
+  },
+};
+
 const REQUIRED_FONTS = [
+  '700 84px "Newsreader Variable"',
   '600 96px "Newsreader Variable"',
+  '700 26px "Plus Jakarta Sans Variable"',
+  '600 32px "Plus Jakarta Sans Variable"',
   '500 34px "Plus Jakarta Sans Variable"',
   '400 44px "Amiri"',
 ];
@@ -194,6 +283,28 @@ function ellipsize(
   return `${result}${ellipsis}`;
 }
 
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
 function drawCoverImage(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
@@ -225,6 +336,190 @@ function drawCoverImage(
   ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
 }
 
+function drawHeadlineWithAccent(
+  ctx: CanvasRenderingContext2D,
+  lines: string[],
+  accentWord: string,
+  fullText: string,
+  centerX: number,
+  firstBaselineY: number,
+  lineHeight: number,
+  normalColor: string,
+  accentColor: string
+) {
+  const needle = accentWord.trim().toLowerCase();
+  const haystack = fullText.trim().toLowerCase();
+  const matchStart = needle ? haystack.indexOf(needle) : -1;
+  const matchEnd = matchStart >= 0 ? matchStart + needle.length : -1;
+
+  const normalizedLines = lines.map((l) => l.trim());
+  const joinedNormalized = normalizedLines.join(' ').toLowerCase();
+  const effectiveStart =
+    needle && matchStart >= 0 ? joinedNormalized.indexOf(needle) : -1;
+  const effectiveEnd =
+    effectiveStart >= 0 ? effectiveStart + needle.length : matchEnd;
+
+  let cursor = 0;
+  let y = firstBaselineY;
+
+  ctx.textAlign = 'left';
+
+  for (const line of normalizedLines) {
+    const lineLen = line.length;
+    const lineStart = cursor;
+    const lineEnd = cursor + lineLen;
+    const totalW = ctx.measureText(line).width;
+    let x = centerX - totalW / 2;
+
+    if (
+      effectiveStart < 0 ||
+      effectiveEnd <= lineStart ||
+      effectiveStart >= lineEnd
+    ) {
+      ctx.fillStyle = normalColor;
+      ctx.fillText(line, x, y);
+    } else {
+      const localStart = Math.max(0, effectiveStart - lineStart);
+      const localEnd = Math.min(lineLen, effectiveEnd - lineStart);
+
+      const before = line.slice(0, localStart);
+      const accented = line.slice(localStart, localEnd);
+      const after = line.slice(localEnd);
+
+      if (before) {
+        ctx.fillStyle = normalColor;
+        ctx.fillText(before, x, y);
+        x += ctx.measureText(before).width;
+      }
+      if (accented) {
+        ctx.fillStyle = accentColor;
+        ctx.fillText(accented, x, y);
+        x += ctx.measureText(accented).width;
+      }
+      if (after) {
+        ctx.fillStyle = normalColor;
+        ctx.fillText(after, x, y);
+      }
+    }
+
+    cursor = lineEnd + 1;
+    y += lineHeight;
+  }
+}
+
+function drawVectorCheckBadge(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  strokeColor: string,
+  fillColor: string
+) {
+  ctx.save();
+  ctx.fillStyle = fillColor;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - radius * 0.42, cy + radius * 0.02);
+  ctx.lineTo(cx - radius * 0.1, cy + radius * 0.34);
+  ctx.lineTo(cx + radius * 0.44, cy - radius * 0.28);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawArchivalFrame(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  isStory: boolean,
+  palette: ArchivalPalette
+) {
+  ctx.fillStyle = palette.bg;
+  ctx.fillRect(0, 0, width, height);
+
+  const frameInset = isStory ? 46 : 38;
+  ctx.strokeStyle = palette.outerBorder;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(
+    frameInset,
+    frameInset,
+    width - frameInset * 2,
+    height - frameInset * 2
+  );
+
+  ctx.strokeStyle = palette.hairline;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(
+    frameInset + 10,
+    frameInset + 10,
+    width - (frameInset + 10) * 2,
+    height - (frameInset + 10) * 2
+  );
+}
+
+function drawFallbackArtFrame(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  palette: ArchivalPalette,
+  lang: Lang
+) {
+  ctx.save();
+  drawRoundedRect(ctx, x, y, w, h, 24);
+  ctx.fillStyle = palette.surface;
+  ctx.fill();
+  ctx.strokeStyle = palette.hairline;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const r = Math.min(w, h) * 0.18;
+
+  ctx.strokeStyle = palette.accent;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 10, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = palette.sage;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 10, r * 0.62, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = palette.accent;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 10, r * 0.16, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = palette.inkMuted;
+  ctx.font = `500 22px ${BODY_FONT_STACK}`;
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    lang === 'bm' ? 'Ilustrasi Panduan Ringkas' : 'Editorial Guide Illustration',
+    cx,
+    cy + r + 34
+  );
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// Classic Quote Card Layout (Default for verify-posters.mjs compatibility)
+// ---------------------------------------------------------------------------
 interface ComputedPosterLayout {
   width: number;
   height: number;
@@ -269,7 +564,6 @@ function computePosterLayout(
   const safeBottom = isStory ? 260 : 0;
   const bottomPad = isStory ? 276 : 76;
 
-  // Footer geometry anchored to bottom
   const brandBaselineY = height - bottomPad;
   const sourceBaselineY = brandBaselineY - 42;
   const dividerY = sourceBaselineY - 38;
@@ -281,7 +575,6 @@ function computePosterLayout(
   const rawSource = (payload.source ?? payload.attribution)[options.lang];
   const sourceText = ellipsize(ctx, rawSource, innerW);
 
-  // Line block (Plus Jakarta Sans 500, max 3 lines)
   const rawLine = (payload.line ?? payload.heartTakeaway)[options.lang].trim();
   const lineStartSize = isStory ? 38 : 34;
   const lineMinSize = 30;
@@ -302,7 +595,6 @@ function computePosterLayout(
     lineLastBaselineY - (Math.max(1, lineLines.length) - 1) * lineLineH;
   const lineTopY = lineFirstBaselineY - lineFontSize * 0.8;
 
-  // Hook block (Newsreader 600, max 3 lines, balanced wrapping)
   const rawHook = (payload.hook ?? payload.headline)[options.lang].trim();
   const hookStartSize = isStory ? 104 : 92;
   const hookMinSize = 58;
@@ -328,13 +620,11 @@ function computePosterLayout(
     hookLastBaselineY - (Math.max(1, hookLines.length) - 1) * hookLineH;
   const hookTopY = hookFirstBaselineY - hookFontSize * 0.78;
 
-  // Accent bar 64x4 above hook
   const accentBarY = hookTopY - 30 - 4;
 
   const topLimit = Math.max(height * 0.38, safeTop);
   const bottomLimit = height - safeBottom;
 
-  // Optional RTL Arabic above accent bar for wisdom posters (never truncated)
   let arabicShown = false;
   let arabicFontSize = 44;
   let arabicLineH = arabicFontSize * 1.65;
@@ -436,12 +726,219 @@ export async function measurePosterLayout(
   };
 }
 
-async function renderPosterCanvas(
+// ---------------------------------------------------------------------------
+// Archival Infographic & Script-Swap Measurement & Rendering
+// ---------------------------------------------------------------------------
+interface ComputedInfographicLayout {
+  width: number;
+  height: number;
+  isStory: boolean;
+  sidePad: number;
+  innerW: number;
+  centerX: number;
+  kickerY: number;
+  kickerText: string;
+  headlineFontSize: number;
+  headlineLineH: number;
+  headlineLines: string[];
+  headlineFirstY: number;
+  arabicLines: string[];
+  arabicFontSize: number;
+  arabicLineH: number;
+  arabicFirstY: number;
+  dividerY: number;
+  valueStartY: number;
+  artTopY: number;
+  sourceBaselineY: number;
+  footerRuleY: number;
+  footerBaselineY: number;
+  artAvailHeight: number;
+  pointsCount: number;
+  overflow: boolean;
+}
+
+function computeInfographicLayout(
+  ctx: CanvasRenderingContext2D,
+  payload: SharePosterPayload,
+  options: RenderPosterOptions,
+  effectiveMode: 'infographic' | 'script-swap'
+): ComputedInfographicLayout {
+  const { lang, aspect } = options;
+  const isStory = aspect === 'story-9x16';
+  const width = 1080;
+  const height = isStory ? 1920 : 1350;
+  const sidePad = isStory ? 100 : 90;
+  const innerW = width - sidePad * 2;
+  const centerX = width / 2;
+
+  const kickerText = payload.kicker[lang].trim().toUpperCase();
+  let cursorY = isStory ? 146 : 94;
+  const kickerY = cursorY;
+  cursorY += 18 + (isStory ? 96 : 68);
+
+  const headlineText = (payload.hook ?? payload.headline)[lang].trim();
+  const startSize = isStory ? 76 : 68;
+  const minSize = 44;
+  let headlineFontSize = minSize;
+  let headlineLines: string[] = [];
+
+  for (let size = startSize; size >= minSize; size -= 2) {
+    ctx.font = `700 ${size}px ${HOOK_FONT_STACK}`;
+    const rawWrap = wrapLines(ctx, headlineText, innerW);
+    headlineFontSize = size;
+    if (rawWrap.length <= 3) {
+      headlineLines = wrapLinesBalanced(ctx, headlineText, innerW);
+      break;
+    }
+    headlineLines = rawWrap;
+  }
+
+  const headlineLineH = headlineFontSize * 1.1;
+  const headlineFirstY = cursorY;
+  cursorY +=
+    Math.max(1, headlineLines.length - 1) * headlineLineH +
+    (isStory ? 46 : 24);
+
+  // Optional RTL Arabic verse block with generous breathing room below descenders
+  const arabicText = payload.arabicText?.trim();
+  let arabicLines: string[] = [];
+  let arabicFontSize = isStory ? 42 : 36;
+  let arabicLineH = arabicFontSize * 1.65;
+  let arabicFirstY = cursorY;
+  if (arabicText) {
+    cursorY += isStory ? 28 : 24;
+    ctx.save();
+    ctx.direction = 'rtl';
+    ctx.font = `400 ${arabicFontSize}px ${ARABIC_FONT_STACK}`;
+    arabicLines = wrapLines(ctx, arabicText, innerW - 32).slice(0, 2);
+    ctx.restore();
+    if (arabicLines.length > 0) {
+      arabicFirstY = cursorY + arabicFontSize * 0.72;
+      cursorY += arabicLines.length * arabicLineH + (isStory ? 22 : 12);
+    }
+  }
+
+  const dividerY = cursorY + (isStory ? 20 : 10);
+  const valueStartY = dividerY + (isStory ? 52 : 30);
+
+  let valueCursorY = valueStartY;
+  let pointsCount = 0;
+
+  if (effectiveMode === 'infographic') {
+    const rawPoints =
+      payload.points && payload.points.length > 0
+        ? payload.points
+        : [payload.line ?? payload.heartTakeaway];
+    const points = rawPoints.slice(0, 4).map((p) => p[lang].trim());
+    pointsCount = points.length;
+
+    const pointFontSize = isStory ? 32 : 27;
+    const pointLineH = pointFontSize * 1.3;
+    const badgeRadius = isStory ? 17 : 15;
+    const textMaxW = width - sidePad - (sidePad + badgeRadius * 2 + 26);
+
+    ctx.font = `600 ${pointFontSize}px ${BODY_FONT_STACK}`;
+    for (let i = 0; i < points.length; i++) {
+      const lines = wrapLines(ctx, points[i], textMaxW).slice(0, 3);
+      valueCursorY += lines.length * pointLineH + (isStory ? 28 : 16);
+    }
+    valueCursorY += isStory ? 26 : 8;
+  } else {
+    const swap = payload.scriptSwap ?? {
+      insteadOf: payload.body,
+      trySaying: payload.line,
+    };
+    const labelFontSize = isStory ? 21 : 18;
+    const quoteFontSize = isStory ? 32 : 27;
+    const quoteLineH = quoteFontSize * 1.3;
+    const rowPadX = 32;
+    const rowPadY = isStory ? 24 : 18;
+    const rowMaxTextW = innerW - rowPadX * 2 - 10;
+
+    ctx.font = `600 ${quoteFontSize}px ${HOOK_FONT_STACK}`;
+    const insteadLines = wrapLines(ctx, swap.insteadOf[lang].trim(), rowMaxTextW).slice(0, 3);
+    const tryLines = wrapLines(ctx, swap.trySaying[lang].trim(), rowMaxTextW).slice(0, 3);
+
+    const h1 = rowPadY * 2 + labelFontSize + 12 + insteadLines.length * quoteLineH;
+    const h2 = rowPadY * 2 + labelFontSize + 12 + tryLines.length * quoteLineH;
+    valueCursorY += h1 + (isStory ? 26 : 16) + h2 + (isStory ? 26 : 10);
+    pointsCount = 2;
+  }
+
+  const footerBaselineY = height - (isStory ? 96 : 66);
+  const footerRuleY = footerBaselineY - (isStory ? 46 : 38);
+  const sourceBaselineY = footerRuleY - (isStory ? 24 : 18);
+  const artTopY = valueCursorY + 8;
+  const artBottomLimit = sourceBaselineY - (isStory ? 46 : 34);
+  const artAvailHeight = Math.round(artBottomLimit - artTopY);
+
+  const overflow = headlineLines.length > 3 || artAvailHeight < 200;
+
+  return {
+    width,
+    height,
+    isStory,
+    sidePad,
+    innerW,
+    centerX,
+    kickerY,
+    kickerText,
+    headlineFontSize,
+    headlineLineH,
+    headlineLines,
+    headlineFirstY,
+    arabicLines,
+    arabicFontSize,
+    arabicLineH,
+    arabicFirstY,
+    dividerY,
+    valueStartY,
+    artTopY,
+    sourceBaselineY,
+    footerRuleY,
+    footerBaselineY,
+    artAvailHeight,
+    pointsCount,
+    overflow,
+  };
+}
+
+export async function measureInfographicLayout(
+  payload: SharePosterPayload,
+  options: RenderPosterOptions
+): Promise<InfographicLayoutMetrics> {
+  await ensureFontsLoaded();
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = options.aspect === 'story-9x16' ? 1920 : 1350;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    return {
+      headlineFontSize: 44,
+      headlineLines: [],
+      pointsCount: 0,
+      artAvailHeight: 0,
+      overflow: true,
+    };
+  }
+  const effectiveMode: 'infographic' | 'script-swap' =
+    options.layout === 'script-swap' && payload.scriptSwap
+      ? 'script-swap'
+      : 'infographic';
+  const layout = computeInfographicLayout(ctx, payload, options, effectiveMode);
+  return {
+    headlineFontSize: layout.headlineFontSize,
+    headlineLines: layout.headlineLines,
+    pointsCount: layout.pointsCount,
+    artAvailHeight: layout.artAvailHeight,
+    overflow: layout.overflow,
+  };
+}
+
+async function renderQuoteCardCanvas(
   payload: SharePosterPayload,
   options: RenderPosterOptions
 ): Promise<HTMLCanvasElement> {
-  await ensureFontsLoaded();
-
   const width = 1080;
   const isStory = options.aspect === 'story-9x16';
   const height = isStory ? 1920 : 1350;
@@ -456,7 +953,6 @@ async function renderPosterCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  // 1. Art image cover-cropped with focusY, or mood gradient fallback
   const img = await loadImage(art.src);
   if (img && img.naturalWidth > 0) {
     drawCoverImage(ctx, img, width, height, art.focusY);
@@ -468,15 +964,12 @@ async function renderPosterCanvas(
     ctx.fillRect(0, 0, width, height);
   }
 
-  // 2. Mood grade overlay
   ctx.fillStyle = mood.overlayTint;
   ctx.fillRect(0, 0, width, height);
 
-  // Measure layout before painting scrim so optional Arabic gets clean contrast
   const layout = computePosterLayout(ctx, payload, options);
 
-  // 3. Bottom scrim (lifted smoothly when Arabic verse sits above the hook)
-  const scrimStartRatio = isStory ? 0.44 : 0.40;
+  const scrimStartRatio = isStory ? 0.44 : 0.4;
   let scrimStartY = height * scrimStartRatio;
   const scrim = (() => {
     if (layout.arabicShown) {
@@ -511,7 +1004,6 @@ async function renderPosterCanvas(
   ctx.fillStyle = scrim;
   ctx.fillRect(0, scrimStartY, width, height - scrimStartY);
 
-  // 4. Optional RTL Arabic above accent bar
   if (layout.arabicShown) {
     ctx.save();
     ctx.direction = 'rtl';
@@ -526,11 +1018,9 @@ async function renderPosterCanvas(
     ctx.restore();
   }
 
-  // 5. Accent bar 64x4
   ctx.fillStyle = mood.accent;
   ctx.fillRect(layout.innerX, layout.accentBarY, 64, 4);
 
-  // 6. Hook (Newsreader 600, balanced wrap)
   ctx.direction = 'ltr';
   ctx.textAlign = 'left';
   ctx.fillStyle = mood.inkPrimary;
@@ -541,7 +1031,6 @@ async function renderPosterCanvas(
     hy += layout.hookLineH;
   }
 
-  // 7. Line (Plus Jakarta Sans 500)
   ctx.fillStyle = mood.inkSecondary;
   ctx.font = `500 ${layout.lineFontSize}px ${BODY_FONT_STACK}`;
   let ly = layout.lineFirstBaselineY;
@@ -550,7 +1039,6 @@ async function renderPosterCanvas(
     ly += layout.lineLineH;
   }
 
-  // 8. Footer: hairline divider, single-line source, wordmark + domain row
   ctx.strokeStyle = mood.divider;
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -574,6 +1062,428 @@ async function renderPosterCanvas(
   ctx.fillText(SITE_URL, layout.innerX + layout.innerW, layout.brandBaselineY);
 
   return canvas;
+}
+
+async function renderInfographicCanvas(
+  payload: SharePosterPayload,
+  options: RenderPosterOptions,
+  effectiveMode: 'infographic' | 'script-swap'
+): Promise<HTMLCanvasElement> {
+  const { lang, aspect, backdropId } = options;
+  const palette =
+    ARCHIVAL_PALETTES[backdropId] ?? ARCHIVAL_PALETTES['courtyard-linen'];
+  const isStory = aspect === 'story-9x16';
+  const width = 1080;
+  const height = isStory ? 1920 : 1350;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+
+  drawArchivalFrame(ctx, width, height, isStory, palette);
+
+  const layout = computeInfographicLayout(ctx, payload, options, effectiveMode);
+
+  // Kicker + terracotta bar
+  ctx.direction = 'ltr';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = palette.accent;
+  ctx.font = `700 ${isStory ? 21 : 19}px ${BODY_FONT_STACK}`;
+  ctx.fillText(
+    ellipsize(ctx, layout.kickerText, layout.innerW),
+    layout.centerX,
+    layout.kickerY
+  );
+  ctx.fillRect(layout.centerX - 34, layout.kickerY + 16, 68, 3);
+
+  // Balanced Newsreader headline with accentWord
+  const headlineText = (payload.hook ?? payload.headline)[lang].trim();
+  const accentText = payload.accentWord?.[lang]?.trim() ?? '';
+  ctx.font = `700 ${layout.headlineFontSize}px ${HOOK_FONT_STACK}`;
+  drawHeadlineWithAccent(
+    ctx,
+    layout.headlineLines,
+    accentText,
+    headlineText,
+    layout.centerX,
+    layout.headlineFirstY,
+    layout.headlineLineH,
+    palette.ink,
+    palette.accent
+  );
+
+  // Optional RTL Arabic verse block
+  if (layout.arabicLines.length > 0) {
+    ctx.save();
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = palette.inkSecondary;
+    ctx.font = `400 ${layout.arabicFontSize}px ${ARABIC_FONT_STACK}`;
+    let ay = layout.arabicFirstY;
+    for (const line of layout.arabicLines) {
+      ctx.fillText(line, layout.centerX, ay, layout.innerW - 24);
+      ay += layout.arabicLineH;
+    }
+    ctx.restore();
+  }
+
+  // Divider above middle value block
+  ctx.strokeStyle = palette.hairline;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(layout.sidePad + 36, layout.dividerY);
+  ctx.lineTo(width - layout.sidePad - 36, layout.dividerY);
+  ctx.stroke();
+
+  // Middle value block
+  let cursorY = layout.valueStartY;
+  if (effectiveMode === 'infographic') {
+    const rawPoints =
+      payload.points && payload.points.length > 0
+        ? payload.points
+        : [payload.line ?? payload.heartTakeaway];
+    const points = rawPoints.slice(0, 4).map((p) => p[lang].trim());
+    const pointFontSize = isStory ? 32 : 27;
+    const pointLineH = pointFontSize * 1.3;
+    const badgeRadius = isStory ? 17 : 15;
+    const textX = layout.sidePad + badgeRadius * 2 + 26;
+    const textMaxW = width - layout.sidePad - textX;
+
+    ctx.font = `600 ${pointFontSize}px ${BODY_FONT_STACK}`;
+    ctx.textAlign = 'left';
+
+    for (let i = 0; i < points.length; i++) {
+      const lines = wrapLines(ctx, points[i], textMaxW).slice(0, 3);
+      const badgeCy = cursorY + pointFontSize * 0.42;
+
+      drawVectorCheckBadge(
+        ctx,
+        layout.sidePad + badgeRadius,
+        badgeCy,
+        badgeRadius,
+        i % 2 === 0 ? palette.accent : palette.sage,
+        palette.accentSoft
+      );
+
+      ctx.fillStyle = palette.inkSecondary;
+      let py = cursorY + pointFontSize * 0.76;
+      for (const line of lines) {
+        ctx.fillText(line, textX, py);
+        py += pointLineH;
+      }
+
+      cursorY += lines.length * pointLineH + (isStory ? 28 : 16);
+    }
+  } else {
+    const swap = payload.scriptSwap ?? {
+      insteadOf: payload.body,
+      trySaying: payload.line,
+    };
+    const labelFontSize = isStory ? 21 : 18;
+    const quoteFontSize = isStory ? 32 : 27;
+    const quoteLineH = quoteFontSize * 1.3;
+    const rowPadX = 32;
+    const rowPadY = isStory ? 24 : 18;
+    const rowMaxTextW = layout.innerW - rowPadX * 2 - 10;
+
+    const rows = [
+      {
+        label: lang === 'bm' ? 'DARIPADA' : 'INSTEAD OF',
+        quote: swap.insteadOf[lang].trim(),
+        barColor: palette.inkMuted,
+        labelColor: palette.inkMuted,
+        quoteColor: palette.inkSecondary,
+        bg: palette.surface,
+      },
+      {
+        label: lang === 'bm' ? 'CUBA INI' : 'TRY SAYING',
+        quote: swap.trySaying[lang].trim(),
+        barColor: palette.accent,
+        labelColor: palette.accent,
+        quoteColor: palette.ink,
+        bg: palette.accentSoft,
+      },
+    ];
+
+    for (const row of rows) {
+      ctx.font = `600 ${quoteFontSize}px ${HOOK_FONT_STACK}`;
+      const wrapped = wrapLines(ctx, row.quote, rowMaxTextW).slice(0, 3);
+      const blockH =
+        rowPadY * 2 + labelFontSize + 12 + wrapped.length * quoteLineH;
+
+      drawRoundedRect(ctx, layout.sidePad, cursorY, layout.innerW, blockH, 14);
+      ctx.fillStyle = row.bg;
+      ctx.fill();
+
+      drawRoundedRect(ctx, layout.sidePad, cursorY, 8, blockH, 4);
+      ctx.fillStyle = row.barColor;
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = row.labelColor;
+      ctx.font = `700 ${labelFontSize}px ${BODY_FONT_STACK}`;
+      ctx.fillText(
+        row.label,
+        layout.sidePad + rowPadX,
+        cursorY + rowPadY + labelFontSize * 0.8
+      );
+
+      ctx.fillStyle = row.quoteColor;
+      ctx.font = `600 ${quoteFontSize}px ${HOOK_FONT_STACK}`;
+      let qy = cursorY + rowPadY + labelFontSize + 12 + quoteFontSize * 0.82;
+      for (const line of wrapped) {
+        ctx.fillText(line, layout.sidePad + rowPadX, qy);
+        qy += quoteLineH;
+      }
+
+      cursorY += blockH + (isStory ? 26 : 16);
+    }
+  }
+
+  // Lower contain-framed Nano Banana 3 illustration
+  const artSrc =
+    payload.infographicArtSrc ??
+    POSTER_ART[payload.artId]?.src ??
+    '/media/poster-art/calm-eye-level.jpg';
+  const availH = Math.max(200, layout.artAvailHeight);
+  const availW = layout.innerW;
+
+  const img = await loadImage(artSrc);
+  if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+    const padMat = palette.isDark ? 16 : 10;
+    const targetW = availW - padMat * 2;
+    const targetH = availH - padMat * 2;
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const boxRatio = targetW / targetH;
+
+    let drawW = targetW;
+    let drawH = targetH;
+    if (imgRatio > boxRatio) {
+      drawH = targetW / imgRatio;
+    } else {
+      drawW = targetH * imgRatio;
+    }
+
+    const drawX = layout.sidePad + (availW - drawW) / 2;
+    const drawY = layout.artTopY + (availH - drawH) / 2;
+
+    // Archival rounded bookplate frame across both light and dark papers (clean source-over)
+    ctx.save();
+    drawRoundedRect(
+      ctx,
+      drawX - padMat,
+      drawY - padMat,
+      drawW + padMat * 2,
+      drawH + padMat * 2,
+      18
+    );
+    ctx.fillStyle = palette.artMatBg;
+    ctx.fill();
+    ctx.strokeStyle = palette.isDark ? palette.outerBorder : palette.hairline;
+    ctx.lineWidth = palette.isDark ? 2 : 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    drawRoundedRect(ctx, drawX, drawY, drawW, drawH, 12);
+    ctx.clip();
+    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    ctx.restore();
+  } else {
+    drawFallbackArtFrame(
+      ctx,
+      layout.sidePad,
+      layout.artTopY,
+      availW,
+      availH,
+      palette,
+      lang
+    );
+  }
+
+  // Single-line source above footer divider
+  const rawSource = (payload.source ?? payload.attribution)[lang];
+  ctx.fillStyle = palette.inkMuted;
+  ctx.font = `500 ${isStory ? 21 : 19}px ${BODY_FONT_STACK}`;
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    ellipsize(ctx, rawSource, layout.innerW),
+    layout.centerX,
+    layout.sourceBaselineY
+  );
+
+  // Footer rule + wordmark + URL
+  ctx.strokeStyle = palette.hairline;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(layout.sidePad, layout.footerRuleY);
+  ctx.lineTo(width - layout.sidePad, layout.footerRuleY);
+  ctx.stroke();
+
+  ctx.fillStyle = palette.ink;
+  ctx.font = `700 ${isStory ? 28 : 26}px ${HOOK_FONT_STACK}`;
+  ctx.textAlign = 'left';
+  ctx.fillText(WORDMARK, layout.sidePad, layout.footerBaselineY);
+
+  ctx.fillStyle = palette.inkMuted;
+  ctx.font = `500 ${isStory ? 20 : 18}px ${BODY_FONT_STACK}`;
+  ctx.textAlign = 'right';
+  ctx.fillText(SITE_URL, width - layout.sidePad, layout.footerBaselineY);
+
+  return canvas;
+}
+
+async function renderFlagshipArtCanvas(
+  payload: SharePosterPayload,
+  options: RenderPosterOptions
+): Promise<HTMLCanvasElement> {
+  const { lang, aspect, backdropId } = options;
+  const palette =
+    ARCHIVAL_PALETTES[backdropId] ?? ARCHIVAL_PALETTES['courtyard-linen'];
+  const isStory = aspect === 'story-9x16';
+  const width = 1080;
+  const height = isStory ? 1920 : 1350;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+
+  const src =
+    payload.flagshipPosterSrc ??
+    payload.infographicArtSrc ??
+    POSTER_ART[payload.artId]?.src ??
+    '/media/poster-art/calm-eye-level.jpg';
+  const img = await loadImage(src);
+
+  if (!isStory) {
+    // Full-bleed 4:5 flagship art
+    ctx.fillStyle = palette.bg;
+    ctx.fillRect(0, 0, width, height);
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      const imgRatio = img.naturalWidth / img.naturalHeight;
+      const boxRatio = width / height;
+      if (Math.abs(imgRatio - boxRatio) < 0.08) {
+        drawCoverImage(ctx, img, width, height, 0.5);
+      } else {
+        let drawW = width;
+        let drawH = height;
+        if (imgRatio > boxRatio) {
+          drawH = width / imgRatio;
+        } else {
+          drawW = height * imgRatio;
+        }
+        ctx.drawImage(img, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
+      }
+      return canvas;
+    }
+    return renderInfographicCanvas(payload, options, 'infographic');
+  }
+
+  // Story 9:16: archival border, kicker + title, framed 2K poster, footer
+  drawArchivalFrame(ctx, width, height, true, palette);
+  const sidePad = 82;
+  const innerW = width - sidePad * 2;
+  const centerX = width / 2;
+
+  ctx.direction = 'ltr';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = palette.accent;
+  ctx.font = `700 22px ${BODY_FONT_STACK}`;
+  ctx.fillText(
+    ellipsize(ctx, payload.kicker[lang].toUpperCase(), innerW),
+    centerX,
+    134
+  );
+  ctx.fillRect(centerX - 34, 152, 68, 3);
+
+  ctx.font = `700 52px ${HOOK_FONT_STACK}`;
+  ctx.fillStyle = palette.ink;
+  const titleLines = wrapLinesBalanced(ctx, payload.hook[lang].trim(), innerW).slice(0, 2);
+  let ty = 224;
+  for (const line of titleLines) {
+    ctx.fillText(line, centerX, ty);
+    ty += 58;
+  }
+
+  const artTopY = ty + 28;
+  const footerBaselineY = height - 92;
+  const footerRuleY = footerBaselineY - 46;
+  const availH = Math.max(400, footerRuleY - 44 - artTopY);
+  const availW = innerW;
+
+  if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const boxRatio = availW / availH;
+    let drawW = availW;
+    let drawH = availH;
+    if (imgRatio > boxRatio) {
+      drawH = availW / imgRatio;
+    } else {
+      drawW = availH * imgRatio;
+    }
+    const drawX = sidePad + (availW - drawW) / 2;
+    const drawY = artTopY + (availH - drawH) / 2;
+
+    ctx.save();
+    drawRoundedRect(ctx, drawX - 10, drawY - 10, drawW + 20, drawH + 20, 18);
+    ctx.fillStyle = palette.artMatBg;
+    ctx.fill();
+    ctx.strokeStyle = palette.outerBorder;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    drawRoundedRect(ctx, drawX, drawY, drawW, drawH, 10);
+    ctx.clip();
+    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    ctx.restore();
+  } else {
+    drawFallbackArtFrame(ctx, sidePad, artTopY, availW, availH, palette, lang);
+  }
+
+  ctx.strokeStyle = palette.hairline;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(sidePad, footerRuleY);
+  ctx.lineTo(width - sidePad, footerRuleY);
+  ctx.stroke();
+
+  ctx.fillStyle = palette.ink;
+  ctx.font = `700 28px ${HOOK_FONT_STACK}`;
+  ctx.textAlign = 'left';
+  ctx.fillText(WORDMARK, sidePad, footerBaselineY);
+
+  ctx.fillStyle = palette.inkMuted;
+  ctx.font = `500 20px ${BODY_FONT_STACK}`;
+  ctx.textAlign = 'right';
+  ctx.fillText(SITE_URL, width - sidePad, footerBaselineY);
+
+  return canvas;
+}
+
+async function renderPosterCanvas(
+  payload: SharePosterPayload,
+  options: RenderPosterOptions
+): Promise<HTMLCanvasElement> {
+  await ensureFontsLoaded();
+
+  const layout = options.layout ?? 'quote-card';
+  if (layout === 'flagship-art' && (payload.flagshipPosterSrc || payload.infographicArtSrc)) {
+    return renderFlagshipArtCanvas(payload, options);
+  }
+  if (layout === 'script-swap' && payload.scriptSwap) {
+    return renderInfographicCanvas(payload, options, 'script-swap');
+  }
+  if (layout === 'infographic') {
+    return renderInfographicCanvas(payload, options, 'infographic');
+  }
+  return renderQuoteCardCanvas(payload, options);
 }
 
 export async function renderPosterToDataUrl(

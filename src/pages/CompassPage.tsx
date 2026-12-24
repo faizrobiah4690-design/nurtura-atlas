@@ -1,4 +1,4 @@
-import { Headphones } from 'lucide-react';
+import { Headphones, Share2 } from 'lucide-react';
 import type {
   AgeStageGuide,
   AgeStageId,
@@ -7,6 +7,11 @@ import type {
   Lang,
 } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
+import {
+  buildAgeCompassOverviewPoster,
+  buildAgeStagePoster,
+  type SharePosterPayload,
+} from '../data/sharePosterCopy';
 import { BROLL_VIDEOS } from '../data/mediaCatalog';
 import { STAGE_VIDEOS } from '../data/videoCatalog';
 import { UI_COPY, t } from '../data/uiCopy';
@@ -59,6 +64,7 @@ export function CompassPage({
   onSelectBook,
   onPlayAudio,
   onStopAudio,
+  onSharePoster,
 }: {
   lang: Lang;
   profile: FamilyProfile;
@@ -69,6 +75,7 @@ export function CompassPage({
   onSelectBook: (bookNumber: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
   onStopAudio?: () => void;
+  onSharePoster?: (payload: SharePosterPayload) => void;
 }) {
   const activeStage =
     stages.find((s) => s.id === selectedStageId) ?? stages[0];
@@ -79,13 +86,26 @@ export function CompassPage({
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6">
-      <header className="max-w-3xl">
-        <h1 className="font-display text-3xl font-semibold text-[var(--ink-primary)] sm:text-4xl">
-          {t(UI_COPY.compass.heading, lang)}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
-          {t(UI_COPY.compass.intro, lang)}
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-3xl min-w-0">
+          <h1 className="font-display text-3xl font-semibold text-[var(--ink-primary)] sm:text-4xl">
+            {t(UI_COPY.compass.heading, lang)}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+            {t(UI_COPY.compass.intro, lang)}
+          </p>
+        </div>
+
+        {onSharePoster && (
+          <button
+            type="button"
+            onClick={() => onSharePoster(buildAgeCompassOverviewPoster())}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+          >
+            <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>{t(UI_COPY.controls.overviewPoster, lang)}</span>
+          </button>
+        )}
       </header>
 
       <div
@@ -138,15 +158,31 @@ export function CompassPage({
           <p className="mt-2 font-display text-lg text-[var(--hero-ink-muted)] sm:text-xl">
             {t(activeStage.headline, lang)}
           </p>
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => onPlayAudio(buildStageAudioTrack(activeStage))}
-              className="inline-flex items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
             >
               <Headphones className="h-4 w-4" aria-hidden="true" />
               <span>{t(UI_COPY.controls.listenStageGuide, lang)}</span>
             </button>
+
+            {onSharePoster && (
+              <button
+                type="button"
+                onClick={() => onSharePoster(buildAgeStagePoster(activeStage))}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold backdrop-blur-xs hover:opacity-90"
+                style={{
+                  backgroundColor: 'var(--hero-control-bg)',
+                  borderColor: 'var(--hero-control-border)',
+                  color: 'var(--hero-ink)',
+                }}
+              >
+                <Share2 className="h-4 w-4" aria-hidden="true" />
+                <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+              </button>
+            )}
           </div>
         </MediaHeroBanner>
 

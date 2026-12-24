@@ -1,16 +1,40 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, Download, Share2, X } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Download,
+  MessageCircle,
+  Share2,
+  X,
+} from 'lucide-react';
 import type { Lang } from '../types/parenting';
 import {
   POSTER_BACKDROPS,
   type PosterAspect,
   type PosterBackdropId,
+  type PosterLayoutMode,
   type SharePosterPayload,
 } from '../data/sharePosterCopy';
 import {
   renderPosterToBlob,
   renderPosterToDataUrl,
 } from '../utils/posterCanvas';
+
+function resolveInitialLayout(payload: SharePosterPayload): PosterLayoutMode {
+  if (payload.defaultLayout === 'flagship-art' && payload.flagshipPosterSrc) {
+    return 'flagship-art';
+  }
+  if (payload.defaultLayout === 'script-swap' && payload.scriptSwap) {
+    return 'script-swap';
+  }
+  if (payload.defaultLayout === 'quote-card') {
+    return 'quote-card';
+  }
+  if (payload.defaultLayout === 'infographic' || (payload.points && payload.points.length > 0)) {
+    return 'infographic';
+  }
+  return 'quote-card';
+}
 
 export function SharePosterModal({
   payload,
@@ -23,6 +47,7 @@ export function SharePosterModal({
 }) {
   const [posterLang, setPosterLang] = useState<Lang>(lang);
   const [aspect, setAspect] = useState<PosterAspect>('feed-4x5');
+  const [layout, setLayout] = useState<PosterLayoutMode>('infographic');
   const [backdropId, setBackdropId] = useState<PosterBackdropId>('courtyard-linen');
   const [caption, setCaption] = useState('');
   const [previewDataUrl, setPreviewDataUrl] = useState<string>('');
@@ -34,6 +59,7 @@ export function SharePosterModal({
     if (!payload) return;
     setPosterLang(lang);
     setAspect('feed-4x5');
+    setLayout(resolveInitialLayout(payload));
     setBackdropId(payload.defaultBackdrop);
     setCaption(payload.shareCaption[lang]);
     setStatusMessage(null);
@@ -54,6 +80,7 @@ export function SharePosterModal({
       lang: posterLang,
       aspect,
       backdropId,
+      layout,
     })
       .then((url) => {
         if (!cancelled) {
@@ -70,7 +97,7 @@ export function SharePosterModal({
     return () => {
       cancelled = true;
     };
-  }, [payload, posterLang, aspect, backdropId]);
+  }, [payload, posterLang, aspect, backdropId, layout]);
 
   useEffect(() => {
     if (!payload) return;
@@ -86,7 +113,32 @@ export function SharePosterModal({
   if (!payload) return null;
 
   const uiLang = posterLang;
-  const filename = `nurtura-atlas-${payload.id}-${aspect}-${posterLang}.png`;
+  const filename = `nurtura-atlas-${payload.id}-${layout}-${aspect}-${posterLang}.png`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(caption)}`;
+
+  const layoutOptions: { id: PosterLayoutMode; label: { bm: string; en: string } }[] = [];
+  if (payload.points && payload.points.length > 0) {
+    layoutOptions.push({
+      id: 'infographic',
+      label: { bm: 'Infografik HD', en: 'Infographic HD' },
+    });
+  }
+  if (payload.scriptSwap) {
+    layoutOptions.push({
+      id: 'script-swap',
+      label: { bm: 'Tukar Skrip', en: 'Script Swap' },
+    });
+  }
+  if (payload.flagshipPosterSrc) {
+    layoutOptions.push({
+      id: 'flagship-art',
+      label: { bm: 'Poster 2K', en: '2K Poster' },
+    });
+  }
+  layoutOptions.push({
+    id: 'quote-card',
+    label: { bm: 'Kad Klasik', en: 'Classic Card' },
+  });
 
   const flashStatus = (msg: string) => {
     setStatusMessage(msg);
@@ -126,6 +178,7 @@ export function SharePosterModal({
         lang: posterLang,
         aspect,
         backdropId,
+        layout,
       });
       triggerDownload(blob);
       flashStatus(
@@ -148,6 +201,7 @@ export function SharePosterModal({
         lang: posterLang,
         aspect,
         backdropId,
+        layout,
       });
       const file = new File([blob], filename, { type: 'image/png' });
 
@@ -165,7 +219,6 @@ export function SharePosterModal({
         return;
       }
 
-      // Clean desktop fallback: download PNG + copy caption
       triggerDownload(blob);
       try {
         await navigator.clipboard.writeText(caption);
@@ -193,37 +246,42 @@ export function SharePosterModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-poster-modal-title"
-        className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-5 text-[var(--ink-primary)] shadow-xl sm:p-6"
+        className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4 text-[var(--ink-primary)] shadow-xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
-          <h2
-            id="share-poster-modal-title"
-            className="font-display text-2xl font-semibold text-[var(--ink-primary)]"
-          >
-            {uiLang === 'bm'
-              ? 'Sediakan Poster Untuk Dikongsi'
-              : 'Craft a Calm Shareable Poster'}
-          </h2>
+          <div className="min-w-0">
+            <h2
+              id="share-poster-modal-title"
+              className="font-display text-2xl font-semibold text-[var(--ink-primary)]"
+            >
+              {uiLang === 'bm'
+                ? 'Sediakan Poster Untuk Dikongsi'
+                : 'Craft a Calm Shareable Poster'}
+            </h2>
+            <p className="mt-1 truncate text-sm text-[var(--ink-secondary)]">
+              {payload.hook[uiLang]}
+            </p>
+          </div>
 
           <button
             type="button"
             onClick={onClose}
             aria-label={uiLang === 'bm' ? 'Tutup studio kongsi' : 'Close share poster studio'}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="flex flex-col items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recess)] p-4 lg:col-span-6">
+          <div className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recess)] p-4 lg:col-span-6">
             {previewDataUrl ? (
               <img
                 src={previewDataUrl}
                 alt={payload.hook[posterLang]}
-                className={`w-full rounded-lg border border-[var(--border-strong)] shadow-sm ${
+                className={`h-auto w-full rounded-lg border border-[var(--border-strong)] shadow-sm ${
                   aspect === 'story-9x16' ? 'max-w-[270px]' : 'max-w-[340px]'
-                } h-auto`}
+                }`}
               />
             ) : (
               <div className="flex h-72 w-full items-center justify-center text-sm text-[var(--ink-muted)]">
@@ -241,20 +299,46 @@ export function SharePosterModal({
             </p>
           </div>
 
-          <div className="space-y-5 lg:col-span-6">
+          <div className="min-w-0 space-y-4 lg:col-span-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
-                {uiLang === 'bm' ? '1. Saiz & Bahasa Poster' : '1. Format & Poster Language'}
+                {uiLang === 'bm' ? '1. Susun Atur Poster' : '1. Poster Layout'}
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {layoutOptions.map((opt) => {
+                  const active = layout === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setLayout(opt.id)}
+                      aria-pressed={active}
+                      className={`min-h-[44px] rounded-md border px-3 py-2 text-center text-xs font-semibold transition-colors ${
+                        active
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      {opt.label[uiLang]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
+                {uiLang === 'bm' ? '2. Saiz & Bahasa Poster' : '2. Format & Poster Language'}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setAspect('feed-4x5')}
                   aria-pressed={aspect === 'feed-4x5'}
-                  className={`min-h-[44px] rounded-md border px-3.5 py-2 text-xs font-semibold ${
+                  className={`min-h-[44px] rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors ${
                     aspect === 'feed-4x5'
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   {uiLang === 'bm' ? 'Suapan (4:5)' : 'Feed (4:5)'}
@@ -263,10 +347,10 @@ export function SharePosterModal({
                   type="button"
                   onClick={() => setAspect('story-9x16')}
                   aria-pressed={aspect === 'story-9x16'}
-                  className={`min-h-[44px] rounded-md border px-3.5 py-2 text-xs font-semibold ${
+                  className={`min-h-[44px] rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors ${
                     aspect === 'story-9x16'
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   {uiLang === 'bm' ? 'Cerita / Status (9:16)' : 'Story (9:16)'}
@@ -279,10 +363,10 @@ export function SharePosterModal({
                       type="button"
                       onClick={() => setPosterLang(code)}
                       aria-pressed={posterLang === code}
-                      className={`min-h-[44px] rounded-md border px-3 py-2 text-xs font-bold uppercase ${
+                      className={`min-h-[44px] rounded-md border px-3 py-2 text-xs font-bold uppercase transition-colors ${
                         posterLang === code
                           ? 'border-[var(--pillar-science)] bg-[var(--pillar-science)] text-[var(--on-accent)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
                       }`}
                     >
                       {code}
@@ -294,7 +378,7 @@ export function SharePosterModal({
 
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
-                {uiLang === 'bm' ? '2. Suasana & Cahaya' : '2. Mood & Light'}
+                {uiLang === 'bm' ? '3. Tema & Suasana Kertas' : '3. Paper Theme & Mood'}
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {POSTER_BACKDROPS.map((bg) => {
@@ -305,7 +389,7 @@ export function SharePosterModal({
                       type="button"
                       onClick={() => setBackdropId(bg.id)}
                       aria-pressed={active}
-                      className={`flex min-h-[44px] items-center gap-2.5 rounded-lg border p-2 text-left text-xs font-semibold ${
+                      className={`flex min-h-[44px] items-center gap-2.5 rounded-lg border p-2 text-left text-xs font-semibold transition-colors ${
                         active
                           ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
                           : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
@@ -330,8 +414,8 @@ export function SharePosterModal({
                 className="block text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]"
               >
                 {uiLang === 'bm'
-                  ? '3. Kapsyen Sedia Kongsi (WhatsApp / IG)'
-                  : '3. Ready-to-Share Caption (WhatsApp / IG)'}
+                  ? '4. Kapsyen Sedia Kongsi (WhatsApp / IG)'
+                  : '4. Ready-to-Share Caption (WhatsApp / IG)'}
               </label>
               <textarea
                 id="share-poster-caption"
@@ -351,22 +435,22 @@ export function SharePosterModal({
               </p>
             )}
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:flex-wrap sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => void handleShareNow()}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]"
+                className="col-span-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-opacity hover:opacity-90 sm:flex-1"
               >
-                <Share2 className="h-4 w-4" aria-hidden="true" />
+                <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{uiLang === 'bm' ? 'Kongsi Sekarang' : 'Share Now'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => void handleDownloadPng()}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-primary)]"
               >
-                <Download className="h-4 w-4" aria-hidden="true" />
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                   {uiLang === 'bm' ? 'Muat Turun PNG (HD)' : 'Download PNG'}
                 </span>
@@ -375,12 +459,12 @@ export function SharePosterModal({
               <button
                 type="button"
                 onClick={() => void handleCopyCaption()}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
               >
                 {copiedCaption ? (
-                  <Check className="h-4 w-4 text-[var(--pillar-islamic)]" aria-hidden="true" />
+                  <Check className="h-4 w-4 shrink-0 text-[var(--pillar-islamic)]" aria-hidden="true" />
                 ) : (
-                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
                 <span>
                   {copiedCaption
@@ -392,6 +476,16 @@ export function SharePosterModal({
                       : 'Copy Caption'}
                 </span>
               </button>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="col-span-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[var(--pillar-islamic)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-semibold text-[var(--pillar-islamic)] transition-colors hover:bg-[var(--bg-recess)] sm:col-span-1"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>WhatsApp</span>
+              </a>
             </div>
           </div>
         </div>

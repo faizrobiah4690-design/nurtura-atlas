@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, MessageCircleHeart, ShieldCheck, Volume2 } from 'lucide-react';
+import { BookOpen, MessageCircleHeart, Share2, ShieldCheck, Volume2 } from 'lucide-react';
 import type { AgeStageId, Lang } from '../../types/parenting';
 import type { AudioTrack } from '../../audio/speechEngine';
 import type { StudioScenarioId } from '../../data/videos/studioScenarioTarbiyahVideos';
@@ -7,6 +7,10 @@ import {
   SCENARIO_DILEMMAS,
   buildScenarioAudioTrack,
 } from '../../data/interactiveLabs';
+import {
+  buildScenarioPoster,
+  type SharePosterPayload,
+} from '../../data/sharePosterCopy';
 
 export function ScenarioSimulatorLab({
   lang,
@@ -15,6 +19,7 @@ export function ScenarioSimulatorLab({
   onScenarioChange,
   onOpenBook,
   onPlayAudio,
+  onSharePoster,
 }: {
   lang: Lang;
   activeChildStage?: AgeStageId;
@@ -22,6 +27,7 @@ export function ScenarioSimulatorLab({
   onScenarioChange?: (id: StudioScenarioId) => void;
   onOpenBook: (n: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
+  onSharePoster?: (payload: SharePosterPayload) => void;
 }) {
   const initialScenario =
     (activeChildStage &&
@@ -66,25 +72,43 @@ export function ScenarioSimulatorLab({
       aria-labelledby="scenario-lab-heading"
       className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-8"
     >
-      <div className="border-b border-[var(--border-hairline)] pb-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--pillar-practice)]">
-          {lang === 'bm'
-            ? '6 Situasi Bercabang Merentas Usia'
-            : '6 Real-Life Branching Parent Dilemmas'}
-        </p>
-        <h2
-          id="scenario-lab-heading"
-          className="mt-1 font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl"
-        >
-          {lang === 'bm'
-            ? 'Simulator Respons: Keselamatan vs. Ancaman'
-            : 'Response Simulator: Safety vs. Threat Meter'}
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-          {lang === 'bm'
-            ? 'Pilih satu situasi harian dan uji tiga tindak balas ibu bapa yang berbeza untuk melihat reaksi dalaman anak serta panduan tiga tunggak.'
-            : 'Pick a real household dilemma and test three possible parent responses to see what happens inside your child’s nervous system.'}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+        <div className="min-w-0 max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--pillar-practice)]">
+            {lang === 'bm'
+              ? '6 Situasi Bercabang Merentas Usia'
+              : '6 Real-Life Branching Parent Dilemmas'}
+          </p>
+          <h2
+            id="scenario-lab-heading"
+            className="mt-1 font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl"
+          >
+            {lang === 'bm'
+              ? 'Simulator Respons: Keselamatan vs. Ancaman'
+              : 'Response Simulator: Safety vs. Threat Meter'}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            {lang === 'bm'
+              ? 'Pilih satu situasi harian dan uji tiga tindak balas ibu bapa yang berbeza untuk melihat reaksi dalaman anak serta panduan tiga tunggak.'
+              : 'Pick a real household dilemma and test three possible parent responses to see what happens inside your child’s nervous system.'}
+          </p>
+        </div>
+
+        {onSharePoster && (
+          <button
+            type="button"
+            onClick={() => onSharePoster(buildScenarioPoster(activeScenario))}
+            aria-label={
+              lang === 'bm'
+                ? `Poster Infografik: ${activeScenario.title.bm}`
+                : `Infographic Poster: ${activeScenario.title.en}`
+            }
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-primary)]"
+          >
+            <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>{lang === 'bm' ? 'Poster Infografik' : 'Infographic Poster'}</span>
+          </button>
+        )}
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">

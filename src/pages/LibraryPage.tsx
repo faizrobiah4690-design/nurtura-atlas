@@ -1,7 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Headphones, LayoutGrid, List, Search } from 'lucide-react';
+import { ArrowRight, Headphones, LayoutGrid, List, Search, Share2 } from 'lucide-react';
 import type { AgeStageId, BookEntry, FamilyProfile, Lang, Pillar } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
+import {
+  buildBookPoster,
+  buildLibraryPillarPoster,
+  type SharePosterPayload,
+} from '../data/sharePosterCopy';
 import { getRecommendedBooks } from '../hooks/useFamilyProfile';
 import { AGE_STAGE_LABELS, PILLAR_LABELS, UI_COPY, t } from '../data/uiCopy';
 import { LIBRARY_PILLAR_VIDEOS } from '../data/videos/pageSubpageVideos';
@@ -17,6 +22,7 @@ export function LibraryPage({
   onSelectPillar,
   onSelectBook,
   onPlayAudio,
+  onSharePoster,
 }: {
   lang: Lang;
   profile: FamilyProfile;
@@ -25,6 +31,7 @@ export function LibraryPage({
   onSelectPillar: (pillar: Pillar | 'all') => void;
   onSelectBook: (bookNumber: number) => void;
   onPlayAudio: (track: AudioTrack) => void;
+  onSharePoster?: (payload: SharePosterPayload) => void;
 }) {
   const [query, setQuery] = useState('');
   const [stageFilter, setStageFilter] = useState<AgeStageId | 'all'>('all');
@@ -99,30 +106,43 @@ export function LibraryPage({
       </header>
 
       <div className="mt-8 space-y-4 border-b border-[var(--border-hairline)] pb-6">
-        <div
-          role="tablist"
-          aria-label={t(UI_COPY.library.heading, lang)}
-          className="flex flex-wrap gap-2"
-        >
-          {pillarTabs.map((tab) => {
-            const active = selectedPillar === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onSelectPillar(tab.id)}
-                className={`rounded-md border px-3.5 py-2 text-sm font-medium ${
-                  active
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label={t(UI_COPY.library.heading, lang)}
+            className="flex flex-wrap gap-2"
+          >
+            {pillarTabs.map((tab) => {
+              const active = selectedPillar === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => onSelectPillar(tab.id)}
+                  className={`min-h-[44px] rounded-md border px-3.5 py-2 text-sm font-medium ${
+                    active
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {onSharePoster && (
+            <button
+              type="button"
+              onClick={() => onSharePoster(buildLibraryPillarPoster(selectedPillar))}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+            >
+              <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+            </button>
+          )}
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -221,19 +241,31 @@ export function LibraryPage({
                     {t(book.oneLineEssence, lang)}
                   </p>
                 </div>
-                <div className="mt-3 flex items-center justify-between gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => onPlayAudio(buildBookAudioTrack(book))}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
-                  >
-                    <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
-                  </button>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onPlayAudio(buildBookAudioTrack(book))}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
+                    >
+                      <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                      <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
+                    </button>
+                    {onSharePoster && (
+                      <button
+                        type="button"
+                        onClick={() => onSharePoster(buildBookPoster(book))}
+                        className="inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
+                      >
+                        <Share2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                        <span>{t(UI_COPY.controls.posterShort, lang)}</span>
+                      </button>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => onSelectBook(book.number)}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
                   >
                     <span>{t(UI_COPY.library.openDossier, lang)}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -288,19 +320,29 @@ export function LibraryPage({
                   {t(book.oneLineEssence, lang)}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-3">
+              <div className="flex shrink-0 flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => onPlayAudio(buildBookAudioTrack(book))}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
                 >
                   <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
                   <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
                 </button>
+                {onSharePoster && (
+                  <button
+                    type="button"
+                    onClick={() => onSharePoster(buildBookPoster(book))}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                  >
+                    <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>{t(UI_COPY.controls.posterShort, lang)}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onSelectBook(book.number)}
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
+                  className="inline-flex min-h-[44px] items-center gap-1 px-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
                 >
                   <span>{t(UI_COPY.library.openDossier, lang)}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -344,19 +386,31 @@ export function LibraryPage({
                 </p>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] px-6 py-3.5 text-sm">
-                <button
-                  type="button"
-                  onClick={() => onPlayAudio(buildBookAudioTrack(book))}
-                  className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
-                >
-                  <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                  <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] px-6 py-2.5 text-sm">
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onPlayAudio(buildBookAudioTrack(book))}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
+                  >
+                    <Headphones className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>{t(UI_COPY.library.listenOneTap, lang)}</span>
+                  </button>
+                  {onSharePoster && (
+                    <button
+                      type="button"
+                      onClick={() => onSharePoster(buildBookPoster(book))}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
+                    >
+                      <Share2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                      <span>{t(UI_COPY.controls.posterShort, lang)}</span>
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => onSelectBook(book.number)}
-                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
+                  className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
                 >
                   <span>{t(UI_COPY.library.openDossier, lang)}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

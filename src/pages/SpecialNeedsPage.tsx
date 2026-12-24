@@ -19,6 +19,8 @@ import type {
 } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
 import {
+  buildMalaysiaPathwayPoster,
+  buildSpecialNeedsOverviewPoster,
   buildSpecialNeedsPoster,
   type SharePosterPayload,
 } from '../data/sharePosterCopy';
@@ -39,7 +41,7 @@ import {
   SPECIAL_NEEDS_SUBTOPIC_VIDEOS,
   type SpecialNeedsSubtopicId,
 } from '../data/videos/specialNeedsSubtopicVideos';
-import { t } from '../data/uiCopy';
+import { UI_COPY, t } from '../data/uiCopy';
 import { CuratedVideoSection } from '../components/CuratedVideoSection';
 import { ScriptPair } from '../components/ScriptPair';
 import { BookCitationLinks } from '../components/pillarMeta';
@@ -1376,6 +1378,14 @@ export function SpecialNeedsPage({
                 >
                   <span>{t(PAGE_COPY.jumpToStigma, lang)}</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={() => onSharePoster(buildMalaysiaPathwayPoster())}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <Share2 className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+                </button>
               </div>
             </div>
 
@@ -1798,6 +1808,16 @@ export function SpecialNeedsPage({
             <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-muted)] sm:text-sm">
               {t(PAGE_COPY.reassuranceNote, lang)}
             </p>
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => onSharePoster(buildSpecialNeedsOverviewPoster())}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+              >
+                <Share2 className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>{t(UI_COPY.controls.shareInfographic, lang)}</span>
+              </button>
+            </div>
           </div>
           <div className="min-w-0 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recess)]">
             <img

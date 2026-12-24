@@ -578,6 +578,7 @@ export function App() {
             onOpenBook={openBookDossier}
             onPlayAudio={handlePlayAudio}
             onOpenProfile={() => setProfileOpen(true)}
+            onSharePoster={setActivePoster}
           />
         ) : activeView === 'compass' ? (
           <CompassPage
@@ -590,6 +591,7 @@ export function App() {
             onSelectBook={openBookDossier}
             onPlayAudio={handlePlayAudio}
             onStopAudio={() => setActiveTrack(null)}
+            onSharePoster={setActivePoster}
           />
         ) : activeView === 'playbooks' ? (
           <PlaybooksPage
@@ -628,6 +630,7 @@ export function App() {
             onSelectPillar={setSelectedPillar}
             onSelectBook={openBookDossier}
             onPlayAudio={handlePlayAudio}
+            onSharePoster={setActivePoster}
           />
         ) : activeView === 'abi-ummi' ? (
           <AbiUmmiPage
@@ -642,6 +645,7 @@ export function App() {
             onSelectBook={openBookDossier}
             onSavePrompt={handleSavePrompt}
             onPlayAudio={handlePlayAudio}
+            onSharePoster={setActivePoster}
           />
         ) : activeView === 'special-needs' ? (
           <SpecialNeedsPage
@@ -698,6 +702,7 @@ export function App() {
             activeLawId={selectedLawId}
             onSelectLaw={setSelectedLawId}
             onSelectBook={openBookDossier}
+            onSharePoster={setActivePoster}
           />
         )}
       </main>

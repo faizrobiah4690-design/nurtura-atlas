@@ -535,9 +535,26 @@ export function PlaybooksPage({
                   </div>
 
                   <div>
-                    <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)] mb-3">
-                      {t(UI_COPY.playbooks.rescueStep2, lang)}
-                    </h3>
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
+                        {t(UI_COPY.playbooks.rescueStep2, lang)}
+                      </h3>
+                      {matchingScripts[0] && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const realIdx = active.scripts.indexOf(matchingScripts[0]);
+                            onSharePoster(
+                              buildPlaybookPoster(active, realIdx >= 0 ? realIdx : 0)
+                            );
+                          }}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                        >
+                          <Share2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                          <span>{t(UI_COPY.controls.posterShort, lang)}</span>
+                        </button>
+                      )}
+                    </div>
                     {matchingScripts[0] && (
                       <ScriptPair
                         script={matchingScripts[0]}
@@ -612,14 +629,31 @@ export function PlaybooksPage({
                       {t(UI_COPY.playbooks.scriptsLabel, lang)}
                     </h3>
                     <div className="mt-4 space-y-4">
-                      {matchingScripts.map((script, idx) => (
-                        <ScriptPair
-                          key={idx}
-                          script={script}
-                          lang={lang}
-                          showAgeLabel={ageFilter === 'all'}
-                        />
-                      ))}
+                      {matchingScripts.map((script, idx) => {
+                        const realIdx = active.scripts.indexOf(script);
+                        const safeIdx = realIdx >= 0 ? realIdx : idx;
+                        return (
+                          <div key={idx} className="space-y-2">
+                            <ScriptPair
+                              script={script}
+                              lang={lang}
+                              showAgeLabel={ageFilter === 'all'}
+                            />
+                            <div className="flex justify-end">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onSharePoster(buildPlaybookPoster(active, safeIdx))
+                                }
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-transparent px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-hairline)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]"
+                              >
+                                <Share2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                                <span>{t(UI_COPY.controls.posterShort, lang)}</span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
 
                     {otherScripts.length > 0 && (
@@ -630,14 +664,31 @@ export function PlaybooksPage({
                             : `View scripts for other ages (${otherScripts.length})`}
                         </summary>
                         <div className="mt-4 space-y-4">
-                          {otherScripts.map((script, idx) => (
-                            <ScriptPair
-                              key={`other-${idx}`}
-                              script={script}
-                              lang={lang}
-                              showAgeLabel
-                            />
-                          ))}
+                          {otherScripts.map((script, idx) => {
+                            const realIdx = active.scripts.indexOf(script);
+                            const safeIdx = realIdx >= 0 ? realIdx : idx;
+                            return (
+                              <div key={`other-${idx}`} className="space-y-2">
+                                <ScriptPair
+                                  script={script}
+                                  lang={lang}
+                                  showAgeLabel
+                                />
+                                <div className="flex justify-end">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onSharePoster(buildPlaybookPoster(active, safeIdx))
+                                    }
+                                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-transparent px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--border-hairline)] hover:bg-[var(--bg-recess)] hover:text-[var(--ink-primary)]"
+                                  >
+                                    <Share2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                                    <span>{t(UI_COPY.controls.posterShort, lang)}</span>
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </details>
                     )}
