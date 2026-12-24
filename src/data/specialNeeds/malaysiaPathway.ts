@@ -10,7 +10,7 @@ export const MALAYSIA_PATHWAY: MalaysiaPathwayGuide = {
     bm: 'Peta jalan 5 langkah yang jelas melalui KKM, JKM, KPM, dan NGO sahih, disertai fakta sebenar Kad OKU, skrip menjawab stigma, persediaan jumpa doktor, dan perisai keletihan ibu bapa.',
   },
   intro: {
-    en: 'Walking the diagnosis and school pathway in Malaysia can feel overwhelming when relatives whisper different advice. You do not have to climb every step in one week. Take one calm step at a time: an accurate assessment and Kad OKU are not labels that shrink your child, they are keys that unlock free healthcare, monthly education allowance, specialized therapies, tax relief, and dignity-first accommodations.',
+    en: 'Walking the diagnosis and school pathway in Malaysia can feel overwhelming when relatives whisper different advice. You do not have to climb every step in one week. Take one calm step at a time: an accurate assessment and Kad OKU are not labels that shrink your child, they are keys that unlock free healthcare, monthly education allowance, specialised therapies, tax relief, and dignity-first accommodations.',
     bm: 'Menempuh laluan diagnosis dan persekolahan di Malaysia boleh terasa berat apabila orang sekeliling memberi pelbagai pandangan. Anda tidak perlu menyelesaikan semuanya dalam seminggu. Ambil satu langkah tenang pada satu masa: penilaian tepat dan Kad OKU bukan label yang mengecilkan masa depan anak, sebaliknya kunci kepada rawatan percuma, elaun pendidikan bulanan, terapi khusus, pelepasan cukai, dan sokongan pembelajaran yang bermaruah.',
   },
   clinicalDisclaimer: {

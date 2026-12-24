@@ -163,7 +163,7 @@ export function ObservationExplorer({
     <section
       id="observation-explorer"
       aria-labelledby="observation-explorer-heading"
-      className="scroll-mt-20 border-t border-[var(--border-hairline)] pt-10"
+      className="scroll-mt-24 border-t border-[var(--border-hairline)] pt-10"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 max-w-2xl">
@@ -278,7 +278,7 @@ export function ObservationExplorer({
                     <p className="font-display text-lg font-semibold text-[var(--ink-primary)]">
                       {t(guide.shortLabel, lang)}
                     </p>
-                    <span className="shrink-0 text-xs font-semibold text-[var(--accent-primary)] tabular-nums">
+                    <span className="shrink-0 text-[13px] font-semibold text-[var(--accent-primary)] tabular-nums">
                       {count}{' '}
                       {count === 1
                         ? t(COPY.signalsMatched, lang)

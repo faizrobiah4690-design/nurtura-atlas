@@ -166,7 +166,7 @@ export function DoctorVisitPrepChecklist({ lang }: { lang: Lang }) {
     <section
       id="doctor-visit-prep"
       aria-labelledby="doctor-visit-prep-heading"
-      className="scroll-mt-20 border-t border-[var(--border-hairline)] pt-10"
+      className="scroll-mt-24 border-t border-[var(--border-hairline)] pt-10"
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 max-w-2xl">
@@ -301,7 +301,7 @@ export function DoctorVisitPrepChecklist({ lang }: { lang: Lang }) {
             <button
               type="button"
               onClick={() => setParentNotes('')}
-              className="text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)] hover:underline underline-offset-4 print:hidden"
+              className="inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)] hover:underline underline-offset-4 print:hidden"
             >
               {t(COPY.clearNotes, lang)}
             </button>
