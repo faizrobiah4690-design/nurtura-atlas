@@ -26,6 +26,7 @@ import { BROLL_VIDEOS } from '../data/mediaCatalog';
 import { ATLAS_SUBPAGE_VIDEOS } from '../data/videos/pageSubpageVideos';
 import { SPECIAL_NEEDS_CONDITIONS } from '../data/specialNeeds';
 import { SPECIAL_NEEDS_PHOTOS } from '../data/specialNeeds/media';
+import { FLAGSHIP_INFOGRAPHICS, MICRO_HABITS } from '../data/microHabits';
 import {
   AGE_STAGE_LABELS,
   PILLAR_LABELS,
@@ -741,6 +742,103 @@ export function AtlasPage({
             </div>
           </section>
 
+          <section
+            data-atlas-quick-guide
+            className="mt-12 border-t border-[var(--border-hairline)] pt-10"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
+                  {t(UI_COPY.quickGuide.atlasHeading, lang)}
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                  {t(UI_COPY.quickGuide.atlasSubtitle, lang)}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenRoute
+                      ? onOpenRoute({ view: 'quick-guide', quickGuideTab: 'posters' })
+                      : onNavigate('quick-guide')
+                  }
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-primary)]"
+                >
+                  <span>{t(UI_COPY.quickGuide.openPosters, lang)}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenRoute
+                      ? onOpenRoute({ view: 'quick-guide', quickGuideTab: 'all' })
+                      : onNavigate('quick-guide')
+                  }
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-opacity hover:opacity-90"
+                >
+                  <span>{t(UI_COPY.quickGuide.openAll, lang)}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
+              {FLAGSHIP_INFOGRAPHICS.slice(0, 3).map((poster) => (
+                <button
+                  key={poster.id}
+                  type="button"
+                  onClick={() =>
+                    onOpenRoute
+                      ? onOpenRoute({ view: 'quick-guide', quickGuideTab: 'posters' })
+                      : onNavigate('quick-guide')
+                  }
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-left transition-colors hover:border-[var(--accent-primary)]"
+                >
+                  <div className="w-full overflow-hidden bg-[var(--bg-recess)]">
+                    <img
+                      src={poster.imageSrc}
+                      alt={t(poster.imageAlt, lang)}
+                      loading="lazy"
+                      className="aspect-[4/5] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-display text-lg font-semibold leading-snug text-[var(--ink-primary)]">
+                      {t(poster.title, lang)}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-sm text-[var(--ink-secondary)]">
+                      {t(poster.subtitle, lang)}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border-hairline)] pt-4 text-sm">
+              <span className="font-semibold text-[var(--ink-muted)]">
+                {lang === 'bm' ? 'Terus ke tip:' : 'Jump to habit:'}
+              </span>
+              {MICRO_HABITS.slice(0, 4).map((habit) => (
+                <button
+                  key={habit.id}
+                  type="button"
+                  onClick={() =>
+                    onOpenRoute
+                      ? onOpenRoute({
+                          view: 'quick-guide',
+                          quickGuideTab: 'all',
+                          quickGuideHabitId: habit.id,
+                        })
+                      : onNavigate('quick-guide')
+                  }
+                  className="min-h-[36px] text-left font-medium text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--accent-primary)] hover:decoration-[var(--accent-primary)]"
+                >
+                  {t(habit.title, lang)}
+                </button>
+              ))}
+            </div>
+          </section>
+
           <div className="mt-10">
             <CuratedVideoSection
               videos={ATLAS_SUBPAGE_VIDEOS.overview}
@@ -982,6 +1080,44 @@ export function AtlasPage({
                               specialNeedsSubpage: 'malaysia-pathway',
                             })
                           : onNavigate('special-needs'),
+                    },
+                  ],
+                },
+                {
+                  title: t(UI_COPY.quickGuide.atlasHeading, lang),
+                  desc: t(UI_COPY.quickGuide.exploreDesc, lang),
+                  primary: () =>
+                    onOpenRoute
+                      ? onOpenRoute({ view: 'quick-guide', quickGuideTab: 'all' })
+                      : onNavigate('quick-guide'),
+                  links: [
+                    {
+                      label: lang === 'bm' ? 'Semua 12 Tip' : 'All 12 Micro-Habits',
+                      action: () =>
+                        onOpenRoute
+                          ? onOpenRoute({ view: 'quick-guide', quickGuideTab: 'all' })
+                          : onNavigate('quick-guide'),
+                    },
+                    {
+                      label: lang === 'bm' ? 'Urus Karenah' : 'Handling Karenah',
+                      action: () =>
+                        onOpenRoute
+                          ? onOpenRoute({ view: 'quick-guide', quickGuideTab: 'calm-karenah' })
+                          : onNavigate('quick-guide'),
+                    },
+                    {
+                      label: lang === 'bm' ? 'Rutin & Sempadan' : 'Routines & Boundaries',
+                      action: () =>
+                        onOpenRoute
+                          ? onOpenRoute({ view: 'quick-guide', quickGuideTab: 'routines-boundaries' })
+                          : onNavigate('quick-guide'),
+                    },
+                    {
+                      label: lang === 'bm' ? '6 Poster Infografik' : '6 Infographic Posters',
+                      action: () =>
+                        onOpenRoute
+                          ? onOpenRoute({ view: 'quick-guide', quickGuideTab: 'posters' })
+                          : onNavigate('quick-guide'),
                     },
                   ],
                 },

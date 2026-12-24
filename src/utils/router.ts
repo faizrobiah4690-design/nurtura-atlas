@@ -29,6 +29,12 @@ export type ParentsSubpage =
   | 'repair'
   | 'shura';
 export type ResetSubView = 'breath' | 'soundscape';
+export type QuickGuideTab =
+  | 'all'
+  | 'calm-karenah'
+  | 'routines-boundaries'
+  | 'connection-character'
+  | 'posters';
 
 export interface ParsedRoute {
   view: AppView;
@@ -45,6 +51,8 @@ export interface ParsedRoute {
   stageId?: AgeStageId;
   lawId?: string;
   specialNeedsSubpage?: SpecialNeedsSubpage;
+  quickGuideTab?: QuickGuideTab;
+  quickGuideHabitId?: string;
 }
 
 const VALID_ATLAS_TABS: readonly AtlasTab[] = [
@@ -153,6 +161,14 @@ const VALID_SPECIAL_NEEDS_SUBPAGES: readonly SpecialNeedsSubpage[] = [
   'sensory-spd',
   'gdd-down-syndrome',
   'malaysia-pathway',
+];
+
+const VALID_QUICK_GUIDE_TABS: readonly QuickGuideTab[] = [
+  'all',
+  'calm-karenah',
+  'routines-boundaries',
+  'connection-character',
+  'posters',
 ];
 
 function includesString<T extends string>(list: readonly T[], value: string): value is T {
@@ -277,6 +293,21 @@ export function parseAppRoute(pathname: string): ParsedRoute {
     return { view: 'special-needs', specialNeedsSubpage };
   }
 
+  if (head === 'quick-guide') {
+    if (second === 'habit' && third) {
+      return {
+        view: 'quick-guide',
+        quickGuideTab: 'all',
+        quickGuideHabitId: third,
+      };
+    }
+    const quickGuideTab: QuickGuideTab =
+      second && includesString(VALID_QUICK_GUIDE_TABS, second)
+        ? second
+        : 'all';
+    return { view: 'quick-guide', quickGuideTab };
+  }
+
   return { view: 'atlas', atlasTab: 'overview' };
 }
 
@@ -354,6 +385,13 @@ export function buildAppPath(route: ParsedRoute): string {
       return subpage === 'overview'
         ? '/special-needs'
         : `/special-needs/${subpage}`;
+    }
+    case 'quick-guide': {
+      if (route.quickGuideHabitId) {
+        return `/quick-guide/habit/${encodeURIComponent(route.quickGuideHabitId)}`;
+      }
+      const tab = route.quickGuideTab ?? 'all';
+      return tab === 'all' ? '/quick-guide' : `/quick-guide/${tab}`;
     }
   }
 }

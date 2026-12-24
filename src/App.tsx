@@ -25,6 +25,7 @@ import {
   type AtlasTab,
   type ParentsSubpage,
   type ParsedRoute,
+  type QuickGuideTab,
   type SpecialNeedsSubpage,
   type StartTab,
 } from './utils/router';
@@ -48,6 +49,7 @@ import { LibraryPage } from './pages/LibraryPage';
 import { AbiUmmiPage } from './pages/AbiUmmiPage';
 import { ConvergencePage } from './pages/ConvergencePage';
 import { SpecialNeedsPage } from './pages/SpecialNeedsPage';
+import { QuickGuidePage } from './pages/QuickGuidePage';
 
 export function App() {
   const [lang, setLang] = useLocalStorageState<Lang>('nurtura-lang-v2', 'bm');
@@ -103,6 +105,12 @@ export function App() {
   );
   const [specialNeedsSubpage, setSpecialNeedsSubpage] =
     useState<SpecialNeedsSubpage>(initialRoute.specialNeedsSubpage ?? 'overview');
+  const [quickGuideTab, setQuickGuideTab] = useState<QuickGuideTab>(
+    initialRoute.quickGuideTab ?? 'all'
+  );
+  const [quickGuideHabitId, setQuickGuideHabitId] = useState<string | undefined>(
+    initialRoute.quickGuideHabitId
+  );
   const lastActiveChildIdRef = useRef<string | null>(null);
   const initialRouteHadStageRef = useRef<boolean>(Boolean(initialRoute.stageId));
   const isPoppingRef = useRef(false);
@@ -206,11 +214,20 @@ export function App() {
         return { view: 'convergence', lawId: selectedLawId ?? undefined };
       case 'special-needs':
         return { view: 'special-needs', specialNeedsSubpage };
+      case 'quick-guide':
+        return {
+          view: 'quick-guide',
+          quickGuideTab,
+          quickGuideHabitId:
+            quickGuideTab === 'all' ? quickGuideHabitId : undefined,
+        };
     }
   }, [
     activeView,
     atlasTab,
     parentsSubpage,
+    quickGuideHabitId,
+    quickGuideTab,
     selectedBookNumber,
     selectedLawId,
     selectedPillar,
@@ -273,6 +290,12 @@ export function App() {
       } else if (parsed.view === 'special-needs') {
         setSpecialNeedsSubpage('overview');
       }
+      if (parsed.quickGuideTab) {
+        setQuickGuideTab(parsed.quickGuideTab);
+      } else if (parsed.view === 'quick-guide') {
+        setQuickGuideTab('all');
+      }
+      setQuickGuideHabitId(parsed.quickGuideHabitId);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -299,6 +322,9 @@ export function App() {
       setStartTab('curriculum');
     } else if (view === 'special-needs') {
       setSpecialNeedsSubpage('overview');
+    } else if (view === 'quick-guide') {
+      setQuickGuideTab('all');
+      setQuickGuideHabitId(undefined);
     }
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -327,6 +353,10 @@ export function App() {
       setSpecialNeedsSubpage(route.specialNeedsSubpage);
     } else if (route.view === 'special-needs') {
       setSpecialNeedsSubpage('overview');
+    }
+    if (route.view === 'quick-guide') {
+      setQuickGuideTab(route.quickGuideTab ?? 'all');
+      setQuickGuideHabitId(route.quickGuideHabitId);
     }
     setActiveView(route.view);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -382,6 +412,16 @@ export function App() {
     setSpecialNeedsSubpage(subpage);
     setActiveView('special-needs');
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const openQuickGuide = useCallback((tab: QuickGuideTab, habitId?: string) => {
+    setSelectedBookNumber(null);
+    setQuickGuideTab(tab);
+    setQuickGuideHabitId(habitId);
+    setActiveView('quick-guide');
+    if (!habitId) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }, []);
 
   const handlePlayAudio = useCallback((track: AudioTrack) => {
@@ -624,6 +664,31 @@ export function App() {
             onPlayAudio={handlePlayAudio}
             onSharePoster={setActivePoster}
           />
+        ) : activeView === 'quick-guide' ? (
+          <QuickGuidePage
+            lang={lang}
+            profile={profile}
+            booksByNumber={booksByNumber}
+            activeTab={quickGuideTab}
+            selectedHabitId={quickGuideHabitId}
+            onTabChange={(nextTab) => {
+              setQuickGuideTab(nextTab);
+              if (nextTab !== 'all') {
+                setQuickGuideHabitId(undefined);
+              }
+            }}
+            onSelectHabit={setQuickGuideHabitId}
+            onSelectBook={openBookDossier}
+            onSelectPlaybook={openPlaybook}
+            onSaveNote={(title, body, bookNumber) =>
+              addNote({
+                kind: bookNumber !== undefined ? 'book' : 'note',
+                title,
+                body,
+                bookNumber,
+              })
+            }
+          />
         ) : (
           <ConvergencePage
             lang={lang}
@@ -723,6 +788,7 @@ export function App() {
         onSelectConvergence={() => navigateView('convergence')}
         onSelectNeurobiology={() => openStudioTab('neurobiology')}
         onSelectSpecialNeeds={openSpecialNeedsSubpage}
+        onSelectQuickGuide={openQuickGuide}
       />
 
       <FieldNotesDrawer

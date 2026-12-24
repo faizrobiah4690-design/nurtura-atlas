@@ -16,7 +16,8 @@ export type AppView =
   | 'library'
   | 'abi-ummi'
   | 'convergence'
-  | 'special-needs';
+  | 'special-needs'
+  | 'quick-guide';
 
 export type StudioTabId = StudioTab;
 
@@ -91,6 +92,7 @@ export const UI_COPY = {
     compass: { en: 'Age Compass', bm: 'Kompas Usia' },
     convergence: { en: 'Convergence', bm: 'Titik Temu' },
     specialNeeds: { en: 'Special Needs', bm: 'Anak Istimewa' },
+    quickGuide: { en: 'Quick Guide', bm: 'Panduan Ringkas' },
     more: { en: 'More', bm: 'Lagi' },
     mobileAtlas: { en: 'Atlas', bm: 'Atlas' },
     mobileStart: { en: 'Start', bm: 'Mula' },
@@ -604,6 +606,10 @@ export const UI_COPY = {
       en: 'Special Needs & Neurodiversity',
       bm: 'Anak Istimewa & Kepelbagaian Neuro',
     },
+    quickGuideGroup: {
+      en: 'Quick Guide & Posters',
+      bm: 'Panduan Ringkas & Poster',
+    },
     closeHint: { en: 'Esc to close', bm: 'Esc untuk tutup' },
   },
   notesDrawer: {
@@ -845,6 +851,56 @@ export const UI_COPY = {
     nowPlaying: {
       en: 'Now playing',
       bm: 'Sedang dimainkan',
+    },
+  },
+  quickGuide: {
+    heading: {
+      en: 'Small Daily Habits, Big Calm Impact',
+      bm: 'Tip Ringkas Harian, Impak Besar Pada Jiwa Anak',
+    },
+    intro: {
+      en: 'Twelve everyday micro-habits that look small in the moment yet steadily lower stress, soften daily pushback, and deepen trust across childhood.',
+      bm: 'Dua belas amalan kecil yang nampak remeh atau leceh di mata kita, tetapi perlahan-lahan mengurangkan karenah, menenangkan rumah, dan mengukuhkan kepercayaan anak.',
+    },
+    matcherHeading: {
+      en: 'What happened today?',
+      bm: 'Apa karenah hari ini?',
+    },
+    matcherSubtitle: {
+      en: 'Pick a common moment below or search a keyword to jump straight to the right script.',
+      bm: 'Pilih situasi yang kerap berlaku atau cari kata kunci untuk terus ke skrip dan langkah praktikal.',
+    },
+    searchPlaceholder: {
+      en: 'Search meltdown, whisper, routine, bed...',
+      bm: 'Cari mengamuk, bisik, rutin, tidur...',
+    },
+    postersHeading: {
+      en: 'Illustrated Infographic Posters',
+      bm: 'Koleksi Poster Infografik HD',
+    },
+    postersSubtitle: {
+      en: 'Save high-resolution visual guides for quick fridge reminders or share them cleanly with family and friends.',
+      bm: 'Simpan poster beresolusi tinggi sebagai rujukan pantas di rumah atau kongsikan bersama pasangan, keluarga, dan sahabat.',
+    },
+    atlasHeading: {
+      en: 'Quick Guide & Printable Posters',
+      bm: 'Panduan Ringkas & Poster Infografik',
+    },
+    atlasSubtitle: {
+      en: 'Twelve visual micro-habits and six high-save infographic posters built for busy evenings and everyday pushback.',
+      bm: 'Dua belas amalan kecil dan enam poster infografik mudah simpan untuk mengurus karenah harian dengan lebih tenang.',
+    },
+    openAll: {
+      en: 'Open Quick Guide (12)',
+      bm: 'Buka Panduan Ringkas (12)',
+    },
+    openPosters: {
+      en: 'View All 6 Posters',
+      bm: 'Lihat Semua 6 Poster',
+    },
+    exploreDesc: {
+      en: '12 everyday micro-habits, instant karenah matcher, HD poster studio, and 6 illustrated infographic posters.',
+      bm: '12 tabiat harian ringkas, padanan karenah pantas, studio poster HD, dan 6 poster infografik bergambar.',
     },
   },
 } as const;

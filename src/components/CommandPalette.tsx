@@ -17,6 +17,11 @@ import {
   SPECIAL_NEEDS_OVERVIEW,
 } from '../data/specialNeeds';
 import type { SpecialNeedsSubpage } from '../data/specialNeeds/types';
+import {
+  FLAGSHIP_INFOGRAPHICS,
+  MICRO_HABITS,
+  type QuickGuideTab,
+} from '../data/microHabits';
 
 type SearchResult =
   | { kind: 'book'; id: string; title: string; subtitle: string; bookNumber: number }
@@ -26,7 +31,8 @@ type SearchResult =
   | { kind: 'law'; id: string; title: string; subtitle: string }
   | { kind: 'neurobiology'; id: string; title: string; subtitle: string }
   | { kind: 'sexed'; id: string; title: string; subtitle: string }
-  | { kind: 'special-needs'; id: string; title: string; subtitle: string; subpage: SpecialNeedsSubpage };
+  | { kind: 'special-needs'; id: string; title: string; subtitle: string; subpage: SpecialNeedsSubpage }
+  | { kind: 'quick-guide'; id: string; title: string; subtitle: string; tab: QuickGuideTab; habitId?: string };
 
 export function CommandPalette({
   open,
@@ -46,6 +52,7 @@ export function CommandPalette({
   onSelectConvergence,
   onSelectNeurobiology,
   onSelectSpecialNeeds,
+  onSelectQuickGuide,
 }: {
   open: boolean;
   onClose: () => void;
@@ -64,6 +71,7 @@ export function CommandPalette({
   onSelectConvergence: () => void;
   onSelectNeurobiology: () => void;
   onSelectSpecialNeeds: (subpage: SpecialNeedsSubpage) => void;
+  onSelectQuickGuide: (tab: QuickGuideTab, habitId?: string) => void;
 }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -325,6 +333,65 @@ export function CommandPalette({
           subpage: 'malaysia-pathway',
         });
       }
+
+      const quickGuideKeywords =
+        'karenah leceh tips bisik 9 minit rutin poster infografik whisper roughhouse repair impatience usefulness quick guide micro habit';
+
+      for (const habit of MICRO_HABITS) {
+        const hay = [
+          habit.id,
+          habit.title.en,
+          habit.title.bm,
+          habit.posterHeadline.en,
+          habit.posterHeadline.bm,
+          habit.whyItFeelsSmall.en,
+          habit.whyItFeelsSmall.bm,
+          habit.hiddenBigImpact.en,
+          habit.hiddenBigImpact.bm,
+          habit.script.insteadOf.en,
+          habit.script.insteadOf.bm,
+          habit.script.trySaying.en,
+          habit.script.trySaying.bm,
+          ...habit.karenahTags.flatMap((tag) => [tag.en, tag.bm]),
+          quickGuideKeywords,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (hay.includes(q)) {
+          out.push({
+            kind: 'quick-guide',
+            id: `qg-habit-${habit.id}`,
+            title: t(habit.title, lang),
+            subtitle: t(habit.hiddenBigImpact, lang),
+            tab: 'all',
+            habitId: habit.id,
+          });
+        }
+      }
+
+      for (const poster of FLAGSHIP_INFOGRAPHICS) {
+        const hay = [
+          poster.id,
+          poster.title.en,
+          poster.title.bm,
+          poster.subtitle.en,
+          poster.subtitle.bm,
+          ...poster.keyTakeaways.flatMap((pt) => [pt.en, pt.bm]),
+          'poster infografik infographic cetak print share kongsi',
+          quickGuideKeywords,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (hay.includes(q)) {
+          out.push({
+            kind: 'quick-guide',
+            id: `qg-poster-${poster.id}`,
+            title: t(poster.title, lang),
+            subtitle: t(poster.subtitle, lang),
+            tab: 'posters',
+          });
+        }
+      }
     }
 
     return out.slice(0, 18);
@@ -352,6 +419,7 @@ export function CommandPalette({
     else if (item.kind === 'stage') onSelectStage(item.stageId);
     else if (item.kind === 'neurobiology' || item.kind === 'sexed') onSelectNeurobiology();
     else if (item.kind === 'special-needs') onSelectSpecialNeeds(item.subpage);
+    else if (item.kind === 'quick-guide') onSelectQuickGuide(item.tab, item.habitId);
     else onSelectConvergence();
   };
 
@@ -373,6 +441,8 @@ export function CommandPalette({
         return t(UI_COPY.commandPalette.sexEdGroup, lang);
       case 'special-needs':
         return t(UI_COPY.commandPalette.specialNeedsGroup, lang);
+      case 'quick-guide':
+        return t(UI_COPY.commandPalette.quickGuideGroup, lang);
       case 'law':
         return t(UI_COPY.commandPalette.lawsGroup, lang);
     }
