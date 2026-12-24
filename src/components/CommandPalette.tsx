@@ -11,6 +11,12 @@ import type {
   SingleParentTrack,
 } from '../types/parenting';
 import { UI_COPY, t } from '../data/uiCopy';
+import {
+  MALAYSIA_PATHWAY,
+  SPECIAL_NEEDS_CONDITIONS,
+  SPECIAL_NEEDS_OVERVIEW,
+} from '../data/specialNeeds';
+import type { SpecialNeedsSubpage } from '../data/specialNeeds/types';
 
 type SearchResult =
   | { kind: 'book'; id: string; title: string; subtitle: string; bookNumber: number }
@@ -19,7 +25,8 @@ type SearchResult =
   | { kind: 'stage'; id: string; title: string; subtitle: string; stageId: AgeStageGuide['id'] }
   | { kind: 'law'; id: string; title: string; subtitle: string }
   | { kind: 'neurobiology'; id: string; title: string; subtitle: string }
-  | { kind: 'sexed'; id: string; title: string; subtitle: string };
+  | { kind: 'sexed'; id: string; title: string; subtitle: string }
+  | { kind: 'special-needs'; id: string; title: string; subtitle: string; subpage: SpecialNeedsSubpage };
 
 export function CommandPalette({
   open,
@@ -38,6 +45,7 @@ export function CommandPalette({
   onSelectStage,
   onSelectConvergence,
   onSelectNeurobiology,
+  onSelectSpecialNeeds,
 }: {
   open: boolean;
   onClose: () => void;
@@ -55,6 +63,7 @@ export function CommandPalette({
   onSelectStage: (stageId: AgeStageGuide['id']) => void;
   onSelectConvergence: () => void;
   onSelectNeurobiology: () => void;
+  onSelectSpecialNeeds: (subpage: SpecialNeedsSubpage) => void;
 }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -223,6 +232,101 @@ export function CommandPalette({
       }
     }
 
+    if (q) {
+      const specialNeedsKeywords =
+        'special needs neurodiversity anak istimewa oku ok stigma adhd autisme autism asd rsd time blindness disleksia dyslexia dyscalculia dysgraphia speech delay lewat bercakap gagap apraxia sensori spd interoception vestibular gdd down syndrome sindrom down kad oku jkm ppki ppi permata kurnia emk 3pk nasom';
+
+      const overviewHay = [
+        SPECIAL_NEEDS_OVERVIEW.heroTitle.en,
+        SPECIAL_NEEDS_OVERVIEW.heroTitle.bm,
+        SPECIAL_NEEDS_OVERVIEW.heroLead.en,
+        SPECIAL_NEEDS_OVERVIEW.heroLead.bm,
+        ...SPECIAL_NEEDS_OVERVIEW.observationSignals.map(
+          (s) => `${s.prompt.en} ${s.prompt.bm}`
+        ),
+        specialNeedsKeywords,
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (overviewHay.includes(q)) {
+        out.push({
+          kind: 'special-needs',
+          id: 'sn-overview',
+          title: t(UI_COPY.specialNeeds.title, lang),
+          subtitle: t(SPECIAL_NEEDS_OVERVIEW.heroLead, lang),
+          subpage: 'overview',
+        });
+      }
+
+      const conditionKeywords: Record<string, string> = {
+        adhd: 'adhd rsd time blindness executive function hyperactive fokus impuls anak istimewa oku ok',
+        autism: 'autisme autism asd spectrum spektrum meltdown stimming anak istimewa oku ok',
+        'dyslexia-learning':
+          'disleksia dyslexia dyscalculia dysgraphia membaca ejaan menulis learning anak istimewa oku ok',
+        'speech-delay':
+          'speech delay lewat bercakap gagap apraxia bahasa pertuturan anak istimewa oku ok',
+        'sensory-spd':
+          'sensori spd interoception vestibular proprioception sensory processing anak istimewa oku ok',
+        'gdd-down-syndrome':
+          'gdd down syndrome sindrom down global developmental delay anak istimewa oku ok',
+      };
+
+      for (const cond of SPECIAL_NEEDS_CONDITIONS) {
+        const hay = [
+          cond.title.en,
+          cond.title.bm,
+          cond.subtitle.en,
+          cond.subtitle.bm,
+          cond.oneLineCompass.en,
+          cond.oneLineCompass.bm,
+          cond.whatItIs.en,
+          cond.whatItIs.bm,
+          ...cond.earlySignsByAge.flatMap((g) =>
+            g.signs.map((s) => `${s.en} ${s.bm}`)
+          ),
+          conditionKeywords[cond.id] ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (hay.includes(q)) {
+          out.push({
+            kind: 'special-needs',
+            id: `sn-${cond.id}`,
+            title: t(cond.title, lang),
+            subtitle: t(cond.oneLineCompass, lang),
+            subpage: cond.id,
+          });
+        }
+      }
+
+      const pathwayHay = [
+        MALAYSIA_PATHWAY.title.en,
+        MALAYSIA_PATHWAY.title.bm,
+        MALAYSIA_PATHWAY.subtitle.en,
+        MALAYSIA_PATHWAY.subtitle.bm,
+        MALAYSIA_PATHWAY.intro.en,
+        MALAYSIA_PATHWAY.intro.bm,
+        ...MALAYSIA_PATHWAY.steps.map(
+          (st) => `${st.agency} ${st.title.en} ${st.title.bm}`
+        ),
+        ...MALAYSIA_PATHWAY.supportOrganizations.map(
+          (org) => `${org.name} ${org.focus.en} ${org.focus.bm}`
+        ),
+        'kad oku jkm ppki ppi permata kurnia emk 3pk nasom stigma ok oku anak istimewa malaysia',
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (pathwayHay.includes(q)) {
+        out.push({
+          kind: 'special-needs',
+          id: 'sn-malaysia-pathway',
+          title: t(MALAYSIA_PATHWAY.title, lang),
+          subtitle: t(MALAYSIA_PATHWAY.subtitle, lang),
+          subpage: 'malaysia-pathway',
+        });
+      }
+    }
+
     return out.slice(0, 18);
   }, [
     books,
@@ -247,6 +351,7 @@ export function CommandPalette({
     else if (item.kind === 'singleparent') onSelectSingleParentTrack(item.trackId);
     else if (item.kind === 'stage') onSelectStage(item.stageId);
     else if (item.kind === 'neurobiology' || item.kind === 'sexed') onSelectNeurobiology();
+    else if (item.kind === 'special-needs') onSelectSpecialNeeds(item.subpage);
     else onSelectConvergence();
   };
 
@@ -266,6 +371,8 @@ export function CommandPalette({
         return t(UI_COPY.commandPalette.neurobiologyGroup, lang);
       case 'sexed':
         return t(UI_COPY.commandPalette.sexEdGroup, lang);
+      case 'special-needs':
+        return t(UI_COPY.commandPalette.specialNeedsGroup, lang);
       case 'law':
         return t(UI_COPY.commandPalette.lawsGroup, lang);
     }

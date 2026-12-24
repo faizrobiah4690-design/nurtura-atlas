@@ -1166,6 +1166,175 @@ async function runDataChecks() {
     } else {
       fail('Missing src/data/videoCatalog.ts');
     }
+
+    // SPECIAL NEEDS & NEURODIVERSITY HUB
+    if (fs.existsSync(path.join(SRC_DIR, 'data/specialNeeds/index.ts'))) {
+      const { SPECIAL_NEEDS_OVERVIEW, SPECIAL_NEEDS_CONDITIONS, MALAYSIA_PATHWAY } = await vite.ssrLoadModule(
+        '/src/data/specialNeeds/index.ts'
+      );
+      const { POSTER_ART_IDS } = await vite.ssrLoadModule('/src/data/posterCopy/types.ts');
+      const validPosterArtIds = new Set(POSTER_ART_IDS || []);
+      const expectedCondIds = [
+        'adhd',
+        'autism',
+        'dyslexia-learning',
+        'speech-delay',
+        'sensory-spd',
+        'gdd-down-syndrome',
+      ];
+      const snIndoRegex = /\b(kelekatan|perilaku|memicu|mengelola|kesadaran|berbeda|karena|orang tua|siklus|pemicu|memvalidasi)\b/gi;
+      const checkNoIndoRecursive = (val, ctx) => {
+        if (typeof val === 'string') {
+          const m = val.match(snIndoRegex);
+          if (m) fail(`${ctx}: contains Indonesianism (${[...new Set(m)].join(', ')})`);
+        } else if (Array.isArray(val)) {
+          val.forEach((item, i) => checkNoIndoRecursive(item, `${ctx}[${i}]`));
+        } else if (val && typeof val === 'object') {
+          for (const [k, v] of Object.entries(val)) {
+            checkNoIndoRecursive(v, `${ctx}.${k}`);
+          }
+        }
+      };
+
+      // Overview
+      if (!SPECIAL_NEEDS_OVERVIEW || typeof SPECIAL_NEEDS_OVERVIEW !== 'object') {
+        fail('SPECIAL_NEEDS_OVERVIEW: missing object');
+      } else {
+        checkBilingual(SPECIAL_NEEDS_OVERVIEW.heroTitle, 'SPECIAL_NEEDS_OVERVIEW.heroTitle');
+        checkBilingual(SPECIAL_NEEDS_OVERVIEW.heroLead, 'SPECIAL_NEEDS_OVERVIEW.heroLead');
+        checkBilingual(SPECIAL_NEEDS_OVERVIEW.compassionAnchor, 'SPECIAL_NEEDS_OVERVIEW.compassionAnchor');
+        checkBilingual(SPECIAL_NEEDS_OVERVIEW.clinicalDisclaimer, 'SPECIAL_NEEDS_OVERVIEW.clinicalDisclaimer');
+        checkBilingual(SPECIAL_NEEDS_OVERVIEW.coOccurrenceNote, 'SPECIAL_NEEDS_OVERVIEW.coOccurrenceNote');
+        checkBookNumbers(SPECIAL_NEEDS_OVERVIEW.relatedBookNumbers, 'SPECIAL_NEEDS_OVERVIEW.relatedBookNumbers');
+        if (!Array.isArray(SPECIAL_NEEDS_OVERVIEW.observationSignals) || SPECIAL_NEEDS_OVERVIEW.observationSignals.length < 12) {
+          fail(`SPECIAL_NEEDS_OVERVIEW.observationSignals: expected >= 12, got ${SPECIAL_NEEDS_OVERVIEW.observationSignals?.length}`);
+        } else {
+          SPECIAL_NEEDS_OVERVIEW.observationSignals.forEach((sig, i) => {
+            const sCtx = `SPECIAL_NEEDS_OVERVIEW.observationSignals[${i}]`;
+            checkBilingual(sig?.prompt, `${sCtx}.prompt`);
+            checkBilingual(sig?.gentleTip, `${sCtx}.gentleTip`);
+            if (!Array.isArray(sig?.suggestsSubpages) || sig.suggestsSubpages.length === 0) {
+              fail(`${sCtx}.suggestsSubpages: empty`);
+            } else {
+              for (const sid of sig.suggestsSubpages) {
+                if (!expectedCondIds.includes(sid)) fail(`${sCtx}.suggestsSubpages: invalid id '${sid}'`);
+              }
+            }
+          });
+        }
+        checkNoAbiUmmiRecursive(SPECIAL_NEEDS_OVERVIEW, 'SPECIAL_NEEDS_OVERVIEW');
+        checkNoIndoRecursive(SPECIAL_NEEDS_OVERVIEW, 'SPECIAL_NEEDS_OVERVIEW');
+      }
+
+      // Conditions (exact 6 IDs)
+      if (!Array.isArray(SPECIAL_NEEDS_CONDITIONS) || SPECIAL_NEEDS_CONDITIONS.length !== 6) {
+        fail(`SPECIAL_NEEDS_CONDITIONS: expected 6 conditions, got ${SPECIAL_NEEDS_CONDITIONS?.length}`);
+      } else {
+        const seenCondIds = new Set();
+        SPECIAL_NEEDS_CONDITIONS.forEach((cond, i) => {
+          const cCtx = `SPECIAL_NEEDS_CONDITIONS[${i}] (${cond?.id})`;
+          if (!cond?.id || !expectedCondIds.includes(cond.id)) {
+            fail(`${cCtx}: invalid condition id '${cond?.id}'`);
+          } else if (seenCondIds.has(cond.id)) {
+            fail(`${cCtx}: duplicate condition id '${cond.id}'`);
+          } else {
+            seenCondIds.add(cond.id);
+          }
+          checkBilingual(cond?.shortLabel, `${cCtx}.shortLabel`);
+          checkBilingual(cond?.title, `${cCtx}.title`);
+          checkBilingual(cond?.subtitle, `${cCtx}.subtitle`);
+          checkBilingual(cond?.oneLineCompass, `${cCtx}.oneLineCompass`);
+          checkBilingual(cond?.posterHook, `${cCtx}.posterHook`);
+          checkBilingual(cond?.posterLine, `${cCtx}.posterLine`);
+          if (!validPosterArtIds.has(cond?.posterArtId)) {
+            fail(`${cCtx}.posterArtId: invalid '${cond?.posterArtId}'`);
+          }
+          checkBilingual(cond?.whatItIs, `${cCtx}.whatItIs`);
+          checkBilingual(cond?.brainAndNervousSystem, `${cCtx}.brainAndNervousSystem`);
+          checkBilingual(cond?.commonCoOccurrences, `${cCtx}.commonCoOccurrences`);
+          checkBilingual(cond?.islamicAndRahmahLens?.principle, `${cCtx}.islamicAndRahmahLens.principle`);
+          checkBilingual(cond?.islamicAndRahmahLens?.worshipAdaptation, `${cCtx}.islamicAndRahmahLens.worshipAdaptation`);
+          checkBilingual(cond?.islamicAndRahmahLens?.duaOrAnchor, `${cCtx}.islamicAndRahmahLens.duaOrAnchor`);
+          checkScripts(cond?.parentScripts, `${cCtx}.parentScripts`, 1);
+          checkBookNumbers(cond?.relatedBookNumbers, `${cCtx}.relatedBookNumbers`);
+          if (!Array.isArray(cond?.relatedPlaybookIds) || cond.relatedPlaybookIds.length === 0) {
+            fail(`${cCtx}.relatedPlaybookIds: empty`);
+          } else {
+            for (const rpid of cond.relatedPlaybookIds) {
+              if (pbIds.size > 0 && !pbIds.has(rpid)) {
+                fail(`${cCtx}.relatedPlaybookIds: unknown playbook id '${rpid}'`);
+              }
+            }
+          }
+          checkNoAbiUmmiRecursive(cond, cCtx);
+          checkNoIndoRecursive(cond, cCtx);
+        });
+        for (const reqId of expectedCondIds) {
+          if (!seenCondIds.has(reqId)) fail(`SPECIAL_NEEDS_CONDITIONS: missing required id '${reqId}'`);
+        }
+      }
+
+      // Malaysia Pathway
+      if (!MALAYSIA_PATHWAY || typeof MALAYSIA_PATHWAY !== 'object') {
+        fail('MALAYSIA_PATHWAY: missing object');
+      } else {
+        checkBilingual(MALAYSIA_PATHWAY.title, 'MALAYSIA_PATHWAY.title');
+        checkBilingual(MALAYSIA_PATHWAY.subtitle, 'MALAYSIA_PATHWAY.subtitle');
+        checkBilingual(MALAYSIA_PATHWAY.intro, 'MALAYSIA_PATHWAY.intro');
+        checkBilingual(MALAYSIA_PATHWAY.clinicalDisclaimer, 'MALAYSIA_PATHWAY.clinicalDisclaimer');
+        checkBookNumbers(MALAYSIA_PATHWAY.relatedBookNumbers, 'MALAYSIA_PATHWAY.relatedBookNumbers');
+        if (!Array.isArray(MALAYSIA_PATHWAY.steps) || MALAYSIA_PATHWAY.steps.length !== 5) {
+          fail(`MALAYSIA_PATHWAY.steps: expected 5 steps, got ${MALAYSIA_PATHWAY.steps?.length}`);
+        } else {
+          MALAYSIA_PATHWAY.steps.forEach((st, i) => {
+            checkBilingual(st?.title, `MALAYSIA_PATHWAY.steps[${i}].title`);
+            checkBilingual(st?.whatHappens, `MALAYSIA_PATHWAY.steps[${i}].whatHappens`);
+          });
+        }
+        if (!Array.isArray(MALAYSIA_PATHWAY.kadOkuMyths) || MALAYSIA_PATHWAY.kadOkuMyths.length < 5) {
+          fail(`MALAYSIA_PATHWAY.kadOkuMyths: expected >= 5, got ${MALAYSIA_PATHWAY.kadOkuMyths?.length}`);
+        } else {
+          MALAYSIA_PATHWAY.kadOkuMyths.forEach((m, i) => {
+            checkBilingual(m?.myth, `MALAYSIA_PATHWAY.kadOkuMyths[${i}].myth`);
+            checkBilingual(m?.reality, `MALAYSIA_PATHWAY.kadOkuMyths[${i}].reality`);
+          });
+        }
+        if (!Array.isArray(MALAYSIA_PATHWAY.supportOrganizations) || MALAYSIA_PATHWAY.supportOrganizations.length < 7) {
+          fail(`MALAYSIA_PATHWAY.supportOrganizations: expected >= 7, got ${MALAYSIA_PATHWAY.supportOrganizations?.length}`);
+        } else {
+          MALAYSIA_PATHWAY.supportOrganizations.forEach((org, i) => {
+            checkBilingual(org?.focus, `MALAYSIA_PATHWAY.supportOrganizations[${i}].focus`);
+            checkBilingual(org?.services, `MALAYSIA_PATHWAY.supportOrganizations[${i}].services`);
+            checkBilingual(org?.accessNote, `MALAYSIA_PATHWAY.supportOrganizations[${i}].accessNote`);
+          });
+        }
+        checkScripts(MALAYSIA_PATHWAY.stigmaScripts, 'MALAYSIA_PATHWAY.stigmaScripts', 4);
+        if (!Array.isArray(MALAYSIA_PATHWAY.parentBurnoutShield) || MALAYSIA_PATHWAY.parentBurnoutShield.length !== 5) {
+          fail(`MALAYSIA_PATHWAY.parentBurnoutShield: expected 5 pillars, got ${MALAYSIA_PATHWAY.parentBurnoutShield?.length}`);
+        } else {
+          MALAYSIA_PATHWAY.parentBurnoutShield.forEach((p, i) => {
+            checkBilingual(p?.title, `MALAYSIA_PATHWAY.parentBurnoutShield[${i}].title`);
+            checkBilingual(p?.detail, `MALAYSIA_PATHWAY.parentBurnoutShield[${i}].detail`);
+            checkBilingual(p?.dailyMicroHabit, `MALAYSIA_PATHWAY.parentBurnoutShield[${i}].dailyMicroHabit`);
+          });
+        }
+        if (!Array.isArray(MALAYSIA_PATHWAY.doctorVisitChecklist) || MALAYSIA_PATHWAY.doctorVisitChecklist.length < 10) {
+          fail(`MALAYSIA_PATHWAY.doctorVisitChecklist: expected >= 10, got ${MALAYSIA_PATHWAY.doctorVisitChecklist?.length}`);
+        } else {
+          MALAYSIA_PATHWAY.doctorVisitChecklist.forEach((it, i) => {
+            checkBilingual(it?.category, `MALAYSIA_PATHWAY.doctorVisitChecklist[${i}].category`);
+            checkBilingual(it?.item, `MALAYSIA_PATHWAY.doctorVisitChecklist[${i}].item`);
+            checkBilingual(it?.whyItHelps, `MALAYSIA_PATHWAY.doctorVisitChecklist[${i}].whyItHelps`);
+          });
+        }
+        checkNoAbiUmmiRecursive(MALAYSIA_PATHWAY, 'MALAYSIA_PATHWAY');
+        checkNoIndoRecursive(MALAYSIA_PATHWAY, 'MALAYSIA_PATHWAY');
+      }
+
+      pass('Validated specialNeeds data (overview, 6 conditions, Malaysia pathway, bilingual, valid refs/posterArtId, 0 em-dashes/Abi/Ummi/Indonesianisms)');
+    } else {
+      fail('Missing src/data/specialNeeds/index.ts');
+    }
   } finally {
     await vite.close();
   }
@@ -2499,6 +2668,74 @@ async function runBrowserAudit() {
     const convLaw2 = await visitAndCollect('/convergence/law-02-connection-before-correction', 3);
     assertDisjointGroups('Zero-reuse Convergence Law #1 vs Law #2', [convLaw1, convLaw2]);
 
+    // 11. Special Needs Hub: ALL 8 routes (clean URLs + strictly disjoint 24 unique YouTube IDs + interactive tools + screenshots)
+    const snOverview = await visitAndCollect('/special-needs', 3);
+    await auditScreen('Desktop Special Needs Overview', 'desktop-sn-overview.png');
+
+    // Interactive Observation Explorer check on /special-needs
+    const explorer = page.locator('#observation-explorer');
+    const explorerBoxes = explorer.locator('input[type="checkbox"]');
+    await explorerBoxes.nth(0).check();
+    await explorerBoxes.nth(1).check();
+    await page.waitForTimeout(100);
+    const explorerAsideText = await explorer.locator('aside').innerText();
+    if (!/signal(?:s)? matched|Read guide/i.test(explorerAsideText)) {
+      fail(`ObservationExplorer did not render matching recommendations after checking 2 signals: ${explorerAsideText.slice(0, 140)}`);
+    } else {
+      pass('ObservationExplorer updated matching guide recommendations after checking 2 signals');
+    }
+
+    const snAdhd = await visitAndCollect('/special-needs/adhd', 3);
+    await auditScreen('Desktop Special Needs ADHD', 'desktop-sn-adhd.png');
+
+    const snAutism = await visitAndCollect('/special-needs/autism', 3);
+    const snDyslexia = await visitAndCollect('/special-needs/dyslexia-learning', 3);
+    const snSpeech = await visitAndCollect('/special-needs/speech-delay', 3);
+    const snSensory = await visitAndCollect('/special-needs/sensory-spd', 3);
+    const snGdd = await visitAndCollect('/special-needs/gdd-down-syndrome', 3);
+
+    const snPathway = await visitAndCollect('/special-needs/malaysia-pathway', 3);
+    await auditScreen('Desktop Special Needs Malaysia Pathway', 'desktop-sn-malaysia-pathway.png');
+
+    assertDisjointGroups('Zero-reuse Special Needs Hub (8 routes = 24 IDs)', [
+      snOverview,
+      snAdhd,
+      snAutism,
+      snDyslexia,
+      snSpeech,
+      snSensory,
+      snGdd,
+      snPathway,
+    ]);
+
+    // Interactive Doctor Visit Prep Checklist check (tick item + add note + reload persistence)
+    const prepSection = page.locator('#doctor-visit-prep');
+    const firstPrepCheckbox = prepSection.locator('input[type="checkbox"]').first();
+    await firstPrepCheckbox.check();
+    const prepNotesInput = prepSection.locator('#doctor-visit-notes');
+    await prepNotesInput.fill('Bring preschool observation notes for KK appointment.');
+    await page.waitForTimeout(120);
+    const prepProgressBefore = await prepSection.locator('div[role="progressbar"]').getAttribute('aria-valuenow');
+    await page.reload({ waitUntil: 'networkidle' });
+    const prepCheckedAfter = await page.locator('#doctor-visit-prep input[type="checkbox"]').first().isChecked();
+    const prepNotesAfter = await page.locator('#doctor-visit-prep #doctor-visit-notes').inputValue();
+    const prepProgressAfter = await page.locator('#doctor-visit-prep div[role="progressbar"]').getAttribute('aria-valuenow');
+    if (!prepCheckedAfter || !prepNotesAfter.includes('preschool observation notes') || Number(prepProgressAfter) <= 0 || prepProgressBefore !== prepProgressAfter) {
+      fail(`DoctorVisitPrepChecklist did not persist state across reload (checked=${prepCheckedAfter}, progress=${prepProgressBefore}->${prepProgressAfter}, notes="${prepNotesAfter}")`);
+    } else {
+      pass(`DoctorVisitPrepChecklist persisted ticked item (${prepProgressAfter}%) & note across reload`);
+    }
+
+    // BM + Evening screenshot for /special-needs/adhd
+    await page.goto(`${baseUrl}/special-needs/adhd`, { waitUntil: 'networkidle' });
+    await page.locator('header button[aria-label*="Evening Lamp"]').click();
+    await page.locator('header button[aria-label*="Bahasa Melayu"]').click();
+    await page.waitForTimeout(150);
+    await auditScreen('Desktop BM Evening Special Needs ADHD', 'desktop-sn-bm-evening-adhd.png');
+    // Reset to EN + Daylight
+    await page.locator('header button[aria-label*="English"]').click();
+    await page.locator('header button[aria-label*="Daylight"]').click();
+
     // Return home for laptop/mobile responsive checks
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
 
@@ -2570,6 +2807,10 @@ async function runBrowserAudit() {
     await auditScreen('Mobile 390 Share Poster', 'mobile-390-share-poster.png');
     await posterDialog.locator('button[aria-label="Close share poster studio"]').click();
     await posterDialog.waitFor({ state: 'hidden' });
+
+    // Mobile 390x844 Special Needs ADHD
+    await page.goto(`${baseUrl}/special-needs/adhd`, { waitUntil: 'networkidle' });
+    await auditScreen('Mobile 390 Special Needs ADHD', 'mobile-390-sn-adhd.png');
 
     // Mobile 360x800 narrow phone fit check
     await page.setViewportSize({ width: 360, height: 800 });

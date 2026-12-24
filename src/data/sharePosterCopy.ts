@@ -5,6 +5,7 @@ import type {
   SacredWisdomItem,
 } from '../types/parenting';
 import type { InsightSpark } from './insightSparks';
+import type { SpecialNeedsConditionGuide } from './specialNeeds/types';
 import {
   BOOK_POSTER_COPY,
   PLAYBOOK_POSTER_COPY,
@@ -367,5 +368,53 @@ export function buildPlaybookPoster(
     },
     shareCaption: buildShareCaption(hook, line, source),
     defaultBackdrop: 'evening-lantern',
+  };
+}
+
+export function buildSpecialNeedsPoster(
+  condition: SpecialNeedsConditionGuide
+): SharePosterPayload {
+  const kicker: BilingualText = {
+    en: 'Special Needs & Neurodiversity',
+    bm: 'Anak Istimewa & Neurodiversiti',
+  };
+  const hook: BilingualText = {
+    en: sanitizeText(condition.posterHook.en),
+    bm: sanitizeText(condition.posterHook.bm),
+  };
+  const line: BilingualText = {
+    en: sanitizeText(condition.posterLine.en),
+    bm: sanitizeText(condition.posterLine.bm),
+  };
+  const source: BilingualText = {
+    en: `Nurtura Atlas · ${sanitizeText(condition.shortLabel.en)}`,
+    bm: `Nurtura Atlas · ${sanitizeText(condition.shortLabel.bm)}`,
+  };
+  const body: BilingualText = {
+    en: clampWords(condition.oneLineCompass.en, 45),
+    bm: clampWords(condition.oneLineCompass.bm, 45),
+  };
+  const heartTakeaway: BilingualText = {
+    en: clampWords(condition.islamicAndRahmahLens.principle.en, 34),
+    bm: clampWords(condition.islamicAndRahmahLens.principle.bm, 34),
+  };
+
+  return {
+    id: `poster-sn-${condition.id}`,
+    kind: 'spark',
+    kicker,
+    hook,
+    line,
+    artId: condition.posterArtId,
+    source,
+    headline: hook,
+    body,
+    heartTakeaway,
+    attribution: {
+      en: sanitizeText(condition.title.en),
+      bm: sanitizeText(condition.title.bm),
+    },
+    shareCaption: buildShareCaption(hook, line, source),
+    defaultBackdrop: 'botanical-olive',
   };
 }

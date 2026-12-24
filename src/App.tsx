@@ -25,6 +25,7 @@ import {
   type AtlasTab,
   type ParentsSubpage,
   type ParsedRoute,
+  type SpecialNeedsSubpage,
   type StartTab,
 } from './utils/router';
 import { useFieldNotes, useLocalStorageState } from './hooks/usePersistentState';
@@ -46,6 +47,7 @@ import { PlaybooksPage } from './pages/PlaybooksPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { AbiUmmiPage } from './pages/AbiUmmiPage';
 import { ConvergencePage } from './pages/ConvergencePage';
+import { SpecialNeedsPage } from './pages/SpecialNeedsPage';
 
 export function App() {
   const [lang, setLang] = useLocalStorageState<Lang>('nurtura-lang-v2', 'bm');
@@ -99,6 +101,8 @@ export function App() {
       ? initialRoute.lawId
       : null
   );
+  const [specialNeedsSubpage, setSpecialNeedsSubpage] =
+    useState<SpecialNeedsSubpage>(initialRoute.specialNeedsSubpage ?? 'overview');
   const lastActiveChildIdRef = useRef<string | null>(null);
   const initialRouteHadStageRef = useRef<boolean>(Boolean(initialRoute.stageId));
   const isPoppingRef = useRef(false);
@@ -200,6 +204,8 @@ export function App() {
         return { view: 'compass', stageId: selectedStageId };
       case 'convergence':
         return { view: 'convergence', lawId: selectedLawId ?? undefined };
+      case 'special-needs':
+        return { view: 'special-needs', specialNeedsSubpage };
     }
   }, [
     activeView,
@@ -211,6 +217,7 @@ export function App() {
     selectedPlaybookId,
     selectedSingleParentTrackId,
     selectedStageId,
+    specialNeedsSubpage,
     startStepNum,
     startTab,
     studioSubTopic,
@@ -261,6 +268,11 @@ export function App() {
       } else if (parsed.view === 'convergence' && !parsed.lawId) {
         setSelectedLawId(null);
       }
+      if (parsed.specialNeedsSubpage) {
+        setSpecialNeedsSubpage(parsed.specialNeedsSubpage);
+      } else if (parsed.view === 'special-needs') {
+        setSpecialNeedsSubpage('overview');
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -285,6 +297,8 @@ export function App() {
       setAtlasTab('overview');
     } else if (view === 'start') {
       setStartTab('curriculum');
+    } else if (view === 'special-needs') {
+      setSpecialNeedsSubpage('overview');
     }
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -308,6 +322,11 @@ export function App() {
     if (route.playbookId) setSelectedPlaybookId(route.playbookId);
     if (route.view === 'convergence') {
       setSelectedLawId(route.lawId ?? null);
+    }
+    if (route.specialNeedsSubpage) {
+      setSpecialNeedsSubpage(route.specialNeedsSubpage);
+    } else if (route.view === 'special-needs') {
+      setSpecialNeedsSubpage('overview');
     }
     setActiveView(route.view);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -355,6 +374,13 @@ export function App() {
     setParentsSubpage('single-parent');
     setSelectedSingleParentTrackId(trackId);
     setActiveView('abi-ummi');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const openSpecialNeedsSubpage = useCallback((subpage: SpecialNeedsSubpage) => {
+    setSelectedBookNumber(null);
+    setSpecialNeedsSubpage(subpage);
+    setActiveView('special-needs');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
@@ -491,6 +517,7 @@ export function App() {
             onStopAudio={() => setActiveTrack(null)}
             onSharePoster={setActivePoster}
             onStepCompleted={momentum.recordCurriculumStep}
+            onOpenSpecialNeeds={openSpecialNeedsSubpage}
           />
         ) : activeView === 'studio' ? (
           <StudioPage
@@ -575,6 +602,27 @@ export function App() {
             onSelectBook={openBookDossier}
             onSavePrompt={handleSavePrompt}
             onPlayAudio={handlePlayAudio}
+          />
+        ) : activeView === 'special-needs' ? (
+          <SpecialNeedsPage
+            lang={lang}
+            profile={profile}
+            booksByNumber={booksByNumber}
+            playbooks={CRISIS_PLAYBOOKS}
+            activeSubpage={specialNeedsSubpage}
+            onSubpageChange={setSpecialNeedsSubpage}
+            onSelectBook={openBookDossier}
+            onSelectPlaybook={openPlaybook}
+            onSaveNote={(title, body, bookNumber) =>
+              addNote({
+                kind: bookNumber !== undefined ? 'book' : 'note',
+                title,
+                body,
+                bookNumber,
+              })
+            }
+            onPlayAudio={handlePlayAudio}
+            onSharePoster={setActivePoster}
           />
         ) : (
           <ConvergencePage
@@ -674,6 +722,7 @@ export function App() {
         onSelectStage={openStage}
         onSelectConvergence={() => navigateView('convergence')}
         onSelectNeurobiology={() => openStudioTab('neurobiology')}
+        onSelectSpecialNeeds={openSpecialNeedsSubpage}
       />
 
       <FieldNotesDrawer

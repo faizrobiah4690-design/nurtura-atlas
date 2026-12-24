@@ -53,6 +53,16 @@ const STUDIO_TRANSLATOR_KEYS = ['calm', 'emotions', 'siblings', 'faith', 'screen
 const ATLAS_SUBPAGE_KEYS = ['overview', 'sparks', 'explore'];
 const START_SUBPAGE_KEYS = ['quick', 'wisdom-all', 'wisdom-quran', 'wisdom-dua', 'wisdom-prophetic'];
 const LIBRARY_PILLAR_KEYS = ['all', 'science', 'practice', 'islamic'];
+const SPECIAL_NEEDS_SUBPAGE_KEYS = [
+  'overview',
+  'adhd',
+  'autism',
+  'dyslexia-learning',
+  'speech-delay',
+  'sensory-spd',
+  'gdd-down-syndrome',
+  'malaysia-pathway',
+];
 const YT_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
 const INDONESIAN_REGEX =
   /\b(kelekatan|perilaku|memicu|mengelola|kesadaran|berbeda|karena|orang tua|siklus|pemicu|memvalidasi)\b/gi;
@@ -356,6 +366,7 @@ async function main() {
   const atlasSubpageEntries = [];
   const startSubpageEntries = [];
   const libraryPillarEntries = [];
+  const specialNeedsEntries = [];
 
   try {
     const { CURRICULUM_VIDEOS, STAGE_VIDEOS, PLAYBOOK_VIDEOS } = await vite.ssrLoadModule('/src/data/videoCatalog.ts');
@@ -381,6 +392,9 @@ async function main() {
     } = await vite.ssrLoadModule('/src/data/videos/studioDeepLabVideos.ts');
     const { ATLAS_SUBPAGE_VIDEOS, START_SUBPAGE_VIDEOS, LIBRARY_PILLAR_VIDEOS } = await vite.ssrLoadModule(
       '/src/data/videos/pageSubpageVideos.ts'
+    );
+    const { SPECIAL_NEEDS_VIDEOS } = await vite.ssrLoadModule(
+      '/src/data/videos/specialNeedsVideos.ts'
     );
 
     // Original 93
@@ -582,6 +596,15 @@ async function main() {
         structuralErrors.push(`${slotLabel}: expected >=1 bm video, got ${bmCount}`);
       }
     }
+
+    // Special Needs Hub (8 x 3 = 24)
+    collectTripletMap(
+      SPECIAL_NEEDS_VIDEOS,
+      SPECIAL_NEEDS_SUBPAGE_KEYS,
+      'specialNeeds',
+      structuralErrors,
+      specialNeedsEntries
+    );
   } finally {
     await vite.close();
   }
@@ -649,9 +672,10 @@ async function main() {
     ...atlasSubpageEntries,
     ...startSubpageEntries,
     ...libraryPillarEntries,
+    ...specialNeedsEntries,
   ];
 
-  // Strict 100% GLOBAL uniqueness for youtubeId AND internal video.id across all 339 placements
+  // Strict 100% GLOBAL uniqueness for youtubeId AND internal video.id across all 363 placements
   const byYoutubeId = new Map();
   const seenInternalIds = new Map();
   for (const e of allEntries) {
@@ -682,9 +706,9 @@ async function main() {
     }
   }
 
-  if (allEntries.length !== 339 || byYoutubeId.size !== 339) {
+  if (allEntries.length !== 363 || byYoutubeId.size !== 363) {
     structuralErrors.push(
-      `Expected 339 total placements and 339 globally unique YouTube IDs, got ${allEntries.length} placements / ${byYoutubeId.size} unique YouTube IDs`
+      `Expected 363 total placements and 363 globally unique YouTube IDs, got ${allEntries.length} placements / ${byYoutubeId.size} unique YouTube IDs`
     );
   }
 
@@ -697,7 +721,7 @@ async function main() {
   }
 
   console.log(
-    `[PASS] Structural check: orig=${origEntries.length}, studio=${studioEntries.length}, convergence=${convergenceEntries.length}, parent=${parentEntries.length}, book=${bookEntries.length}, shorts=${shortEntries.length}, studioScenario=${studioScenarioEntries.length}, studioTarbiyah=${studioTarbiyahEntries.length}, studioNeuro=${studioNeuroEntries.length}, studioBrainZone=${studioBrainZoneEntries.length}, studioTranslator=${studioTranslatorEntries.length}, studioResetSoundscape=${studioResetSoundscapeEntries.length}, atlasSubpage=${atlasSubpageEntries.length}, startSubpage=${startSubpageEntries.length}, libraryPillar=${libraryPillarEntries.length} (${allEntries.length} total placements, ${byYoutubeId.size} globally unique YouTube IDs, ${seenInternalIds.size} globally unique internal IDs)`
+    `[PASS] Structural check: orig=${origEntries.length}, studio=${studioEntries.length}, convergence=${convergenceEntries.length}, parent=${parentEntries.length}, book=${bookEntries.length}, shorts=${shortEntries.length}, studioScenario=${studioScenarioEntries.length}, studioTarbiyah=${studioTarbiyahEntries.length}, studioNeuro=${studioNeuroEntries.length}, studioBrainZone=${studioBrainZoneEntries.length}, studioTranslator=${studioTranslatorEntries.length}, studioResetSoundscape=${studioResetSoundscapeEntries.length}, atlasSubpage=${atlasSubpageEntries.length}, startSubpage=${startSubpageEntries.length}, libraryPillar=${libraryPillarEntries.length}, specialNeeds=${specialNeedsEntries.length} (${allEntries.length} total placements, ${byYoutubeId.size} globally unique YouTube IDs, ${seenInternalIds.size} globally unique internal IDs)`
   );
 
   if (STRUCTURE_ONLY) {

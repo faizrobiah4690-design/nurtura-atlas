@@ -73,6 +73,7 @@ export function TopNav({
   const secondaryNavItems: { id: AppView; label: string }[] = [
     { id: 'compass', label: t(UI_COPY.nav.compass, lang) },
     { id: 'convergence', label: t(UI_COPY.nav.convergence, lang) },
+    { id: 'special-needs', label: t(UI_COPY.nav.specialNeeds, lang) },
   ];
 
   const allNavItems = [...primaryNavItems, ...secondaryNavItems];
@@ -93,7 +94,10 @@ export function TopNav({
     ? t(AGE_STAGE_LABELS[activeChild.stage], lang)
     : undefined;
 
-  const isMoreActive = activeView === 'compass' || activeView === 'convergence';
+  const isMoreActive =
+    activeView === 'compass' ||
+    activeView === 'convergence' ||
+    activeView === 'special-needs';
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm">

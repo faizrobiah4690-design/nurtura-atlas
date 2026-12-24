@@ -19,6 +19,7 @@ import type {
 } from '../types/parenting';
 import type { AudioTrack } from '../audio/speechEngine';
 import type { StartTab } from '../utils/router';
+import type { SpecialNeedsSubpage } from '../data/specialNeeds/types';
 import { startAmbient, stopAmbient } from '../audio/soundEngine';
 import { buildWisdomPoster, type SharePosterPayload } from '../data/sharePosterCopy';
 import { CURRICULUM_MODULES, QUICK_ISSUE_LINKS } from '../data/curriculum';
@@ -102,6 +103,7 @@ export function StartHerePage({
   onStopAudio,
   onSharePoster,
   onStepCompleted,
+  onOpenSpecialNeeds,
 }: {
   lang: Lang;
   profile: FamilyProfile;
@@ -118,6 +120,7 @@ export function StartHerePage({
   onStopAudio?: () => void;
   onSharePoster: (payload: SharePosterPayload) => void;
   onStepCompleted?: (stepNumber: number) => void;
+  onOpenSpecialNeeds?: (subpage: SpecialNeedsSubpage) => void;
 }) {
   const [completedSteps, setCompletedSteps] = useLocalStorageState<number[]>(
     'roots-wings-curriculum-v1',
@@ -736,6 +739,48 @@ export function StartHerePage({
               </button>
             ))}
           </div>
+
+          {onOpenSpecialNeeds && (
+            <div className="rounded-lg border border-[var(--border-hairline)] border-l-4 border-l-[var(--pillar-islamic)] bg-[var(--bg-elevated)] p-5 sm:p-6">
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="min-w-0 max-w-2xl">
+                  <p className="text-xs font-semibold text-[var(--pillar-islamic)]">
+                    {t(UI_COPY.nav.specialNeeds, lang)}
+                  </p>
+                  <h3 className="mt-1 font-display text-xl font-semibold text-[var(--ink-primary)]">
+                    {t(UI_COPY.specialNeeds.quickIssueTitle, lang)}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    {t(UI_COPY.specialNeeds.quickIssueDesc, lang)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onOpenSpecialNeeds('overview')}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
+                  >
+                    <span>{t(UI_COPY.specialNeeds.openHub, lang)}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenSpecialNeeds('adhd')}
+                    className="inline-flex min-h-[44px] items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                  >
+                    ADHD
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenSpecialNeeds('malaysia-pathway')}
+                    className="inline-flex min-h-[44px] items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                  >
+                    {lang === 'bm' ? 'Laluan Malaysia' : 'Malaysia Pathway'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </section>
 
         <div className="mt-8">

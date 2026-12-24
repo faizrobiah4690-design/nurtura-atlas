@@ -15,6 +15,9 @@ import type {
   StudioScenarioId,
   StudioTarbiyahId,
 } from '../data/videos/studioScenarioTarbiyahVideos';
+import type { SpecialNeedsSubpage } from '../data/specialNeeds/types';
+
+export type { SpecialNeedsSubpage };
 
 export type AtlasTab = AtlasSubpageId;
 export type StartTab = 'curriculum' | 'quick' | 'wisdom';
@@ -41,6 +44,7 @@ export interface ParsedRoute {
   singleParentTrackId?: SingleParentTrack['id'];
   stageId?: AgeStageId;
   lawId?: string;
+  specialNeedsSubpage?: SpecialNeedsSubpage;
 }
 
 const VALID_ATLAS_TABS: readonly AtlasTab[] = [
@@ -138,6 +142,17 @@ const VALID_STAGE_IDS: readonly AgeStageId[] = [
   'middle',
   'teen',
   'adult',
+];
+
+const VALID_SPECIAL_NEEDS_SUBPAGES: readonly SpecialNeedsSubpage[] = [
+  'overview',
+  'adhd',
+  'autism',
+  'dyslexia-learning',
+  'speech-delay',
+  'sensory-spd',
+  'gdd-down-syndrome',
+  'malaysia-pathway',
 ];
 
 function includesString<T extends string>(list: readonly T[], value: string): value is T {
@@ -254,6 +269,14 @@ export function parseAppRoute(pathname: string): ParsedRoute {
     return second ? { view: 'convergence', lawId: second } : { view: 'convergence' };
   }
 
+  if (head === 'special-needs') {
+    const specialNeedsSubpage: SpecialNeedsSubpage =
+      second && includesString(VALID_SPECIAL_NEEDS_SUBPAGES, second)
+        ? second
+        : 'overview';
+    return { view: 'special-needs', specialNeedsSubpage };
+  }
+
   return { view: 'atlas', atlasTab: 'overview' };
 }
 
@@ -325,6 +348,12 @@ export function buildAppPath(route: ParsedRoute): string {
       return route.lawId
         ? `/convergence/${encodeURIComponent(route.lawId)}`
         : '/convergence';
+    }
+    case 'special-needs': {
+      const subpage = route.specialNeedsSubpage ?? 'overview';
+      return subpage === 'overview'
+        ? '/special-needs'
+        : `/special-needs/${subpage}`;
     }
   }
 }

@@ -15,7 +15,8 @@ export type AppView =
   | 'playbooks'
   | 'library'
   | 'abi-ummi'
-  | 'convergence';
+  | 'convergence'
+  | 'special-needs';
 
 export type StudioTabId = StudioTab;
 
@@ -89,6 +90,7 @@ export const UI_COPY = {
     abiUmmi: { en: 'Parents', bm: 'Ibu & Ayah' },
     compass: { en: 'Age Compass', bm: 'Kompas Usia' },
     convergence: { en: 'Convergence', bm: 'Titik Temu' },
+    specialNeeds: { en: 'Special Needs', bm: 'Anak Istimewa' },
     more: { en: 'More', bm: 'Lagi' },
     mobileAtlas: { en: 'Atlas', bm: 'Atlas' },
     mobileStart: { en: 'Start', bm: 'Mula' },
@@ -598,6 +600,10 @@ export const UI_COPY = {
     neurobiologyGroup: { en: 'Emotion & Love Neurobiology', bm: 'Neurosains Emosi & Cinta' },
     sexEdGroup: { en: 'Modesty & Sex Education', bm: 'Pendidikan Maruah & Seksual' },
     singleParentGroup: { en: 'Single-Parent Tracks', bm: 'Panduan Ibu/Ayah Tunggal' },
+    specialNeedsGroup: {
+      en: 'Special Needs & Neurodiversity',
+      bm: 'Anak Istimewa & Kepelbagaian Neuro',
+    },
     closeHint: { en: 'Esc to close', bm: 'Esc untuk tutup' },
   },
   notesDrawer: {
@@ -775,6 +781,44 @@ export const UI_COPY = {
     studioResetHeading: {
       en: 'Watch & listen to calm this room',
       bm: 'Tonton & dengar untuk menenangkan ruang ini',
+    },
+    specialNeedsHeading: {
+      en: 'Watch & learn with steady experts',
+      bm: 'Tonton & belajar bersama pakar',
+    },
+    specialNeedsSubtitle: {
+      en: 'Verified talks across neurodevelopmental science, practical home support, and Islamic mercy for raising differently wired children.',
+      bm: 'Perkongsian sahih merentasi sains perkembangan neuro, sokongan praktikal di rumah, dan rahmah Islam untuk membesarkan anak istimewa.',
+    },
+  },
+  specialNeeds: {
+    title: {
+      en: 'Special Needs & Neurodiversity Hub',
+      bm: 'Pusat Keperluan Khas & Neurodiversiti',
+    },
+    subtitle: {
+      en: 'Calm, non-diagnostic guides for ADHD, autism, dyslexia, speech delay, sensory needs, GDD & Down syndrome, plus Malaysia Kad OKU and school pathways.',
+      bm: 'Panduan tenang dan bukan diagnostik untuk ADHD, autisme, disleksia, lewat bercakap, sensori, GDD & sindrom Down, serta laluan Kad OKU dan sekolah di Malaysia.',
+    },
+    atlasCardTitle: {
+      en: 'Special Needs & Neurodiversity',
+      bm: 'Anak Istimewa & Neurodiversiti',
+    },
+    atlasCardDesc: {
+      en: 'Compassionate, research-grounded guides for differently wired children and the full Malaysia assessment, Kad OKU, and school pathway.',
+      bm: 'Panduan penuh kasih berasaskan kajian untuk anak istimewa serta laluan lengkap penilaian, Kad OKU, dan sekolah di Malaysia.',
+    },
+    openHub: {
+      en: 'Open Special Needs Hub',
+      bm: 'Buka Pusat Anak Istimewa',
+    },
+    quickIssueTitle: {
+      en: 'Noticing ongoing attention, speech, sensory, or learning differences?',
+      bm: 'Perasan corak tumpuan, pertuturan, sensori, atau pembelajaran yang berterusan?',
+    },
+    quickIssueDesc: {
+      en: 'Explore calm, non-diagnostic guides for ADHD, autism, dyslexia, speech delay, sensory processing, GDD & Down syndrome, and the step-by-step Malaysia pathway.',
+      bm: 'Teroka panduan tenang dan bukan diagnostik untuk ADHD, autisme, disleksia, lewat bercakap, pemprosesan sensori, GDD & sindrom Down, serta laluan Malaysia langkah demi langkah.',
     },
   },
   shorts: {
