@@ -25,6 +25,7 @@ import { CURRICULUM_MODULES } from '../data/curriculum';
 import { BROLL_VIDEOS } from '../data/mediaCatalog';
 import { ATLAS_SUBPAGE_VIDEOS } from '../data/videos/pageSubpageVideos';
 import { SPECIAL_NEEDS_CONDITIONS } from '../data/specialNeeds';
+import { SPECIAL_NEEDS_PHOTOS } from '../data/specialNeeds/media';
 import {
   AGE_STAGE_LABELS,
   PILLAR_LABELS,
@@ -36,6 +37,7 @@ import {
 } from '../data/uiCopy';
 import { MediaHeroBanner } from '../components/MediaHeroBanner';
 import { AtlasShortsRail } from '../components/AtlasShortsRail';
+import { SpecialNeedsShortsRail } from '../components/specialNeeds/SpecialNeedsShortsRail';
 import { MoodCheckInBar } from '../components/MoodCheckInBar';
 import { InsightSparkDeck } from '../components/InsightSparkDeck';
 import { CuratedVideoSection } from '../components/CuratedVideoSection';
@@ -650,64 +652,91 @@ export function AtlasPage({
               </div>
             </div>
 
-            <div className="mt-6 rounded-lg border border-[var(--border-hairline)] border-l-4 border-l-[var(--pillar-islamic)] bg-[var(--bg-elevated)] p-5 sm:p-6">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0 max-w-2xl">
-                  <p className="text-xs font-semibold text-[var(--pillar-islamic)]">
-                    {lang === 'bm'
-                      ? 'Panduan Rahmah & Bukan Diagnostik'
-                      : 'Compassionate, Non-Diagnostic Hub'}
-                  </p>
-                  <h3 className="mt-1 font-display text-xl font-semibold text-[var(--ink-primary)] sm:text-2xl">
-                    {t(UI_COPY.specialNeeds.atlasCardTitle, lang)}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {t(UI_COPY.specialNeeds.atlasCardDesc, lang)}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                    {(
-                      [
-                        { subpage: 'adhd', label: { en: 'ADHD', bm: 'ADHD' } },
-                        { subpage: 'autism', label: { en: 'Autism', bm: 'Autisme' } },
+            <div className="mt-6 space-y-6 rounded-lg border border-[var(--border-hairline)] border-l-4 border-l-[var(--pillar-islamic)] bg-[var(--bg-elevated)] p-5 sm:p-6">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:items-center lg:gap-7">
+                <div className="min-w-0 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recess)]">
+                  <img
+                    src={SPECIAL_NEEDS_PHOTOS.overview.src}
+                    alt={t(SPECIAL_NEEDS_PHOTOS.overview.alt, lang)}
+                    loading="lazy"
+                    className="aspect-[16/9] w-full object-cover"
+                  />
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0 max-w-2xl">
+                    <p className="text-xs font-semibold text-[var(--pillar-islamic)]">
+                      {lang === 'bm'
+                        ? 'Panduan Rahmah & Bukan Diagnostik'
+                        : 'Compassionate, Non-Diagnostic Hub'}
+                    </p>
+                    <h3 className="mt-1 font-display text-xl font-semibold text-[var(--ink-primary)] sm:text-2xl">
+                      {t(UI_COPY.specialNeeds.atlasCardTitle, lang)}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                      {t(UI_COPY.specialNeeds.atlasCardDesc, lang)}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                      {[
+                        ...SPECIAL_NEEDS_CONDITIONS.map((cond) => ({
+                          subpage: cond.id,
+                          label: cond.shortLabel,
+                        })),
                         {
-                          subpage: 'malaysia-pathway',
+                          subpage: 'malaysia-pathway' as const,
                           label: { en: 'Malaysia Pathway', bm: 'Laluan Malaysia' },
                         },
-                      ] as const
-                    ).map((item) => (
-                      <button
-                        key={item.subpage}
-                        type="button"
-                        onClick={() =>
-                          onOpenRoute
-                            ? onOpenRoute({
-                                view: 'special-needs',
-                                specialNeedsSubpage: item.subpage,
-                              })
-                            : onNavigate('special-needs')
-                        }
-                        className="font-medium text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)] hover:decoration-[var(--accent-primary)]"
-                      >
-                        {t(item.label, lang)}
-                      </button>
-                    ))}
+                      ].map((item) => (
+                        <button
+                          key={item.subpage}
+                          type="button"
+                          onClick={() =>
+                            onOpenRoute
+                              ? onOpenRoute({
+                                  view: 'special-needs',
+                                  specialNeedsSubpage: item.subpage,
+                                })
+                              : onNavigate('special-needs')
+                          }
+                          className="min-h-[36px] font-medium text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)] hover:decoration-[var(--accent-primary)]"
+                        >
+                          {t(item.label, lang)}
+                        </button>
+                      ))}
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenRoute
+                        ? onOpenRoute({
+                            view: 'special-needs',
+                            specialNeedsSubpage: 'overview',
+                          })
+                        : onNavigate('special-needs')
+                    }
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 self-start rounded-md bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90 lg:self-center"
+                  >
+                    <span>{t(UI_COPY.specialNeeds.openHub, lang)}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
+              </div>
+
+              <div className="border-t border-[var(--border-hairline)] pt-6">
+                <SpecialNeedsShortsRail
+                  lang={lang}
+                  traditionLens={profile.traditionLens}
+                  compact
+                  onOpenSubpage={(subpage) =>
                     onOpenRoute
                       ? onOpenRoute({
                           view: 'special-needs',
-                          specialNeedsSubpage: 'overview',
+                          specialNeedsSubpage: subpage,
                         })
                       : onNavigate('special-needs')
                   }
-                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 self-start rounded-md bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90 lg:self-center"
-                >
-                  <span>{t(UI_COPY.specialNeeds.openHub, lang)}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                />
               </div>
             </div>
           </section>

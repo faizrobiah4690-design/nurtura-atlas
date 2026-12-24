@@ -1332,6 +1332,54 @@ async function runDataChecks() {
       }
 
       pass('Validated specialNeeds data (overview, 6 conditions, Malaysia pathway, bilingual, valid refs/posterArtId, 0 em-dashes/Abi/Ummi/Indonesianisms)');
+
+      // Special Needs Editorial Photos check (all 8 keys on disk, >15KB & <=180KB, clean bilingual alt)
+      if (fs.existsSync(path.join(SRC_DIR, 'data/specialNeeds/media.ts'))) {
+        const { SPECIAL_NEEDS_PHOTOS } = await vite.ssrLoadModule('/src/data/specialNeeds/media.ts');
+        const expectedPhotoKeys = [
+          'overview',
+          'adhd',
+          'autism',
+          'dyslexia-learning',
+          'speech-delay',
+          'sensory-spd',
+          'gdd-down-syndrome',
+          'malaysia-pathway',
+        ];
+        if (!SPECIAL_NEEDS_PHOTOS || typeof SPECIAL_NEEDS_PHOTOS !== 'object') {
+          fail('SPECIAL_NEEDS_PHOTOS: missing object export');
+        } else {
+          for (const key of expectedPhotoKeys) {
+            const photo = SPECIAL_NEEDS_PHOTOS[key];
+            const pCtx = `SPECIAL_NEEDS_PHOTOS.${key}`;
+            if (!photo || typeof photo !== 'object') {
+              fail(`${pCtx}: missing entry`);
+              continue;
+            }
+            const expectedSrc = `/media/special-needs/${key}.jpg`;
+            if (photo.src !== expectedSrc) {
+              fail(`${pCtx}.src: expected '${expectedSrc}', got '${photo.src}'`);
+            }
+            const diskPath = path.join(ROOT, 'public', ...expectedSrc.split('/').filter(Boolean));
+            if (!fs.existsSync(diskPath)) {
+              fail(`${pCtx}: file missing on disk at ${diskPath}`);
+            } else {
+              const sizeBytes = fs.statSync(diskPath).size;
+              const minBytes = 15 * 1024;
+              const maxBytes = 180 * 1024;
+              if (sizeBytes <= minBytes || sizeBytes > maxBytes) {
+                fail(`${pCtx}: file size ${sizeBytes} bytes outside expected range (>${minBytes} && <=${maxBytes})`);
+              }
+            }
+            checkBilingual(photo.alt, `${pCtx}.alt`);
+            checkNoAbiUmmiRecursive(photo, pCtx);
+            checkNoIndoRecursive(photo, pCtx);
+          }
+          pass('Validated SPECIAL_NEEDS_PHOTOS (8/8 keys exist on disk in (15KB, 180KB], clean bilingual alt, 0 em-dashes/Indonesianisms/Abi-Ummi)');
+        }
+      } else {
+        fail('Missing src/data/specialNeeds/media.ts');
+      }
     } else {
       fail('Missing src/data/specialNeeds/index.ts');
     }
@@ -2563,6 +2611,27 @@ async function runBrowserAudit() {
 
     // 7. Atlas (overview vs sparks vs explore disjoint, plus shorts = 7 unique IDs with 0 overlap vs overview)
     const atlasOverview = await visitAndCollect('/', 3);
+    const atlasSnShortsLocator = page.locator('[data-special-needs-shorts]');
+    await atlasSnShortsLocator.waitFor({ state: 'visible', timeout: 8000 });
+    await atlasSnShortsLocator.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    const snShortThumbIdsOnAtlas = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll('[data-special-needs-shorts] ul li img'));
+      return imgs
+        .map((img) => {
+          const m = /i\.ytimg\.com\/vi\/([A-Za-z0-9_-]{11})\//.exec(img.getAttribute('src') || '');
+          return m ? m[1] : null;
+        })
+        .filter(Boolean);
+    });
+    const uniqueSnShortIdsOnAtlas = [...new Set(snShortThumbIdsOnAtlas)];
+    if (uniqueSnShortIdsOnAtlas.length !== 6) {
+      fail(`Atlas /: expected 6 unique Special Needs Short cards in [data-special-needs-shorts], got ${uniqueSnShortIdsOnAtlas.length}`);
+    } else {
+      pass('Atlas /: [data-special-needs-shorts] renders 6 unique Short cards');
+    }
+    await auditScreen('Desktop Atlas Special Needs & Shorts Rail', 'desktop-atlas-sn-shorts.png');
+
     const atlasSparks = await visitAndCollect('/atlas/sparks', 3);
     const atlasExplore = await visitAndCollect('/atlas/explore', 3);
     await page.goto(`${baseUrl}/atlas/shorts`, { waitUntil: 'networkidle' });
@@ -2590,11 +2659,12 @@ async function runBrowserAudit() {
       }
       await page.keyboard.press('Escape');
     }
-    assertDisjointGroups('Zero-reuse Atlas Overview/Sparks/Explore/Shorts', [
+    assertDisjointGroups('Zero-reuse Atlas Overview/Sparks/Explore/Shorts/SpecialNeedsShorts', [
       atlasOverview,
       atlasSparks,
       atlasExplore,
       { name: '/atlas/shorts', ids: uniqueShortIds, expectedCount: 7 },
+      { name: '/[data-special-needs-shorts]', ids: uniqueSnShortIdsOnAtlas, expectedCount: 6 },
     ]);
 
     // 8. Start Here: quick vs wisdom (all / quran / dua / prophetic)
@@ -2668,8 +2738,9 @@ async function runBrowserAudit() {
     const convLaw2 = await visitAndCollect('/convergence/law-02-connection-before-correction', 3);
     assertDisjointGroups('Zero-reuse Convergence Law #1 vs Law #2', [convLaw1, convLaw2]);
 
-    // 11. Special Needs Hub: ALL 8 routes (clean URLs + strictly disjoint 24 unique YouTube IDs + interactive tools + screenshots)
+    // 11. Special Needs Hub: ALL 8 routes (clean URLs + strictly disjoint 24 unique YouTube IDs + infographics + subtopic video switcher + interactive tools + screenshots)
     const snOverview = await visitAndCollect('/special-needs', 3);
+    await page.locator('[data-sn-infographic="overview"]').waitFor({ state: 'visible', timeout: 8000 });
     await auditScreen('Desktop Special Needs Overview', 'desktop-sn-overview.png');
 
     // Interactive Observation Explorer check on /special-needs
@@ -2686,7 +2757,33 @@ async function runBrowserAudit() {
     }
 
     const snAdhd = await visitAndCollect('/special-needs/adhd', 3);
+    await page.locator('[data-sn-infographic="adhd"]').waitFor({ state: 'visible', timeout: 8000 });
     await auditScreen('Desktop Special Needs ADHD', 'desktop-sn-adhd.png');
+
+    // Capture infographic-focused screenshot on ADHD desktop
+    await page.locator('[data-sn-infographic="adhd"]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(150);
+    await auditScreen('Desktop Special Needs ADHD Infographic', 'desktop-sn-adhd-infographic.png');
+
+    // Subtopic Video Switcher check on /special-needs/adhd (Overview + 3 subtopics = 12 disjoint IDs)
+    const adhdSubtopicIds = [
+      'adhd-executive-function',
+      'adhd-rsd-emotions',
+      'adhd-home-school-systems',
+    ];
+    const adhdVideoGroups = [{ name: '/special-needs/adhd:overview', ids: snAdhd.ids, expectedCount: 3 }];
+    for (const subId of adhdSubtopicIds) {
+      await page.locator(`[data-sn-video-topic="${subId}"]`).click();
+      await page.waitForTimeout(120);
+      adhdVideoGroups.push({
+        name: `/special-needs/adhd:${subId}`,
+        ids: await collectWatchIds(),
+        expectedCount: 3,
+      });
+    }
+    assertDisjointGroups('Zero-reuse ADHD Subtopic Video Switcher (12 IDs)', adhdVideoGroups);
+    await page.locator('[data-sn-video-topic="overview"]').click();
+    await page.waitForTimeout(100);
 
     const snAutism = await visitAndCollect('/special-needs/autism', 3);
     const snDyslexia = await visitAndCollect('/special-needs/dyslexia-learning', 3);
@@ -2695,6 +2792,7 @@ async function runBrowserAudit() {
     const snGdd = await visitAndCollect('/special-needs/gdd-down-syndrome', 3);
 
     const snPathway = await visitAndCollect('/special-needs/malaysia-pathway', 3);
+    await page.locator('[data-sn-infographic="malaysia-pathway"]').waitFor({ state: 'visible', timeout: 8000 });
     await auditScreen('Desktop Special Needs Malaysia Pathway', 'desktop-sn-malaysia-pathway.png');
 
     assertDisjointGroups('Zero-reuse Special Needs Hub (8 routes = 24 IDs)', [
@@ -2811,6 +2909,9 @@ async function runBrowserAudit() {
     // Mobile 390x844 Special Needs ADHD
     await page.goto(`${baseUrl}/special-needs/adhd`, { waitUntil: 'networkidle' });
     await auditScreen('Mobile 390 Special Needs ADHD', 'mobile-390-sn-adhd.png');
+    await page.locator('[data-sn-infographic="adhd"]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(150);
+    await auditScreen('Mobile 390 Special Needs ADHD Infographic', 'mobile-390-sn-adhd-infographic.png');
 
     // Mobile 360x800 narrow phone fit check
     await page.setViewportSize({ width: 360, height: 800 });

@@ -32,13 +32,21 @@ import type {
   SpecialNeedsConditionGuide,
   SpecialNeedsSubpage,
 } from '../data/specialNeeds/types';
+import { SPECIAL_NEEDS_PHOTOS } from '../data/specialNeeds/media';
 import { SPECIAL_NEEDS_VIDEOS } from '../data/videos/specialNeedsVideos';
+import {
+  SPECIAL_NEEDS_SUBTOPIC_META,
+  SPECIAL_NEEDS_SUBTOPIC_VIDEOS,
+  type SpecialNeedsSubtopicId,
+} from '../data/videos/specialNeedsSubtopicVideos';
 import { t } from '../data/uiCopy';
 import { CuratedVideoSection } from '../components/CuratedVideoSection';
 import { ScriptPair } from '../components/ScriptPair';
 import { BookCitationLinks } from '../components/pillarMeta';
 import { ObservationExplorer } from '../components/specialNeeds/ObservationExplorer';
 import { DoctorVisitPrepChecklist } from '../components/specialNeeds/DoctorVisitPrepChecklist';
+import { SpecialNeedsInfographic } from '../components/specialNeeds/SpecialNeedsInfographics';
+import { SpecialNeedsShortsRail } from '../components/specialNeeds/SpecialNeedsShortsRail';
 
 const PAGE_COPY = {
   hubTitle: {
@@ -297,6 +305,9 @@ const PAGE_COPY = {
     en: 'Selected across brain science, daily practice, and compassionate Islamic wisdom.',
     bm: 'Dipilih merentas sains otak, amalan harian, dan hikmah Islami yang penuh kasih.',
   },
+  tocVisual: { en: 'Visual Guide', bm: 'Panduan Visual' },
+  videoTopicTabsAria: { en: 'Choose a video topic', bm: 'Pilih topik video' },
+  videoOverviewTab: { en: 'Overview', bm: 'Ringkasan' },
   tocUnderstand: { en: 'Understanding', bm: 'Kefahaman' },
   tocSigns: { en: 'Early Signs', bm: 'Tanda Awal' },
   tocToolkit: { en: 'Home Toolkit', bm: 'Alat Harian' },
@@ -319,6 +330,7 @@ type TocItem = {
 };
 
 const CONDITION_TOC_ITEMS: TocItem[] = [
+  { id: 'sn-visual', label: PAGE_COPY.tocVisual },
   { id: 'sn-understand', label: PAGE_COPY.tocUnderstand },
   { id: 'sn-signs', label: PAGE_COPY.tocSigns },
   { id: 'sn-toolkit', label: PAGE_COPY.tocToolkit },
@@ -330,6 +342,7 @@ const CONDITION_TOC_ITEMS: TocItem[] = [
 ];
 
 const MALAYSIA_TOC_ITEMS: TocItem[] = [
+  { id: 'malaysia-visual', label: PAGE_COPY.tocVisual },
   { id: 'malaysia-roadmap', label: PAGE_COPY.tocRoadmap },
   { id: 'malaysia-kad-oku', label: PAGE_COPY.tocKadOku },
   { id: 'malaysia-orgs', label: PAGE_COPY.tocOrgs },
@@ -408,6 +421,9 @@ export function SpecialNeedsPage({
 }) {
   const [savedSubpage, setSavedSubpage] = useState<string | null>(null);
   const [activeSectionId, setActiveSectionId] = useState<string>('');
+  const [videoTopicId, setVideoTopicId] = useState<
+    'overview' | SpecialNeedsSubtopicId
+  >('overview');
   const topRef = useRef<HTMLDivElement>(null);
   const tabScrollRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -423,6 +439,7 @@ export function SpecialNeedsPage({
 
   useEffect(() => {
     setSavedSubpage(null);
+    setVideoTopicId('overview');
   }, [activeSubpage]);
 
   // Keep active tab horizontally visible inside the tab strip without vertical scroll jumps.
@@ -744,84 +761,176 @@ export function SpecialNeedsPage({
     );
   };
 
+  const renderSubpageVideoSection = (
+    subpage: Exclude<SpecialNeedsSubpage, 'overview'>
+  ) => {
+    const matchingSubtopics = SPECIAL_NEEDS_SUBTOPIC_META.filter(
+      (meta) => meta.parentSubpage === subpage
+    );
+    const activeSubtopicMeta =
+      videoTopicId === 'overview'
+        ? null
+        : matchingSubtopics.find((meta) => meta.id === videoTopicId) ?? null;
+    const activeVideos = activeSubtopicMeta
+      ? SPECIAL_NEEDS_SUBTOPIC_VIDEOS[activeSubtopicMeta.id]
+      : SPECIAL_NEEDS_VIDEOS[subpage] ?? [];
+    const effectiveTopicId = activeSubtopicMeta ? activeSubtopicMeta.id : 'overview';
+
+    return (
+      <section className="space-y-4">
+        {matchingSubtopics.length > 0 && (
+          <div className="space-y-2.5 border-b border-[var(--border-hairline)] pb-3">
+            <div
+              role="tablist"
+              aria-label={t(PAGE_COPY.videoTopicTabsAria, lang)}
+              className="flex flex-wrap gap-2"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={effectiveTopicId === 'overview'}
+                data-sn-video-topic="overview"
+                onClick={() => setVideoTopicId('overview')}
+                className={`min-h-[44px] rounded-md border px-3.5 py-2 text-sm font-medium transition-colors ${
+                  effectiveTopicId === 'overview'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] font-semibold text-[var(--ink-primary)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                {t(PAGE_COPY.videoOverviewTab, lang)}
+              </button>
+              {matchingSubtopics.map((meta) => {
+                const selected = effectiveTopicId === meta.id;
+                return (
+                  <button
+                    key={meta.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    data-sn-video-topic={meta.id}
+                    onClick={() => setVideoTopicId(meta.id)}
+                    className={`min-h-[44px] rounded-md border px-3.5 py-2 text-left text-sm font-medium transition-colors ${
+                      selected
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] font-semibold text-[var(--ink-primary)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    {t(meta.label, lang)}
+                  </button>
+                );
+              })}
+            </div>
+            {activeSubtopicMeta && (
+              <p className="max-w-3xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {t(activeSubtopicMeta.description, lang)}
+              </p>
+            )}
+          </div>
+        )}
+
+        <CuratedVideoSection
+          videos={activeVideos}
+          contextKey={`special-needs-${subpage}-${effectiveTopicId}`}
+          lang={lang}
+          traditionLens={profile.traditionLens}
+          booksByNumber={booksByNumber}
+          onSelectBook={onSelectBook}
+          heading={PAGE_COPY.videoHeading}
+          subtitle={PAGE_COPY.videoSubtitle}
+        />
+      </section>
+    );
+  };
+
   const renderConditionView = (condition: SpecialNeedsConditionGuide) => {
     const isSaved = savedSubpage === condition.id;
+    const conditionPhoto = SPECIAL_NEEDS_PHOTOS[condition.id];
     const relatedPlaybooks = condition.relatedPlaybookIds
       .map((id) => playbooksById.get(id))
       .filter((pb): pb is CrisisPlaybook => Boolean(pb));
 
     return (
       <article className="mt-2 min-w-0 sm:mt-4">
-        <header className="min-w-0">
-          <div className="flex items-center gap-1.5 text-sm text-[var(--ink-muted)]">
-            <button
-              type="button"
-              onClick={() => handleSelectSubpage('overview')}
-              className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{t(PAGE_COPY.breadcrumbRoot, lang)}</span>
-            </button>
-            <span aria-hidden="true">/</span>
-            <span className="font-semibold text-[var(--pillar-science)]">
-              {t(condition.shortLabel, lang)}
-            </span>
-          </div>
-
-          <h1 className="font-display text-[26px] font-semibold leading-tight text-[var(--ink-primary)] sm:text-4xl">
-            {t(condition.title, lang)}
-          </h1>
-          <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-            {t(condition.subtitle, lang)}
-          </p>
-
-          <div className="mt-3.5 max-w-3xl rounded-r-lg border-l-[3px] border-[var(--accent-primary)] bg-[var(--bg-recess)] p-3.5 sm:mt-5 sm:p-5">
-            <p className="text-[13px] font-semibold text-[var(--accent-primary)]">
-              {t(PAGE_COPY.compassLabel, lang)}
-            </p>
-            <p className="mt-1 font-display text-lg font-medium leading-snug text-[var(--ink-primary)] sm:text-xl">
-              {t(condition.oneLineCompass, lang)}
-            </p>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-2.5">
-            <button
-              type="button"
-              onClick={() => onPlayAudio(buildConditionAudioTrack(condition))}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
-            >
-              <Headphones className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t(PAGE_COPY.listenAudio, lang)}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSaveConditionNote(condition)}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-            >
-              {isSaved ? (
-                <Check
-                  className="h-4 w-4 shrink-0 text-[var(--pillar-islamic)]"
-                  aria-hidden="true"
-                />
-              ) : (
-                <Bookmark className="h-4 w-4 shrink-0" aria-hidden="true" />
-              )}
-              <span>
-                {isSaved
-                  ? t(PAGE_COPY.savedNote, lang)
-                  : t(PAGE_COPY.saveNote, lang)}
+        <header className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,380px)] lg:items-center lg:gap-8">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-sm text-[var(--ink-muted)]">
+              <button
+                type="button"
+                onClick={() => handleSelectSubpage('overview')}
+                className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{t(PAGE_COPY.breadcrumbRoot, lang)}</span>
+              </button>
+              <span aria-hidden="true">/</span>
+              <span className="font-semibold text-[var(--pillar-science)]">
+                {t(condition.shortLabel, lang)}
               </span>
-            </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => onSharePoster(buildSpecialNeedsPoster(condition))}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-            >
-              <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t(PAGE_COPY.sharePoster, lang)}</span>
-            </button>
+            <h1 className="font-display text-[26px] font-semibold leading-tight text-[var(--ink-primary)] sm:text-4xl">
+              {t(condition.title, lang)}
+            </h1>
+            <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+              {t(condition.subtitle, lang)}
+            </p>
+
+            <div className="mt-3.5 max-w-3xl rounded-r-lg border-l-[3px] border-[var(--accent-primary)] bg-[var(--bg-recess)] p-3.5 sm:mt-5 sm:p-5">
+              <p className="text-[13px] font-semibold text-[var(--accent-primary)]">
+                {t(PAGE_COPY.compassLabel, lang)}
+              </p>
+              <p className="mt-1 font-display text-lg font-medium leading-snug text-[var(--ink-primary)] sm:text-xl">
+                {t(condition.oneLineCompass, lang)}
+              </p>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-2.5">
+              <button
+                type="button"
+                onClick={() => onPlayAudio(buildConditionAudioTrack(condition))}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
+              >
+                <Headphones className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t(PAGE_COPY.listenAudio, lang)}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSaveConditionNote(condition)}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+              >
+                {isSaved ? (
+                  <Check
+                    className="h-4 w-4 shrink-0 text-[var(--pillar-islamic)]"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Bookmark className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {isSaved
+                    ? t(PAGE_COPY.savedNote, lang)
+                    : t(PAGE_COPY.saveNote, lang)}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onSharePoster(buildSpecialNeedsPoster(condition))}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+              >
+                <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t(PAGE_COPY.sharePoster, lang)}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="min-w-0 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recess)]">
+            <img
+              src={conditionPhoto.src}
+              alt={t(conditionPhoto.alt, lang)}
+              className="aspect-[16/9] max-h-[240px] w-full object-cover sm:max-h-[260px]"
+            />
           </div>
         </header>
 
@@ -833,6 +942,12 @@ export function SpecialNeedsPage({
           {renderDesktopTocRail(CONDITION_TOC_ITEMS, 'malaysia-pathway')}
 
           <div className="min-w-0 space-y-10">
+            <SpecialNeedsInfographic
+              subpage={condition.id}
+              lang={lang}
+              onSelectSubpage={handleSelectSubpage}
+            />
+
             <section id="sn-understand" className="scroll-mt-24 space-y-8">
               <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
                 <div className="min-w-0">
@@ -1193,16 +1308,7 @@ export function SpecialNeedsPage({
               )}
             </section>
 
-            <CuratedVideoSection
-              videos={SPECIAL_NEEDS_VIDEOS[condition.id] ?? []}
-              contextKey={`special-needs-${condition.id}`}
-              lang={lang}
-              traditionLens={profile.traditionLens}
-              booksByNumber={booksByNumber}
-              onSelectBook={onSelectBook}
-              heading={PAGE_COPY.videoHeading}
-              subtitle={PAGE_COPY.videoSubtitle}
-            />
+            {renderSubpageVideoSection(condition.id)}
 
             {condition.verifiedSources.length > 0 && (
               <section className="border-t border-[var(--border-hairline)] pt-6">
@@ -1224,67 +1330,88 @@ export function SpecialNeedsPage({
     );
   };
 
-  const renderMalaysiaPathwayView = () => (
-    <article className="mt-2 min-w-0 sm:mt-4">
-      <header className="min-w-0">
-        <div className="flex items-center gap-1.5 text-sm text-[var(--ink-muted)]">
-          <button
-            type="button"
-            onClick={() => handleSelectSubpage('overview')}
-            className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t(PAGE_COPY.breadcrumbRoot, lang)}</span>
-          </button>
-          <span aria-hidden="true">/</span>
-          <span className="font-semibold text-[var(--pillar-science)]">
-            {t(PAGE_COPY.malaysiaTab, lang)}
-          </span>
+  const renderMalaysiaPathwayView = () => {
+    const pathwayPhoto = SPECIAL_NEEDS_PHOTOS['malaysia-pathway'];
+
+    return (
+      <article className="mt-2 min-w-0 sm:mt-4">
+        <header className="min-w-0 space-y-4">
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,380px)] lg:items-center lg:gap-8">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-sm text-[var(--ink-muted)]">
+                <button
+                  type="button"
+                  onClick={() => handleSelectSubpage('overview')}
+                  className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{t(PAGE_COPY.breadcrumbRoot, lang)}</span>
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="font-semibold text-[var(--pillar-science)]">
+                  {t(PAGE_COPY.malaysiaTab, lang)}
+                </span>
+              </div>
+
+              <h1 className="font-display text-[26px] font-semibold leading-tight text-[var(--ink-primary)] sm:text-4xl">
+                {t(MALAYSIA_PATHWAY.title, lang)}
+              </h1>
+              <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+                {t(MALAYSIA_PATHWAY.subtitle, lang)}
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <a
+                  href="#doctor-visit-prep"
+                  onClick={() => setActiveSectionId('doctor-visit-prep')}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
+                >
+                  <span>{t(PAGE_COPY.jumpToChecklist, lang)}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+                <a
+                  href="#malaysia-stigma"
+                  onClick={() => setActiveSectionId('malaysia-stigma')}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                >
+                  <span>{t(PAGE_COPY.jumpToStigma, lang)}</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="min-w-0 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recess)]">
+              <img
+                src={pathwayPhoto.src}
+                alt={t(pathwayPhoto.alt, lang)}
+                className="aspect-[16/9] max-h-[240px] w-full object-cover sm:max-h-[260px]"
+              />
+            </div>
+          </div>
+
+          <p className="prose-measure text-base leading-relaxed text-[var(--ink-primary)]">
+            {t(MALAYSIA_PATHWAY.intro, lang)}
+          </p>
+          <p className="max-w-3xl border-l-2 border-[var(--pillar-science)] pl-4 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            {t(MALAYSIA_PATHWAY.clinicalDisclaimer, lang)}
+          </p>
+        </header>
+
+        <div className="mt-5 lg:hidden">
+          {renderMobileJumpStrip(MALAYSIA_TOC_ITEMS)}
         </div>
 
-        <h1 className="font-display text-[26px] font-semibold leading-tight text-[var(--ink-primary)] sm:text-4xl">
-          {t(MALAYSIA_PATHWAY.title, lang)}
-        </h1>
-        <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-          {t(MALAYSIA_PATHWAY.subtitle, lang)}
-        </p>
+        <div className="mt-7 grid grid-cols-1 gap-8 lg:mt-10 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-10">
+          {renderDesktopTocRail(MALAYSIA_TOC_ITEMS, 'doctor-visit-prep')}
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          <a
-            href="#doctor-visit-prep"
-            onClick={() => setActiveSectionId('doctor-visit-prep')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
-          >
-            <span>{t(PAGE_COPY.jumpToChecklist, lang)}</span>
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </a>
-          <a
-            href="#malaysia-stigma"
-            onClick={() => setActiveSectionId('malaysia-stigma')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
-          >
-            <span>{t(PAGE_COPY.jumpToStigma, lang)}</span>
-          </a>
-        </div>
+          <div className="min-w-0 space-y-12">
+            <SpecialNeedsInfographic
+              subpage="malaysia-pathway"
+              lang={lang}
+              onSelectSubpage={handleSelectSubpage}
+            />
 
-        <p className="mt-4 prose-measure text-base leading-relaxed text-[var(--ink-primary)]">
-          {t(MALAYSIA_PATHWAY.intro, lang)}
-        </p>
-        <p className="mt-3 max-w-3xl border-l-2 border-[var(--pillar-science)] pl-4 text-sm leading-relaxed text-[var(--ink-secondary)]">
-          {t(MALAYSIA_PATHWAY.clinicalDisclaimer, lang)}
-        </p>
-      </header>
-
-      <div className="mt-5 lg:hidden">
-        {renderMobileJumpStrip(MALAYSIA_TOC_ITEMS)}
-      </div>
-
-      <div className="mt-7 grid grid-cols-1 gap-8 lg:mt-10 lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)] lg:gap-10">
-        {renderDesktopTocRail(MALAYSIA_TOC_ITEMS, 'doctor-visit-prep')}
-
-        <div className="min-w-0 space-y-12">
-          <section
-            id="malaysia-roadmap"
+            <section
+              id="malaysia-roadmap"
             aria-labelledby="malaysia-roadmap-heading"
             className="scroll-mt-24"
           >
@@ -1483,16 +1610,7 @@ export function SpecialNeedsPage({
             />
           </section>
 
-          <CuratedVideoSection
-            videos={SPECIAL_NEEDS_VIDEOS['malaysia-pathway'] ?? []}
-            contextKey="special-needs-malaysia-pathway"
-            lang={lang}
-            traditionLens={profile.traditionLens}
-            booksByNumber={booksByNumber}
-            onSelectBook={onSelectBook}
-            heading={PAGE_COPY.videoHeading}
-            subtitle={PAGE_COPY.videoSubtitle}
-          />
+          {renderSubpageVideoSection('malaysia-pathway')}
 
           {MALAYSIA_PATHWAY.verifiedSources.length > 0 && (
             <section className="border-t border-[var(--border-hairline)] pt-6">
@@ -1511,7 +1629,8 @@ export function SpecialNeedsPage({
 
       {renderChapterFooter('malaysia-pathway')}
     </article>
-  );
+    );
+  };
 
   const renderOverviewView = () => (
     <div className="mt-6 min-w-0 space-y-12">
@@ -1578,6 +1697,18 @@ export function SpecialNeedsPage({
           </button>
         </div>
       </section>
+
+      <SpecialNeedsInfographic
+        subpage="overview"
+        lang={lang}
+        onSelectSubpage={handleSelectSubpage}
+      />
+
+      <SpecialNeedsShortsRail
+        lang={lang}
+        traditionLens={profile.traditionLens}
+        onOpenSubpage={handleSelectSubpage}
+      />
 
       <section className="space-y-10 border-t border-[var(--border-hairline)] pt-10">
         <div className="max-w-3xl space-y-4">
@@ -1656,16 +1787,25 @@ export function SpecialNeedsPage({
       }`}
     >
       {isOverview && (
-        <header className="max-w-3xl min-w-0">
-          <h1 className="font-display text-2xl font-semibold leading-tight text-[var(--ink-primary)] sm:text-4xl">
-            {t(PAGE_COPY.hubTitle, lang)}
-          </h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-            {t(PAGE_COPY.hubIntro, lang)}
-          </p>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-muted)] sm:text-sm">
-            {t(PAGE_COPY.reassuranceNote, lang)}
-          </p>
+        <header className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:items-center lg:gap-8">
+          <div className="max-w-3xl min-w-0">
+            <h1 className="font-display text-2xl font-semibold leading-tight text-[var(--ink-primary)] sm:text-4xl">
+              {t(PAGE_COPY.hubTitle, lang)}
+            </h1>
+            <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+              {t(PAGE_COPY.hubIntro, lang)}
+            </p>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-muted)] sm:text-sm">
+              {t(PAGE_COPY.reassuranceNote, lang)}
+            </p>
+          </div>
+          <div className="min-w-0 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recess)]">
+            <img
+              src={SPECIAL_NEEDS_PHOTOS.overview.src}
+              alt={t(SPECIAL_NEEDS_PHOTOS.overview.alt, lang)}
+              className="aspect-[16/9] max-h-[240px] w-full object-cover sm:max-h-[260px]"
+            />
+          </div>
         </header>
       )}
 

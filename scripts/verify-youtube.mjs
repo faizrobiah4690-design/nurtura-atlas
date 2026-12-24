@@ -63,6 +63,20 @@ const SPECIAL_NEEDS_SUBPAGE_KEYS = [
   'gdd-down-syndrome',
   'malaysia-pathway',
 ];
+const SPECIAL_NEEDS_SUBTOPIC_KEYS = [
+  'adhd-executive-function',
+  'adhd-rsd-emotions',
+  'adhd-home-school-systems',
+  'autism-meltdown-vs-tantrum',
+  'autism-communication-aac',
+  'dyslexia-multisensory-reading',
+  'dyslexia-dyscalculia-dysgraphia',
+  'speech-hanen-home-play',
+  'sensory-diet-8-senses',
+  'gdd-early-intervention-daily',
+  'malaysia-kad-oku-school',
+  'malaysia-parent-burnout-stigma',
+];
 const YT_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
 const INDONESIAN_REGEX =
   /\b(kelekatan|perilaku|memicu|mengelola|kesadaran|berbeda|karena|orang tua|siklus|pemicu|memvalidasi)\b/gi;
@@ -201,6 +215,9 @@ async function checkWatchOrEmbed(youtubeId) {
           const playableInEmbed = parsed?.playabilityStatus?.playableInEmbed;
           if (status === 'OK' && playableInEmbed === true) {
             return { ok: true, source: 'watch-html' };
+          }
+          if (status === 'LOGIN_REQUIRED') {
+            return checkEmbedFallback(youtubeId);
           }
           if (status && status !== 'OK') {
             return {
@@ -367,6 +384,8 @@ async function main() {
   const startSubpageEntries = [];
   const libraryPillarEntries = [];
   const specialNeedsEntries = [];
+  const specialNeedsSubtopicEntries = [];
+  const specialNeedsShortEntries = [];
 
   try {
     const { CURRICULUM_VIDEOS, STAGE_VIDEOS, PLAYBOOK_VIDEOS } = await vite.ssrLoadModule('/src/data/videoCatalog.ts');
@@ -395,6 +414,12 @@ async function main() {
     );
     const { SPECIAL_NEEDS_VIDEOS } = await vite.ssrLoadModule(
       '/src/data/videos/specialNeedsVideos.ts'
+    );
+    const { SPECIAL_NEEDS_SUBTOPIC_VIDEOS } = await vite.ssrLoadModule(
+      '/src/data/videos/specialNeedsSubtopicVideos.ts'
+    );
+    const { SPECIAL_NEEDS_SHORTS } = await vite.ssrLoadModule(
+      '/src/data/videos/specialNeedsShorts.ts'
     );
 
     // Original 93
@@ -605,6 +630,54 @@ async function main() {
       structuralErrors,
       specialNeedsEntries
     );
+
+    // Special Needs Subtopics (12 x 3 = 36)
+    collectTripletMap(
+      SPECIAL_NEEDS_SUBTOPIC_VIDEOS,
+      SPECIAL_NEEDS_SUBTOPIC_KEYS,
+      'specialNeedsSubtopic',
+      structuralErrors,
+      specialNeedsSubtopicEntries
+    );
+
+    // Special Needs Shorts (exactly 6, >=2 islamic, >=1 bm)
+    if (!Array.isArray(SPECIAL_NEEDS_SHORTS) || SPECIAL_NEEDS_SHORTS.length !== 6) {
+      structuralErrors.push(`Expected 6 SPECIAL_NEEDS_SHORTS, got ${SPECIAL_NEEDS_SHORTS?.length}`);
+    } else {
+      let snShortIslamicCount = 0;
+      let snShortBmCount = 0;
+      for (const s of SPECIAL_NEEDS_SHORTS) {
+        const slotLabel = `specialNeedsShort:${s?.id ?? '?'}`;
+        if (!YT_ID_REGEX.test(s?.youtubeId || '')) {
+          structuralErrors.push(`${slotLabel}: invalid youtubeId '${s?.youtubeId}'`);
+        }
+        if (!REQUIRED_PILLARS.includes(s?.pillar)) {
+          structuralErrors.push(`${slotLabel}: invalid pillar '${s?.pillar}'`);
+        }
+        if (s?.pillar === 'islamic') snShortIslamicCount++;
+        if (s?.videoLang === 'bm') snShortBmCount++;
+        checkCleanText(s?.title, `${slotLabel}.title`, structuralErrors);
+        checkCleanText(s?.channel, `${slotLabel}.channel`, structuralErrors);
+        if (typeof s?.durationLabel !== 'string' || !s.durationLabel.trim()) {
+          structuralErrors.push(`${slotLabel}: missing durationLabel`);
+        }
+        if (s?.videoLang !== 'en' && s?.videoLang !== 'bm') {
+          structuralErrors.push(`${slotLabel}: invalid videoLang '${s?.videoLang}'`);
+        }
+        if (!SPECIAL_NEEDS_SUBPAGE_KEYS.includes(s?.targetSubpage)) {
+          structuralErrors.push(`${slotLabel}: invalid targetSubpage '${s?.targetSubpage}'`);
+        }
+        checkBilingual(s?.hook, `${slotLabel}.hook`, structuralErrors);
+        checkBilingual(s?.exploreLabel, `${slotLabel}.exploreLabel`, structuralErrors);
+        specialNeedsShortEntries.push({ slotLabel, video: s, isShort: true });
+      }
+      if (snShortIslamicCount < 2) {
+        structuralErrors.push(`SPECIAL_NEEDS_SHORTS: expected >=2 islamic shorts, got ${snShortIslamicCount}`);
+      }
+      if (snShortBmCount < 1) {
+        structuralErrors.push(`SPECIAL_NEEDS_SHORTS: expected >=1 bm short, got ${snShortBmCount}`);
+      }
+    }
   } finally {
     await vite.close();
   }
@@ -673,9 +746,11 @@ async function main() {
     ...startSubpageEntries,
     ...libraryPillarEntries,
     ...specialNeedsEntries,
+    ...specialNeedsSubtopicEntries,
+    ...specialNeedsShortEntries,
   ];
 
-  // Strict 100% GLOBAL uniqueness for youtubeId AND internal video.id across all 363 placements
+  // Strict 100% GLOBAL uniqueness for youtubeId AND internal video.id across all 405 placements
   const byYoutubeId = new Map();
   const seenInternalIds = new Map();
   for (const e of allEntries) {
@@ -706,9 +781,9 @@ async function main() {
     }
   }
 
-  if (allEntries.length !== 363 || byYoutubeId.size !== 363) {
+  if (allEntries.length !== 405 || byYoutubeId.size !== 405) {
     structuralErrors.push(
-      `Expected 363 total placements and 363 globally unique YouTube IDs, got ${allEntries.length} placements / ${byYoutubeId.size} unique YouTube IDs`
+      `Expected 405 total placements and 405 globally unique YouTube IDs, got ${allEntries.length} placements / ${byYoutubeId.size} unique YouTube IDs`
     );
   }
 
@@ -721,7 +796,7 @@ async function main() {
   }
 
   console.log(
-    `[PASS] Structural check: orig=${origEntries.length}, studio=${studioEntries.length}, convergence=${convergenceEntries.length}, parent=${parentEntries.length}, book=${bookEntries.length}, shorts=${shortEntries.length}, studioScenario=${studioScenarioEntries.length}, studioTarbiyah=${studioTarbiyahEntries.length}, studioNeuro=${studioNeuroEntries.length}, studioBrainZone=${studioBrainZoneEntries.length}, studioTranslator=${studioTranslatorEntries.length}, studioResetSoundscape=${studioResetSoundscapeEntries.length}, atlasSubpage=${atlasSubpageEntries.length}, startSubpage=${startSubpageEntries.length}, libraryPillar=${libraryPillarEntries.length}, specialNeeds=${specialNeedsEntries.length} (${allEntries.length} total placements, ${byYoutubeId.size} globally unique YouTube IDs, ${seenInternalIds.size} globally unique internal IDs)`
+    `[PASS] Structural check: orig=${origEntries.length}, studio=${studioEntries.length}, convergence=${convergenceEntries.length}, parent=${parentEntries.length}, book=${bookEntries.length}, shorts=${shortEntries.length}, studioScenario=${studioScenarioEntries.length}, studioTarbiyah=${studioTarbiyahEntries.length}, studioNeuro=${studioNeuroEntries.length}, studioBrainZone=${studioBrainZoneEntries.length}, studioTranslator=${studioTranslatorEntries.length}, studioResetSoundscape=${studioResetSoundscapeEntries.length}, atlasSubpage=${atlasSubpageEntries.length}, startSubpage=${startSubpageEntries.length}, libraryPillar=${libraryPillarEntries.length}, specialNeeds=${specialNeedsEntries.length}, specialNeedsSubtopic=${specialNeedsSubtopicEntries.length}, specialNeedsShorts=${specialNeedsShortEntries.length} (${allEntries.length} total placements, ${byYoutubeId.size} globally unique YouTube IDs, ${seenInternalIds.size} globally unique internal IDs)`
   );
 
   if (STRUCTURE_ONLY) {
