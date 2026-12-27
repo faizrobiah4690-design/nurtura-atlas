@@ -23,6 +23,7 @@ import {
   buildAppPath,
   parseAppRoute,
   type AtlasTab,
+  type KitchenTab,
   type ParentsSubpage,
   type ParsedRoute,
   type QuickGuideTab,
@@ -50,6 +51,8 @@ import { AbiUmmiPage } from './pages/AbiUmmiPage';
 import { ConvergencePage } from './pages/ConvergencePage';
 import { SpecialNeedsPage } from './pages/SpecialNeedsPage';
 import { QuickGuidePage } from './pages/QuickGuidePage';
+import { KitchenPage } from './pages/KitchenPage';
+import type { KitchenRecipe } from './data/kitchen';
 
 export function App() {
   const [lang, setLang] = useLocalStorageState<Lang>('nurtura-lang-v2', 'bm');
@@ -111,6 +114,15 @@ export function App() {
   const [quickGuideHabitId, setQuickGuideHabitId] = useState<string | undefined>(
     initialRoute.quickGuideHabitId
   );
+  const [kitchenTab, setKitchenTab] = useState<KitchenTab>(
+    initialRoute.kitchenTab ?? 'recipes'
+  );
+  const [kitchenStage, setKitchenStage] = useState<AgeStageId | undefined>(
+    initialRoute.kitchenStage
+  );
+  const [kitchenRecipeId, setKitchenRecipeId] = useState<string | undefined>(
+    initialRoute.kitchenRecipeId
+  );
   const lastActiveChildIdRef = useRef<string | null>(null);
   const initialRouteHadStageRef = useRef<boolean>(Boolean(initialRoute.stageId));
   const isPoppingRef = useRef(false);
@@ -134,6 +146,7 @@ export function App() {
     removeNote,
     isBookSaved,
     isPlaybookSaved,
+    isRecipeSaved,
   } = useFieldNotes();
 
   const momentum = useLearningMomentum();
@@ -221,10 +234,20 @@ export function App() {
           quickGuideHabitId:
             quickGuideTab === 'all' ? quickGuideHabitId : undefined,
         };
+      case 'kitchen':
+        return {
+          view: 'kitchen',
+          kitchenTab,
+          kitchenStage: kitchenTab === 'recipes' ? kitchenStage : undefined,
+          kitchenRecipeId: kitchenTab === 'recipes' ? kitchenRecipeId : undefined,
+        };
     }
   }, [
     activeView,
     atlasTab,
+    kitchenRecipeId,
+    kitchenStage,
+    kitchenTab,
     parentsSubpage,
     quickGuideHabitId,
     quickGuideTab,
@@ -296,6 +319,13 @@ export function App() {
         setQuickGuideTab('all');
       }
       setQuickGuideHabitId(parsed.quickGuideHabitId);
+      if (parsed.kitchenTab) {
+        setKitchenTab(parsed.kitchenTab);
+      } else if (parsed.view === 'kitchen') {
+        setKitchenTab('recipes');
+      }
+      setKitchenStage(parsed.kitchenStage);
+      setKitchenRecipeId(parsed.kitchenRecipeId);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -325,6 +355,10 @@ export function App() {
     } else if (view === 'quick-guide') {
       setQuickGuideTab('all');
       setQuickGuideHabitId(undefined);
+    } else if (view === 'kitchen') {
+      setKitchenTab('recipes');
+      setKitchenStage(undefined);
+      setKitchenRecipeId(undefined);
     }
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -357,6 +391,11 @@ export function App() {
     if (route.view === 'quick-guide') {
       setQuickGuideTab(route.quickGuideTab ?? 'all');
       setQuickGuideHabitId(route.quickGuideHabitId);
+    }
+    if (route.view === 'kitchen') {
+      setKitchenTab(route.kitchenTab ?? 'recipes');
+      setKitchenStage(route.kitchenStage);
+      setKitchenRecipeId(route.kitchenRecipeId);
     }
     setActiveView(route.view);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -423,6 +462,32 @@ export function App() {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, []);
+
+  const openKitchen = useCallback(
+    (tab: KitchenTab, stage?: AgeStageId, recipeId?: string) => {
+      setSelectedBookNumber(null);
+      setKitchenTab(tab);
+      setKitchenStage(stage);
+      setKitchenRecipeId(recipeId);
+      setActiveView('kitchen');
+      if (!recipeId) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    },
+    []
+  );
+
+  const handleSaveRecipe = useCallback(
+    (recipe: KitchenRecipe) => {
+      addNote({
+        kind: 'recipe',
+        title: t(recipe.title, lang),
+        body: t(recipe.subtitle, lang),
+        recipeId: recipe.id,
+      });
+    },
+    [addNote, lang]
+  );
 
   const handlePlayAudio = useCallback((track: AudioTrack) => {
     setActiveTrack({ ...track });
@@ -592,6 +657,7 @@ export function App() {
             onPlayAudio={handlePlayAudio}
             onStopAudio={() => setActiveTrack(null)}
             onSharePoster={setActivePoster}
+            onOpenKitchen={(stageId) => openKitchen('recipes', stageId)}
           />
         ) : activeView === 'playbooks' ? (
           <PlaybooksPage
@@ -692,6 +758,31 @@ export function App() {
                 bookNumber,
               })
             }
+          />
+        ) : activeView === 'kitchen' ? (
+          <KitchenPage
+            lang={lang}
+            profile={profile}
+            activeChild={activeChild}
+            activeTab={kitchenTab}
+            selectedStage={kitchenStage}
+            selectedRecipeId={kitchenRecipeId}
+            onTabChange={(nextTab) => {
+              setKitchenTab(nextTab);
+              if (nextTab !== 'recipes') {
+                setKitchenRecipeId(undefined);
+              }
+            }}
+            onStageChange={(nextStage) => {
+              setKitchenStage(nextStage);
+              setKitchenRecipeId(undefined);
+            }}
+            onSelectRecipe={setKitchenRecipeId}
+            onSaveRecipe={handleSaveRecipe}
+            isRecipeSaved={isRecipeSaved}
+            onOpenPlaybook={openPlaybook}
+            onOpenSpecialNeeds={openSpecialNeedsSubpage}
+            onBeforePlayVideo={() => setActiveTrack(null)}
           />
         ) : (
           <ConvergencePage
@@ -794,6 +885,7 @@ export function App() {
         onSelectNeurobiology={() => openStudioTab('neurobiology')}
         onSelectSpecialNeeds={openSpecialNeedsSubpage}
         onSelectQuickGuide={openQuickGuide}
+        onSelectKitchen={openKitchen}
       />
 
       <FieldNotesDrawer
@@ -805,6 +897,7 @@ export function App() {
         onRemoveNote={removeNote}
         onOpenBook={openBookDossier}
         onOpenPlaybook={openPlaybook}
+        onOpenRecipe={(recipeId) => openKitchen('recipes', undefined, recipeId)}
       />
     </div>
   );

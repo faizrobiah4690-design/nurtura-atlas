@@ -17,7 +17,8 @@ export type AppView =
   | 'abi-ummi'
   | 'convergence'
   | 'special-needs'
-  | 'quick-guide';
+  | 'quick-guide'
+  | 'kitchen';
 
 export type StudioTabId = StudioTab;
 
@@ -93,6 +94,7 @@ export const UI_COPY = {
     convergence: { en: 'Convergence', bm: 'Titik Temu' },
     specialNeeds: { en: 'Special Needs', bm: 'Anak Istimewa' },
     quickGuide: { en: 'Quick Guide', bm: 'Panduan Ringkas' },
+    kitchen: { en: 'Kitchen', bm: 'Dapur' },
     more: { en: 'More', bm: 'Lagi' },
     mobileAtlas: { en: 'Atlas', bm: 'Atlas' },
     mobileStart: { en: 'Start', bm: 'Mula' },
@@ -614,6 +616,10 @@ export const UI_COPY = {
       en: 'Quick Guide & Posters',
       bm: 'Panduan Ringkas & Poster',
     },
+    kitchenGroup: {
+      en: 'Family Kitchen & Recipes',
+      bm: 'Dapur Keluarga & Resepi',
+    },
     closeHint: { en: 'Esc to close', bm: 'Esc untuk tutup' },
   },
   notesDrawer: {
@@ -925,5 +931,27 @@ export const UI_COPY = {
     downloadPoster: { en: 'Download HD', bm: 'Muat Turun HD' },
     openTopic: { en: 'Open Guide', bm: 'Buka Panduan' },
     countUnit: { en: 'posters', bm: 'poster' },
+  },
+  kitchen: {
+    atlasHeading: {
+      en: 'Family Kitchen: Baby to Adulthood',
+      bm: 'Dapur Keluarga: Bayi Hingga Dewasa',
+    },
+    atlasSubtitle: {
+      en: '36 easy halal Malaysian recipes, flavor secrets, 1-hour weekend prep, choking safety, and verified YouTube & TikTok clips.',
+      bm: '36 resepi halal harian Malaysia, rahsia rasa sedap, prep 1 jam hujung minggu, panduan keselamatan, serta video YouTube & klip TikTok.',
+    },
+    openRecipes: {
+      en: 'Open Recipes (36)',
+      bm: 'Buka Resepi (36)',
+    },
+    openGuide: {
+      en: 'Flavor & Speed Guide',
+      bm: 'Panduan Rasa & Pantas',
+    },
+    exploreDesc: {
+      en: '36 stage-tailored recipes, 5-pillar flavor & speed guide, smart pantry checklist, safety & picky-eater playbook.',
+      bm: '36 resepi mengikut usia, panduan rasa & pantas 5 tunggak, senarai pantri pintar, keselamatan & anak cerewet.',
+    },
   },
 } as const;

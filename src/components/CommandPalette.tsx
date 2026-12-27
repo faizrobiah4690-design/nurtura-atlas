@@ -22,6 +22,12 @@ import {
   MICRO_HABITS,
   type QuickGuideTab,
 } from '../data/microHabits';
+import {
+  ALL_KITCHEN_RECIPES,
+  COOKING_GUIDE_PILLARS,
+  type KitchenTab,
+} from '../data/kitchen';
+import type { AgeStageId } from '../types/parenting';
 
 type SearchResult =
   | { kind: 'book'; id: string; title: string; subtitle: string; bookNumber: number }
@@ -32,7 +38,8 @@ type SearchResult =
   | { kind: 'neurobiology'; id: string; title: string; subtitle: string }
   | { kind: 'sexed'; id: string; title: string; subtitle: string }
   | { kind: 'special-needs'; id: string; title: string; subtitle: string; subpage: SpecialNeedsSubpage }
-  | { kind: 'quick-guide'; id: string; title: string; subtitle: string; tab: QuickGuideTab; habitId?: string };
+  | { kind: 'quick-guide'; id: string; title: string; subtitle: string; tab: QuickGuideTab; habitId?: string }
+  | { kind: 'kitchen'; id: string; title: string; subtitle: string; tab: KitchenTab; stage?: AgeStageId; recipeId?: string };
 
 export function CommandPalette({
   open,
@@ -53,6 +60,7 @@ export function CommandPalette({
   onSelectNeurobiology,
   onSelectSpecialNeeds,
   onSelectQuickGuide,
+  onSelectKitchen,
 }: {
   open: boolean;
   onClose: () => void;
@@ -72,6 +80,7 @@ export function CommandPalette({
   onSelectNeurobiology: () => void;
   onSelectSpecialNeeds: (subpage: SpecialNeedsSubpage) => void;
   onSelectQuickGuide: (tab: QuickGuideTab, habitId?: string) => void;
+  onSelectKitchen: (tab: KitchenTab, stage?: AgeStageId, recipeId?: string) => void;
 }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -392,6 +401,60 @@ export function CommandPalette({
           });
         }
       }
+
+      const kitchenKeywords =
+        'resepi recipe masak cooking dapur kitchen makanan food bekal lunchbox air fryer rice cooker picky eater cerewet';
+
+      for (const recipe of ALL_KITCHEN_RECIPES) {
+        const hay = [
+          recipe.id,
+          recipe.title.en,
+          recipe.title.bm,
+          recipe.subtitle.en,
+          recipe.subtitle.bm,
+          recipe.nutritionHighlight.en,
+          recipe.nutritionHighlight.bm,
+          ...recipe.ingredients.flatMap((i) => [i.item.en, i.item.bm]),
+          ...recipe.tags,
+          kitchenKeywords,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (hay.includes(q)) {
+          out.push({
+            kind: 'kitchen',
+            id: `kitchen-recipe-${recipe.id}`,
+            title: t(recipe.title, lang),
+            subtitle: t(recipe.subtitle, lang),
+            tab: 'recipes',
+            stage: recipe.stage,
+            recipeId: recipe.id,
+          });
+        }
+      }
+
+      for (const pillar of COOKING_GUIDE_PILLARS) {
+        const hay = [
+          pillar.title.en,
+          pillar.title.bm,
+          pillar.subtitle.en,
+          pillar.subtitle.bm,
+          pillar.summary.en,
+          pillar.summary.bm,
+          kitchenKeywords,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (hay.includes(q)) {
+          out.push({
+            kind: 'kitchen',
+            id: `kitchen-guide-${pillar.id}`,
+            title: t(pillar.title, lang),
+            subtitle: t(pillar.subtitle, lang),
+            tab: 'guide',
+          });
+        }
+      }
     }
 
     return out.slice(0, 18);
@@ -420,6 +483,7 @@ export function CommandPalette({
     else if (item.kind === 'neurobiology' || item.kind === 'sexed') onSelectNeurobiology();
     else if (item.kind === 'special-needs') onSelectSpecialNeeds(item.subpage);
     else if (item.kind === 'quick-guide') onSelectQuickGuide(item.tab, item.habitId);
+    else if (item.kind === 'kitchen') onSelectKitchen(item.tab, item.stage, item.recipeId);
     else onSelectConvergence();
   };
 
@@ -443,6 +507,8 @@ export function CommandPalette({
         return t(UI_COPY.commandPalette.specialNeedsGroup, lang);
       case 'quick-guide':
         return t(UI_COPY.commandPalette.quickGuideGroup, lang);
+      case 'kitchen':
+        return t(UI_COPY.commandPalette.kitchenGroup, lang);
       case 'law':
         return t(UI_COPY.commandPalette.lawsGroup, lang);
     }

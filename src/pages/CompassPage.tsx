@@ -1,4 +1,4 @@
-import { Headphones, Share2 } from 'lucide-react';
+import { Headphones, Share2, Utensils } from 'lucide-react';
 import type {
   AgeStageGuide,
   AgeStageId,
@@ -65,6 +65,7 @@ export function CompassPage({
   onPlayAudio,
   onStopAudio,
   onSharePoster,
+  onOpenKitchen,
 }: {
   lang: Lang;
   profile: FamilyProfile;
@@ -76,6 +77,7 @@ export function CompassPage({
   onPlayAudio: (track: AudioTrack) => void;
   onStopAudio?: () => void;
   onSharePoster?: (payload: SharePosterPayload) => void;
+  onOpenKitchen?: (stageId: AgeStageId) => void;
 }) {
   const activeStage =
     stages.find((s) => s.id === selectedStageId) ?? stages[0];
@@ -276,6 +278,35 @@ export function CompassPage({
           onSelectBook={onSelectBook}
           onBeforePlay={onStopAudio}
         />
+
+        {onOpenKitchen && (
+          <div className="flex flex-col gap-3 rounded-lg border-l-4 border-[var(--pillar-islamic)] bg-[var(--bg-recess)] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--pillar-islamic)]">
+                <Utensils className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {lang === 'bm'
+                    ? 'Dapur Keluarga · Resepi Mengikut Usia'
+                    : 'Family Kitchen · Recipes for This Stage'}
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                {lang === 'bm'
+                  ? 'Teroka 6 resepi sihat, lazat, dan mudah dicari khas untuk fasa usia ini lengkap dengan video YouTube & klip TikTok.'
+                  : 'Explore 6 healthy, delicious everyday halal recipes matched to this age stage with verified YouTube & TikTok videos.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenKitchen(activeStage.id)}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
+            >
+              <span>
+                {lang === 'bm' ? 'Buka Resepi Fasa Ini' : 'Open Stage Recipes'}
+              </span>
+            </button>
+          </div>
+        )}
 
         <div>
           <h3 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">

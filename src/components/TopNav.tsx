@@ -71,6 +71,7 @@ export function TopNav({
   ];
 
   const secondaryNavItems: { id: AppView; label: string }[] = [
+    { id: 'kitchen', label: t(UI_COPY.nav.kitchen, lang) },
     { id: 'quick-guide', label: t(UI_COPY.nav.quickGuide, lang) },
     { id: 'compass', label: t(UI_COPY.nav.compass, lang) },
     { id: 'convergence', label: t(UI_COPY.nav.convergence, lang) },
@@ -96,6 +97,7 @@ export function TopNav({
     : undefined;
 
   const isMoreActive =
+    activeView === 'kitchen' ||
     activeView === 'quick-guide' ||
     activeView === 'compass' ||
     activeView === 'convergence' ||

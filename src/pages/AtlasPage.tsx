@@ -868,6 +868,58 @@ export function AtlasPage({
           </section>
 
           <section
+            data-atlas-kitchen
+            className="mt-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 sm:p-8"
+          >
+            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+              <div className="min-w-0 max-w-2xl">
+                <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)] sm:text-3xl">
+                  {t(UI_COPY.kitchen.atlasHeading, lang)}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                  {t(UI_COPY.kitchen.atlasSubtitle, lang)}
+                </p>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenRoute
+                        ? onOpenRoute({ view: 'kitchen', kitchenTab: 'recipes' })
+                        : onNavigate('kitchen')
+                    }
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:opacity-90"
+                  >
+                    <span>{t(UI_COPY.kitchen.openRecipes, lang)}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenRoute
+                        ? onOpenRoute({ view: 'kitchen', kitchenTab: 'guide' })
+                        : onNavigate('kitchen')
+                    }
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                  >
+                    <span>{t(UI_COPY.kitchen.openGuide, lang)}</span>
+                  </button>
+                </div>
+              </div>
+              <div className="w-full shrink-0 overflow-hidden rounded-md bg-[var(--bg-recess)] md:w-72">
+                <img
+                  src="/media/kitchen/kitchen-hero.jpg"
+                  alt={
+                    lang === 'bm'
+                      ? 'Dapur Keluarga Nurtura Atlas'
+                      : 'Nurtura Atlas Family Kitchen'
+                  }
+                  className="aspect-video w-full object-cover"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section
             data-atlas-flagship-gallery
             className="mt-12 border-t border-[var(--border-hairline)] pt-10"
           >
@@ -1281,6 +1333,44 @@ export function AtlasPage({
                         onOpenRoute
                           ? onOpenRoute({ view: 'quick-guide', quickGuideTab: 'posters' })
                           : onNavigate('quick-guide'),
+                    },
+                  ],
+                },
+                {
+                  title: t(UI_COPY.kitchen.atlasHeading, lang),
+                  desc: t(UI_COPY.kitchen.exploreDesc, lang),
+                  primary: () =>
+                    onOpenRoute
+                      ? onOpenRoute({ view: 'kitchen', kitchenTab: 'recipes' })
+                      : onNavigate('kitchen'),
+                  links: [
+                    {
+                      label: lang === 'bm' ? '36 Resepi 6 Usia' : '36 Stage Recipes',
+                      action: () =>
+                        onOpenRoute
+                          ? onOpenRoute({ view: 'kitchen', kitchenTab: 'recipes' })
+                          : onNavigate('kitchen'),
+                    },
+                    {
+                      label: lang === 'bm' ? 'Panduan Rasa & Pantas' : 'Flavor & Speed Guide',
+                      action: () =>
+                        onOpenRoute
+                          ? onOpenRoute({ view: 'kitchen', kitchenTab: 'guide' })
+                          : onNavigate('kitchen'),
+                    },
+                    {
+                      label: lang === 'bm' ? 'Pantri & Prep 1 Jam' : 'Smart Pantry & Prep',
+                      action: () =>
+                        onOpenRoute
+                          ? onOpenRoute({ view: 'kitchen', kitchenTab: 'pantry' })
+                          : onNavigate('kitchen'),
+                    },
+                    {
+                      label: lang === 'bm' ? 'Keselamatan & Cerewet' : 'Safety & Picky Eaters',
+                      action: () =>
+                        onOpenRoute
+                          ? onOpenRoute({ view: 'kitchen', kitchenTab: 'safety' })
+                          : onNavigate('kitchen'),
                     },
                   ],
                 },

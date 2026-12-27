@@ -24,11 +24,12 @@ export function useLocalStorageState<T>(key: string, defaultValue: T) {
 export interface FieldNoteItem {
   id: string;
   createdAt: string;
-  kind: 'note' | 'book' | 'playbook' | 'prompt';
+  kind: 'note' | 'book' | 'playbook' | 'prompt' | 'recipe';
   title: string;
   body: string;
   bookNumber?: number;
   playbookId?: string;
+  recipeId?: string;
 }
 
 export function useFieldNotes() {
@@ -51,6 +52,13 @@ export function useFieldNotes() {
           item.kind === 'playbook' &&
           item.playbookId !== undefined &&
           prev.some((n) => n.kind === 'playbook' && n.playbookId === item.playbookId)
+        ) {
+          return prev;
+        }
+        if (
+          item.kind === 'recipe' &&
+          item.recipeId !== undefined &&
+          prev.some((n) => n.kind === 'recipe' && n.recipeId === item.recipeId)
         ) {
           return prev;
         }
@@ -84,11 +92,18 @@ export function useFieldNotes() {
     [notes]
   );
 
+  const isRecipeSaved = useCallback(
+    (recipeId: string) =>
+      notes.some((n) => n.kind === 'recipe' && n.recipeId === recipeId),
+    [notes]
+  );
+
   return {
     notes,
     addNote,
     removeNote,
     isBookSaved,
     isPlaybookSaved,
+    isRecipeSaved,
   };
 }

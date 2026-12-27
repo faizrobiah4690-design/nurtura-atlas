@@ -35,6 +35,7 @@ export type QuickGuideTab =
   | 'routines-boundaries'
   | 'connection-character'
   | 'posters';
+export type KitchenTab = 'recipes' | 'guide' | 'pantry' | 'safety';
 
 export interface ParsedRoute {
   view: AppView;
@@ -53,6 +54,9 @@ export interface ParsedRoute {
   specialNeedsSubpage?: SpecialNeedsSubpage;
   quickGuideTab?: QuickGuideTab;
   quickGuideHabitId?: string;
+  kitchenTab?: KitchenTab;
+  kitchenStage?: AgeStageId;
+  kitchenRecipeId?: string;
 }
 
 const VALID_ATLAS_TABS: readonly AtlasTab[] = [
@@ -169,6 +173,13 @@ const VALID_QUICK_GUIDE_TABS: readonly QuickGuideTab[] = [
   'routines-boundaries',
   'connection-character',
   'posters',
+];
+
+const VALID_KITCHEN_TABS: readonly KitchenTab[] = [
+  'recipes',
+  'guide',
+  'pantry',
+  'safety',
 ];
 
 function includesString<T extends string>(list: readonly T[], value: string): value is T {
@@ -308,6 +319,24 @@ export function parseAppRoute(pathname: string): ParsedRoute {
     return { view: 'quick-guide', quickGuideTab };
   }
 
+  if (head === 'kitchen') {
+    if (second === 'recipe' && third) {
+      return {
+        view: 'kitchen',
+        kitchenTab: 'recipes',
+        kitchenRecipeId: third,
+      };
+    }
+    if (second === 'recipes') {
+      const kitchenStage: AgeStageId | undefined =
+        third && includesString(VALID_STAGE_IDS, third) ? third : undefined;
+      return { view: 'kitchen', kitchenTab: 'recipes', kitchenStage };
+    }
+    const kitchenTab: KitchenTab =
+      second && includesString(VALID_KITCHEN_TABS, second) ? second : 'recipes';
+    return { view: 'kitchen', kitchenTab };
+  }
+
   return { view: 'atlas', atlasTab: 'overview' };
 }
 
@@ -392,6 +421,18 @@ export function buildAppPath(route: ParsedRoute): string {
       }
       const tab = route.quickGuideTab ?? 'all';
       return tab === 'all' ? '/quick-guide' : `/quick-guide/${tab}`;
+    }
+    case 'kitchen': {
+      if (route.kitchenRecipeId) {
+        return `/kitchen/recipe/${encodeURIComponent(route.kitchenRecipeId)}`;
+      }
+      const tab = route.kitchenTab ?? 'recipes';
+      if (tab === 'recipes') {
+        return route.kitchenStage
+          ? `/kitchen/recipes/${route.kitchenStage}`
+          : '/kitchen';
+      }
+      return `/kitchen/${tab}`;
     }
   }
 }

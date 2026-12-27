@@ -13,6 +13,7 @@ export function FieldNotesDrawer({
   onRemoveNote,
   onOpenBook,
   onOpenPlaybook,
+  onOpenRecipe,
 }: {
   open: boolean;
   onClose: () => void;
@@ -22,6 +23,7 @@ export function FieldNotesDrawer({
   onRemoveNote: (id: string) => void;
   onOpenBook: (bookNumber: number) => void;
   onOpenPlaybook: (playbookId: string) => void;
+  onOpenRecipe?: (recipeId: string) => void;
 }) {
   const [draft, setDraft] = useState('');
   const [copied, setCopied] = useState(false);
@@ -186,6 +188,18 @@ export function FieldNotesDrawer({
                     onClick={() => {
                       onClose();
                       onOpenPlaybook(item.playbookId!);
+                    }}
+                    className="mt-2 text-sm font-medium text-[var(--accent-primary)] underline underline-offset-4"
+                  >
+                    {t(UI_COPY.notesDrawer.openReference, lang)}
+                  </button>
+                )}
+                {item.recipeId !== undefined && onOpenRecipe && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenRecipe(item.recipeId!);
                     }}
                     className="mt-2 text-sm font-medium text-[var(--accent-primary)] underline underline-offset-4"
                   >
