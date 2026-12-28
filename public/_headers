@@ -7,6 +7,18 @@
 /media/*
   Cache-Control: public, max-age=604800
 
+/robots.txt
+  Cache-Control: public, max-age=86400
+
+/sitemap.xml
+  Cache-Control: public, max-age=86400
+
+/llms.txt
+  Cache-Control: public, max-age=86400
+
+/site.webmanifest
+  Cache-Control: public, max-age=86400
+
 /og-preview-my.jpg
   Cache-Control: public, max-age=86400
 

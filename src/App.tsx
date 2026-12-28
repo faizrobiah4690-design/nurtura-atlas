@@ -34,6 +34,8 @@ import { useFieldNotes, useLocalStorageState } from './hooks/usePersistentState'
 import { useFamilyProfile } from './hooks/useFamilyProfile';
 import { useLearningMomentum } from './hooks/useLearningMomentum';
 import { TopNav } from './components/TopNav';
+import { SeoFaqSection } from './components/SeoFaqSection';
+import { applySeo } from './utils/seo';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { BookDossierView } from './components/BookDossierView';
 import { CommandPalette } from './components/CommandPalette';
@@ -166,13 +168,6 @@ export function App() {
     }
   }, [setLang]);
 
-  useEffect(() => {
-    document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
-    document.title =
-      lang === 'bm'
-        ? 'Nurtura Atlas | Kurikulum & Atlas Keibubapaan 50 Buku'
-        : 'Nurtura Atlas | Living Parenting Curriculum & 50-Book Atlas';
-  }, [lang]);
 
   useEffect(() => {
     if (theme === 'evening') {
@@ -263,6 +258,16 @@ export function App() {
     studioSubTopic,
     studioTab,
   ]);
+
+  useEffect(() => {
+    applySeo(
+      currentRoute,
+      lang,
+      selectedBookNumber !== null
+        ? getBookByNumber(selectedBookNumber)
+        : undefined
+    );
+  }, [currentRoute, lang, selectedBookNumber]);
 
   useEffect(() => {
     if (isPoppingRef.current) {
@@ -798,6 +803,10 @@ export function App() {
         )}
       </main>
 
+      {activeView === 'atlas' && atlasTab === 'overview' && !activeBook && (
+        <SeoFaqSection lang={lang} />
+      )}
+
       <footer
         className={`border-t border-[var(--border-hairline)] bg-[var(--bg-recess)] px-4 py-6 sm:px-6 ${
           activeTrack ? 'pb-44 lg:pb-28' : 'pb-24 lg:pb-8'
@@ -806,6 +815,26 @@ export function App() {
         <div className="mx-auto flex max-w-[1240px] flex-col gap-2 text-sm text-[var(--ink-secondary)]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p>{t(UI_COPY.footer.note, lang)}</p>
+            <nav
+              aria-label={lang === 'bm' ? 'Pautan bahagian utama' : 'Main section links'}
+              className="flex flex-wrap gap-x-4 gap-y-2"
+            >
+              {[
+                ['/', lang === 'bm' ? 'Laman Utama' : 'Home'],
+                ['/start/curriculum', lang === 'bm' ? 'Kurikulum 7 Langkah' : '7-Step Curriculum'],
+                ['/playbooks', lang === 'bm' ? 'Playbook Saat Genting' : 'Crisis Playbooks'],
+                ['/library', lang === 'bm' ? 'Atlas 50 Buku' : '50-Book Atlas'],
+                ['/compass', lang === 'bm' ? 'Kompas Usia' : 'Age Compass'],
+                ['/studio/brain', lang === 'bm' ? 'Studio Amalan' : 'Practice Studio'],
+                ['/special-needs', lang === 'bm' ? 'Anak Istimewa' : 'Special Needs'],
+                ['/quick-guide', lang === 'bm' ? 'Panduan Pantas' : 'Quick Guide'],
+                ['/kitchen', lang === 'bm' ? 'Dapur Keluarga' : 'Family Kitchen'],
+              ].map(([href, label]) => (
+                <a key={href} href={href} className="underline-offset-4 hover:underline">
+                  {label}
+                </a>
+              ))}
+            </nav>
             <p className="tabular-nums text-[var(--ink-muted)]">
               {ALL_BOOKS.length} {t(UI_COPY.library.booksUnit, lang)}
             </p>

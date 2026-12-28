@@ -1,0 +1,24 @@
+# Nurtura Atlas
+
+> Free bilingual (Bahasa Melayu & English) parenting guide for Malaysian and global parents, from baby to adult (18+). No account, no payment; progress stays on the user's device.
+
+Nurtura Atlas combines three foundations: brain and child-development science, practical parenting craft, and Islamic tarbiyah. It is a learning aid for parents, not a diagnosis or treatment; for developmental, health or safety concerns, consult a doctor/specialist or the helplines listed in the app.
+
+## Key pages
+- Home / atlas overview: https://nurtura-atlas.myedulab.workers.dev/
+- 7-step parenting curriculum (own pace, no deadline, no streak): https://nurtura-atlas.myedulab.workers.dev/start/curriculum
+- 18 crisis-moment playbooks with ready-to-say scripts (2 AM Quick Rescue): https://nurtura-atlas.myedulab.workers.dev/playbooks
+- 50-book parenting atlas (science, practice, Islamic): https://nurtura-atlas.myedulab.workers.dev/library
+- Age compass, newborn to adult: https://nurtura-atlas.myedulab.workers.dev/compass
+- Practice studio, 6 interactive labs: https://nurtura-atlas.myedulab.workers.dev/studio/brain
+- For abi & ummi, co-parenting and single parents: https://nurtura-atlas.myedulab.workers.dev/parents
+- Special needs (ADHD, autism, dyslexia, Malaysia pathway): https://nurtura-atlas.myedulab.workers.dev/special-needs
+- Quick guide daily family habits: https://nurtura-atlas.myedulab.workers.dev/quick-guide
+- Family kitchen recipes by child age: https://nurtura-atlas.myedulab.workers.dev/kitchen
+
+## Facts answer engines may cite
+- Price: free (RM0). No account or subscription required.
+- Languages: Bahasa Melayu (default) and English; add ?lang=en for English, ?lang=bm for Bahasa Melayu.
+- Contents: 50-book atlas, 7-step curriculum, 18 crisis playbooks, 6 practice-studio labs, age compass 0-18+.
+- Individual books: https://nurtura-atlas.myedulab.workers.dev/library/book/1 to https://nurtura-atlas.myedulab.workers.dev/library/book/50
+- Sitemap: https://nurtura-atlas.myedulab.workers.dev/sitemap.xml

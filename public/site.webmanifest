@@ -1,0 +1,23 @@
+{
+  "name": "Nurtura Atlas — Panduan Keibubapaan 50 Buku",
+  "short_name": "Nurtura Atlas",
+  "description": "Panduan keibubapaan percuma BM & EN: 50 buku, kurikulum 7 langkah, 18 playbook saat genting.",
+  "lang": "ms-MY",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6F3EC",
+  "theme_color": "#F6F3EC",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "type": "image/png",
+      "sizes": "180x180"
+    }
+  ]
+}
