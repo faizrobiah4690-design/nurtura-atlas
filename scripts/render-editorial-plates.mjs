@@ -22,10 +22,28 @@ const esbuild = require('esbuild');
 
 const ART_DIR = path.join(ROOT, 'public', 'media', 'topic-posters', 'art');
 const ART_EN_DIR = path.join(ART_DIR, 'en');
+const EDITORIAL_ART_DIR = path.join(ROOT, 'public', 'media', 'editorial-art');
 const SCRATCH_DIR = 'D:\\AntigravityStorage\\scratch\\visual-audit';
 
 const W = 1152;
 const H = 864;
+
+const artUriCache = new Map();
+function getEditorialArtUri(name) {
+  if (artUriCache.has(name)) return artUriCache.get(name);
+  const full = path.join(EDITORIAL_ART_DIR, `${name}.jpg`);
+  const uri = fs.existsSync(full)
+    ? `data:image/jpeg;base64,${fs.readFileSync(full).toString('base64')}`
+    : '';
+  artUriCache.set(name, uri);
+  return uri;
+}
+
+function renderBlendedArt(name, cls = 'art-img') {
+  const uri = getEditorialArtUri(name);
+  if (!uri) return '';
+  return `<div class="art-wrap"><img class="${cls}" src="${uri}" alt="" /></div>`;
+}
 
 const PILLAR_COLORS = {
   science: '#244C60',
@@ -68,13 +86,57 @@ function cleanText(raw) {
 }
 
 function trimWords(raw, maxWords, ensurePeriod = false) {
-  const s = cleanText(raw);
+  let s = cleanText(raw);
+  // Strip wrapping straight/curly quotes so we never get double-punctuation like .".
+  s = s.replace(/^[“"']+|[”"']+$/g, '').trim();
   const words = s.split(/\s+/).filter(Boolean);
-  let out = words.length > maxWords ? words.slice(0, maxWords).join(' ') : s;
-  out = out.replace(/[,;:\s]+$/, '');
-  if (ensurePeriod && out && !/[.?]$/.test(out)) out += '.';
+  let out = s;
+
+  // Prefer keeping the full first complete sentence rather than chopping mid-sentence
+  const firstSentenceMatch = s.match(/^(.+?[.?!])(?:\s|$)/);
+  if (words.length > maxWords + 6) {
+    if (firstSentenceMatch && firstSentenceMatch[1].split(/\s+/).length <= maxWords + 8) {
+      out = firstSentenceMatch[1];
+    } else {
+      // Softly trim at a natural clause boundary or maxWords + 4
+      const slice = words.slice(0, maxWords + 4).join(' ');
+      const lastComma = slice.lastIndexOf(',');
+      out = lastComma > slice.length * 0.55 ? slice.slice(0, lastComma) : slice;
+      // Avoid ending on dangling conjunctions/prepositions
+      out = out.replace(/\s+\b(dan|serta|yang|di|ke|dari|untuk|dengan|pada|jika|bila|atau|belum|sedang|telah|and|or|the|to|of|in|for|with|a|an|that|as)\b$/i, '');
+    }
+  }
+
+  // Strip any unclosed parenthesis from trimmed titles
+  const openIdx = out.lastIndexOf('(');
+  const closeIdx = out.lastIndexOf(')');
+  if (openIdx > closeIdx) {
+    out = out.slice(0, openIdx).trim();
+  }
+
+  // Clean trailing punctuation & unbalanced quotes cleanly
+  out = out.replace(/^[“”"']+|[“”"']+$/g, '').replace(/[,;:\s]+$/, '').replace(/["”']+$/g, '').replace(/[,;:\s]+$/, '').replace(/\.{2,}$/, '.');
+  if (ensurePeriod && out && !/[.?!]$/.test(out)) {
+    out += '.';
+  }
   return out;
 }
+
+const SPARK_CAT_BM = {
+  brain: 'OTAK & EMOSI',
+  emotions: 'EMOSI',
+  discipline: 'DISIPLIN',
+  faith: 'IMAN & TARBIYAH',
+  love: 'KASIH SAYANG',
+  screens: 'SKRIN',
+  teens: 'REMAJA',
+  sleep: 'TIDUR',
+  repair: 'BAIKI HUBUNGAN',
+  siblings: 'ADIK-BERADIK',
+  play: 'BERMAIN',
+  connection: 'HUBUNGAN',
+  resilience: 'DAYA TAHAN',
+};
 
 function trimArabicClause(raw, maxWords = 10) {
   const s = String(raw ?? '').replace(/\s+/g, ' ').trim();
@@ -161,27 +223,25 @@ const TRANSLATOR_CAT_LABELS = {
 
 function buildShell(eyebrow, accentColor, innerHtml, footerLeft = 'NURTURA ATLAS', footerRight = 'ARCHIVAL PLATE') {
   return `
-    <div class="plate">
+    <div class="plate" style="--accent:${accentColor}">
+      <div class="wash-top" style="background:radial-gradient(circle at 86% 14%, ${accentColor}16 0%, transparent 56%)"></div>
+      <div class="wash-bot" style="background:radial-gradient(circle at 14% 88%, #D99B4818 0%, transparent 52%)"></div>
       <svg class="grain" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
         <filter id="rag"><feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
-        <rect width="${W}" height="${H}" filter="url(#rag)" opacity="0.048"/>
+        <rect width="${W}" height="${H}" filter="url(#rag)" opacity="0.036"/>
       </svg>
-      <div class="mat-outer">
-        <div class="mat-inner">
-          <div class="corner tl"></div><div class="corner tr"></div>
-          <div class="corner bl"></div><div class="corner br"></div>
-          <header class="top-bar">
-            <span class="pill" style="color:${accentColor};border-color:${accentColor}44;background:${accentColor}0D">${esc(eyebrow)}</span>
-            <span class="rule"></span>
-            <span class="meta-dot" style="background:${accentColor}"></span>
-          </header>
-          <main class="body">${innerHtml}</main>
-          <footer class="foot">
-            <span>${esc(footerLeft)}</span>
-            <span class="foot-mid" style="background:${accentColor}55"></span>
-            <span>${esc(footerRight)}</span>
-          </footer>
-        </div>
+      <div class="editorial-frame">
+        <header class="top-bar">
+          <span class="eyebrow" style="color:${accentColor}">${esc(eyebrow)}</span>
+          <span class="rule"></span>
+          <span class="meta-dot" style="background:${accentColor}"></span>
+        </header>
+        <main class="body">${innerHtml}</main>
+        <footer class="foot">
+          <span>${esc(footerLeft)}</span>
+          <span class="foot-mid" style="background:${accentColor}44"></span>
+          <span>${esc(footerRight)}</span>
+        </footer>
       </div>
     </div>
   `;
@@ -360,41 +420,45 @@ function buildPureIllustrationPlaybook(id, lang) {
 }
 
 function buildCrisisFlow(id, mod, lang) {
-  if (id === 'pb-explosive-defiant' || id === 'pb-academic-pressure') {
-    return buildPureIllustrationPlaybook(id, lang);
-  }
   const slug = PLAYBOOK_ID_TO_SLUG[id];
   const pb = mod.CRISIS_PLAYBOOKS.find((p) => p.id === slug);
   const meta = mod.PLAYBOOK_POSTER_META[slug];
   const copy = mod.PLAYBOOK_POSTER_COPY[slug];
-  const accent = id === 'pb-salah-adab' ? '#1E5A47' : id === 'pb-muslim-identity' ? '#1E5A47' : '#B83B1D';
-  const eyebrow = lang === 'en' ? 'CRISIS PLAYBOOK · 3-STEP CALM MAP' : 'PELAN KRISIS · 3 LANGKAH TENANG';
+  const isIslamic = id === 'pb-salah-adab' || id === 'pb-muslim-identity';
+  const accent = isIslamic ? '#1E5A47' : '#B83B1D';
+  const artKey = isIslamic
+    ? 'books-islamic'
+    : id === 'pb-explosive-defiant' || id === 'pb-repair-temper'
+      ? 'script-calm'
+      : 'books-practice';
+  const eyebrow = lang === 'en' ? 'CRISIS PLAYBOOK · 3 CALM STEPS' : 'PELAN KRISIS · 3 LANGKAH TENANG';
   const stepLabels = lang === 'en' ? ['PAUSE SELF', 'READ NEED', 'GUIDE & REPAIR'] : ['REDAM DIRI', 'BACA KEPERLUAN', 'BIMBING & BAIKI'];
-  const pts = meta.points.map((p) => trimWords(p[lang], 16, true));
-  const swapSay = meta.scriptSwap ? trimWords(meta.scriptSwap.trySaying[lang], 20, true) : '';
-  const swapLabel = lang === 'en' ? 'CALM SCRIPT ANCHOR' : 'SKRIP TENANG';
+  const pts = meta.points.map((p) => trimWords(p[lang], 18, true));
+  const swapSay = meta.scriptSwap ? trimWords(meta.scriptSwap.trySaying[lang], 22, false) : '';
+  const swapLabel = lang === 'en' ? 'CALM SCRIPT' : 'SKRIP TENANG';
 
   const inner = `
-    <div class="cf-head">
-      <div class="cf-head-text">
+    <div class="split-spread">
+      <div class="split-art">
+        ${renderBlendedArt(artKey)}
+      </div>
+      <div class="split-copy">
         <h1 class="serif-title-md">${esc(cleanText(pb.title[lang]))}</h1>
         <p class="sub-hook" style="color:${accent}">${esc(cleanText(copy.hook[lang]))}</p>
-      </div>
-      <div class="cf-motif">${renderPlaybookMotifSvg(id)}</div>
-    </div>
-    <div class="cf-steps">
-      ${pts.map((pt, i) => `
-        <div class="cf-step" style="border-top-color:${[accent, '#244C60', '#1E5A47'][i]}">
-          <div class="cf-step-num" style="color:${[accent, '#244C60', '#1E5A47'][i]}">0${i + 1} · ${stepLabels[i]}</div>
-          <p class="cf-step-txt">${esc(pt)}</p>
+        <div class="open-list">
+          ${pts.map((pt, i) => `
+            <div class="open-item">
+              <div class="open-num" style="color:${[accent, '#244C60', '#1E5A47'][i]}">0${i + 1} · ${stepLabels[i]}</div>
+              <p class="open-txt">${esc(pt)}</p>
+            </div>
+          `).join('')}
         </div>
-        ${i < 2 ? `<div class="cf-arrow" style="color:${accent}">&#8594;</div>` : ''}
-      `).join('')}
+        ${swapSay ? `<div class="pull-quote" style="border-left-color:${accent}">
+          <span class="pq-lbl" style="color:${accent}">${swapLabel}</span>
+          <p class="pq-txt">&ldquo;${esc(swapSay)}&rdquo;</p>
+        </div>` : ''}
+      </div>
     </div>
-    ${swapSay ? `<div class="cf-footer-bar">
-      <span class="cf-bar-lbl">${swapLabel}</span>
-      <span class="cf-bar-txt">&ldquo;${esc(swapSay)}&rdquo;</span>
-    </div>` : ''}
   `;
   return buildShell(eyebrow, accent, inner, 'NURTURA ATLAS', lang === 'en' ? 'PLAYBOOK PLATE' : 'PLAT PANDUAN');
 }
@@ -405,44 +469,53 @@ function buildBookFramework(bookNum, mod, lang) {
   const color = PILLAR_COLORS[book.pillar] || '#244C60';
   const pLabel = PILLAR_LABELS[book.pillar][lang];
   const eyebrow = `${pLabel} · #${String(book.number).padStart(2, '0')}`;
+  const artKey =
+    book.pillar === 'islamic'
+      ? 'books-islamic'
+      : book.pillar === 'practice'
+        ? book.number % 2 === 0
+          ? 'script-calm'
+          : 'books-practice'
+        : book.number % 3 === 0
+          ? 'sparks-shift'
+          : 'books-science';
   const fws = (book.signatureFrameworks || []).slice(0, 3);
   const nodes = fws.length > 0
     ? fws.map((fw, i) => ({
-        title: trimWords(fw.name, 7),
+        title: trimWords(fw.name, 9),
         arabic: fw.arabicTerm || '',
-        body: trimWords(fw.summary[lang], 15, true),
+        body: trimWords(fw.summary[lang], 18, true),
         num: `0${i + 1}`,
       }))
     : meta.points.slice(0, 3).map((pt, i) => ({
         title: lang === 'en' ? `Core Principle ${i + 1}` : `Prinsip Teras ${i + 1}`,
         arabic: '',
-        body: trimWords(pt[lang], 16, true),
+        body: trimWords(pt[lang], 18, true),
         num: `0${i + 1}`,
       }));
 
   const inner = `
-    <div class="bk-top">
-      <div class="bk-info">
+    <div class="split-spread">
+      <div class="split-art">
+        ${renderBlendedArt(artKey)}
+      </div>
+      <div class="split-copy">
         <h1 class="serif-title-book">${esc(cleanText(book.title))}</h1>
         <div class="bk-author">${esc((book.authors || []).join(', '))}</div>
-        <p class="bk-essence">${esc(trimWords(book.oneLineEssence[lang], 22, true))}</p>
-      </div>
-      <div class="bk-emblem">${renderBookPillarEmblem(book.pillar, book.number)}</div>
-    </div>
-    <div class="bk-divider" style="background:${color}30">
-      <span style="background:${color};color:#F7F3EA">${lang === 'en' ? 'FRAMEWORK ARCHITECTURE' : 'KERANGKA UTAMA'}</span>
-    </div>
-    <div class="bk-nodes bk-nodes-${nodes.length}">
-      ${nodes.map((n) => `
-        <div class="bk-node" style="border-left-color:${color}">
-          <div class="bk-node-top">
-            <span class="bk-node-num" style="color:${color}">${n.num}</span>
-            ${n.arabic ? `<span class="${hasArabic(n.arabic) ? 'ar-term' : 'lat-term'}" ${hasArabic(n.arabic) ? 'dir="rtl"' : ''} style="color:${color}">${esc(cleanText(n.arabic))}</span>` : ''}
-          </div>
-          <div class="bk-node-title">${esc(cleanText(n.title))}</div>
-          <p class="bk-node-body">${esc(n.body)}</p>
+        <p class="bk-essence">${esc(trimWords(book.oneLineEssence[lang], 20, true))}</p>
+        <div class="open-list">
+          ${nodes.map((n) => `
+            <div class="open-item">
+              <div class="open-head">
+                <span class="open-num" style="color:${color}">${n.num}</span>
+                <span class="open-title">${esc(cleanText(n.title))}</span>
+                ${n.arabic ? `<span class="${hasArabic(n.arabic) ? 'ar-term' : 'lat-term'}" ${hasArabic(n.arabic) ? 'dir="rtl"' : ''} style="color:${color}">${esc(cleanText(n.arabic))}</span>` : ''}
+              </div>
+              <p class="open-txt">${esc(n.body)}</p>
+            </div>
+          `).join('')}
         </div>
-      `).join('')}
+      </div>
     </div>
   `;
   return buildShell(eyebrow, color, inner, lang === 'en' ? 'NURTURA LIBRARY' : 'PERPUSTAKAAN NURTURA', lang === 'en' ? `BOOKPLATE ${book.number}` : `PLAT BUKU ${book.number}`);
@@ -451,41 +524,37 @@ function buildBookFramework(bookNum, mod, lang) {
 function buildMythVsTruth(id, mod, lang) {
   const spark = mod.INSIGHT_SPARKS.find((s) => s.id === id);
   const copy = mod.SPARK_POSTER_COPY[id];
-  const eyebrow = lang === 'en' ? `INSIGHT SPARK · ${spark.category.toUpperCase()}` : `PERCIKAN MINDA · ${spark.category.toUpperCase()}`;
+  const catKey = String(spark.category || '').toLowerCase();
+  const catBm = SPARK_CAT_BM[catKey] || catKey.toUpperCase();
+  const eyebrow = lang === 'en' ? `INSIGHT SPARK · ${catKey.toUpperCase()}` : `PERCIKAN MINDA · ${catBm}`;
   const mythLbl = lang === 'en' ? 'COMMON MYTH' : 'MITOS BIASA';
   const truthLbl = lang === 'en' ? 'CLEAR TRUTH' : 'HAKIKAT SEBENAR';
-  const mythTxt = trimWords(cleanText(spark.mythPrompt[lang]).replace(/^(Myth|Mitos)\s*:\s*/i, ''), 20, true);
-  const truthTxt = trimWords(spark.truthReveal[lang], 26, true);
+  const mythTxt = trimWords(cleanText(spark.mythPrompt[lang]).replace(/^(Myth|Mitos)\s*:\s*/i, ''), 22, true);
+  const truthTxt = trimWords(spark.truthReveal[lang], 28, true);
   const actionTxt = trimWords(spark.oneSentenceToday[lang], 22, true);
 
   const inner = `
-    <h1 class="serif-title-spark">${esc(cleanText(copy.hook[lang]))}</h1>
-    <div class="mt-grid">
-      <div class="mt-card mt-myth">
-        <div class="mt-badge mt-badge-myth">
-          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="#B83B1D" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <span>${mythLbl}</span>
+    <div class="split-spread">
+      <div class="split-art">
+        ${renderBlendedArt('sparks-shift')}
+      </div>
+      <div class="split-copy">
+        <h1 class="serif-title-md">${esc(cleanText(copy.hook[lang]))}</h1>
+        <div class="open-list">
+          <div class="open-item">
+            <div class="open-num" style="color:#B83B1D">${mythLbl}</div>
+            <p class="myth-txt">${esc(mythTxt)}</p>
+          </div>
+          <div class="open-item">
+            <div class="open-num" style="color:#1E5A47">${truthLbl}</div>
+            <p class="truth-txt">${esc(truthTxt)}</p>
+          </div>
         </div>
-        <p class="mt-text mt-text-myth">${esc(mythTxt)}</p>
-      </div>
-      <div class="mt-shift">
-        <svg viewBox="0 0 64 64" width="54" height="54">
-          <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B83B1D"/><stop offset="100%" stop-color="#1E5A47"/></linearGradient></defs>
-          <path d="M 10 32 Q 32 10, 50 32" fill="none" stroke="url(#sg)" stroke-width="3.5" stroke-linecap="round"/>
-          <polygon points="56,34 44,24 46,38" fill="#1E5A47"/>
-        </svg>
-      </div>
-      <div class="mt-card mt-truth">
-        <div class="mt-badge mt-badge-truth">
-          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="#1E5A47" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>${truthLbl}</span>
+        <div class="pull-quote" style="border-left-color:#1E5A47">
+          <span class="pq-lbl" style="color:#1E5A47">${lang === 'en' ? 'TODAY' : 'HARI INI'}</span>
+          <p class="pq-txt">${esc(actionTxt)}</p>
         </div>
-        <p class="mt-text mt-text-truth">${esc(truthTxt)}</p>
       </div>
-    </div>
-    <div class="mt-action">
-      <span class="mt-action-lbl">${lang === 'en' ? 'TODAY' : 'HARI INI'}</span>
-      <span class="mt-action-txt">${esc(actionTxt)}</span>
     </div>
   `;
   return buildShell(eyebrow, '#B83B1D', inner, 'NURTURA ATLAS', lang === 'en' ? 'MINDSET SHIFT' : 'ANJAKAN MINDA');
@@ -529,9 +598,9 @@ function buildAdabGeometricPlate(id, mod, lang) {
     subRef = cleanText(w.sourceRef[lang]);
     accent = w.category === 'quran' ? '#1E5A47' : '#8C511F';
     const inner = `
-      <div class="adab-grid">
-        <div class="adab-art">${renderAdabGeometricSvg(id)}</div>
-        <div class="adab-copy">
+      <div class="split-spread">
+        <div class="split-art">${renderBlendedArt('books-islamic')}</div>
+        <div class="split-copy">
           <div class="adab-ar" dir="rtl" style="color:${accent};${arSizeStyle}">${esc(arabic)}</div>
           <div class="adab-rule" style="background:${accent}44"></div>
           <h1 class="serif-title-adab">${esc(title)}</h1>
@@ -544,9 +613,9 @@ function buildAdabGeometricPlate(id, mod, lang) {
   }
 
   const inner = `
-    <div class="adab-grid">
-      <div class="adab-art">${renderAdabGeometricSvg(id)}</div>
-      <div class="adab-copy">
+    <div class="split-spread">
+      <div class="split-art">${renderBlendedArt('books-islamic')}</div>
+      <div class="split-copy">
         <div class="adab-ar" dir="rtl" style="color:${accent}">${esc(arabic)}</div>
         <div class="adab-rule" style="background:${accent}44"></div>
         <h1 class="serif-title-adab">${esc(title)}</h1>
@@ -555,7 +624,7 @@ function buildAdabGeometricPlate(id, mod, lang) {
       </div>
     </div>
   `;
-  return buildShell(eyebrow, accent, inner, 'NURTURA ATLAS', lang === 'en' ? 'ARCHIVAL ILLUMINATION' : 'ILUMINASI ARCHIVAL');
+  return buildShell(eyebrow, accent, inner, 'NURTURA ATLAS', lang === 'en' ? 'ARCHIVAL ILLUMINATION' : 'ILUMINASI ARKIB');
 }
 
 function buildScienceDiagram(id, mod, lang) {
@@ -594,21 +663,23 @@ function buildScienceDiagram(id, mod, lang) {
   }
 
   const inner = `
-    <div class="sci-head">
-      <h1 class="serif-title-sci">${esc(title)}</h1>
-      <div class="sci-sub">${esc(subtitle)}</div>
-    </div>
-    <div class="sci-chart">${renderScienceDiagramSvg(id, lang)}</div>
-    <div class="sci-points">
-      ${points.map((pt, i) => `
-        <div class="sci-pt" style="border-left-color:${accent}">
-          <span class="sci-pt-num" style="color:${accent}">0${i + 1}</span>
-          <span>${esc(pt)}</span>
+    <div class="split-spread">
+      <div class="split-art">${renderBlendedArt('books-science')}</div>
+      <div class="split-copy">
+        <h1 class="serif-title-md">${esc(title)}</h1>
+        <p class="bk-essence">${esc(subtitle)}</p>
+        <div class="open-list">
+          ${points.map((pt, i) => `
+            <div class="open-item">
+              <div class="open-num" style="color:${accent}">0${i + 1}</div>
+              <p class="open-txt">${esc(pt)}</p>
+            </div>
+          `).join('')}
         </div>
-      `).join('')}
+      </div>
     </div>
   `;
-  return buildShell(eyebrow, accent, inner, 'NURTURA ATLAS', lang === 'en' ? 'SCIENCE DIAGRAM' : 'RAJAH SAINS');
+  return buildShell(eyebrow, accent, inner, 'NURTURA ATLAS', lang === 'en' ? 'SCIENCE PLATE' : 'PLAT SAINS');
 }
 
 function buildScriptShift(id, mod, lang) {
@@ -647,21 +718,24 @@ function buildScriptShift(id, mod, lang) {
   }
 
   const inner = `
-    <h1 class="serif-title-shift">${esc(title)}</h1>
-    <div class="ss-flow">
-      <div class="ss-box ss-reactive">
-        <div class="ss-lbl" style="color:#B83B1D">${lang === 'en' ? 'REACTIVE HABIT' : 'AYAT REAKTIF'}</div>
-        <p class="ss-txt">&ldquo;${esc(reactive)}&rdquo;</p>
-      </div>
-      <div class="ss-conn">&#8595;</div>
-      <div class="ss-box ss-impact">
-        <div class="ss-lbl" style="color:#244C60">${lang === 'en' ? 'WHAT YOUR CHILD HEARS' : 'KESAN PADA HATI ANAK'}</div>
-        <p class="ss-txt">${esc(effect)}</p>
-      </div>
-      <div class="ss-conn" style="color:#1E5A47">&#8595;</div>
-      <div class="ss-box ss-calm">
-        <div class="ss-lbl" style="color:#1E5A47">${lang === 'en' ? 'CALM REFRAME' : 'AYAT TENANG'}</div>
-        <p class="ss-txt ss-txt-calm">&ldquo;${esc(calm)}&rdquo;</p>
+    <div class="split-spread">
+      <div class="split-art">${renderBlendedArt('script-calm')}</div>
+      <div class="split-copy">
+        <h1 class="serif-title-md">${esc(title)}</h1>
+        <div class="open-list">
+          <div class="open-item">
+            <div class="open-num" style="color:#B83B1D">${lang === 'en' ? 'REACTIVE HABIT' : 'AYAT REAKTIF'}</div>
+            <p class="myth-txt">&ldquo;${esc(reactive)}&rdquo;</p>
+          </div>
+          <div class="open-item">
+            <div class="open-num" style="color:#244C60">${lang === 'en' ? 'WHAT YOUR CHILD HEARS' : 'KESAN PADA HATI ANAK'}</div>
+            <p class="open-txt">${esc(effect)}</p>
+          </div>
+        </div>
+        <div class="pull-quote" style="border-left-color:#1E5A47">
+          <span class="pq-lbl" style="color:#1E5A47">${lang === 'en' ? 'CALM REFRAME' : 'AYAT TENANG'}</span>
+          <p class="pq-txt">&ldquo;${esc(calm)}&rdquo;</p>
+        </div>
       </div>
     </div>
   `;
@@ -673,20 +747,16 @@ function buildStageDignity(id, mod, lang) {
     return `<div class="plate-full">${renderSoundscapeSvg()}</div>`;
   }
   if (id === 'compass-overview') {
-    const labels = mod.AGE_STAGES.map((s) => ({
-      age: cleanText(s.ageRange[lang] || s.id).replace(/Years|Tahun/gi, '').trim().slice(0, 8),
-      word: cleanText(s.coreNeed?.[lang] || s.title[lang]).split(/\s+/)[0].toUpperCase(),
-    }));
     const inner = `
-      <div class="sd-grid">
-        <div class="sd-visual">${renderCompassRoseSvg(labels)}</div>
-        <div class="sd-copy">
+      <div class="split-spread">
+        <div class="split-art">${renderBlendedArt('dignity-bloom')}</div>
+        <div class="split-copy">
           <h1 class="serif-title-adab">${lang === 'en' ? 'The Six-Stage Age Compass' : 'Kompas Enam Fasa Usia'}</h1>
           <p class="adab-body">${lang === 'en'
             ? 'Match expectations, boundaries, and daily talks to your child real brain readiness from newborn safety to young adult friendship.'
             : 'Selaraskan jangkaan, sempadan, dan dialog harian mengikut kematangan sebenar otak anak dari bayi hingga dewasa muda.'}</p>
-          <div class="sd-list">
-            ${mod.AGE_STAGES.map((s, i) => `<div class="sd-row"><span>0${i + 1}</span> ${esc(trimWords(s.title[lang], 6))}</div>`).join('')}
+          <div class="stage-grid-open">
+            ${mod.AGE_STAGES.map((s, i) => `<div class="stage-open-item"><span>0${i + 1}</span> ${esc(trimWords(s.title[lang], 6))}</div>`).join('')}
           </div>
         </div>
       </div>
@@ -694,21 +764,18 @@ function buildStageDignity(id, mod, lang) {
     return buildShell(lang === 'en' ? 'DEVELOPMENTAL COMPASS' : 'KOMPAS PERKEMBANGAN', '#8C511F', inner, 'NURTURA ATLAS', lang === 'en' ? 'AGE ROADMAP' : 'PETA USIA');
   }
   if (id === 'single-parent-solo-village') {
-    const ringLabels = lang === 'en'
-      ? ['FAMILY', 'MENTORS', 'SCHOOL', 'COMMUNITY']
-      : ['KELUARGA', 'MENTOR', 'SEKOLAH', 'KOMUNITI'];
     const inner = `
-      <div class="sd-grid">
-        <div class="sd-visual">${renderVillageMandalaSvg(ringLabels, lang === 'en' ? 'HOME CORE' : 'TERAS RUMAH')}</div>
-        <div class="sd-copy">
+      <div class="split-spread">
+        <div class="split-art">${renderBlendedArt('books-practice')}</div>
+        <div class="split-copy">
           <h1 class="serif-title-adab">${lang === 'en' ? 'Steady Solo Home, Trusted Village' : 'Rumah Tunggal Teguh, Sokongan Amanah'}</h1>
           <p class="adab-body">${lang === 'en'
             ? 'A single parent stays whole by keeping calm predictable rhythm at home while weaving trusted grandparents, mentors, teachers, and neighbors around growing youth.'
             : 'Ibu bapa tunggal kekal utuh dengan ritma rumah yang tenang sambil merangkul datuk nenek, mentor, guru, dan jiran amanah di sekeliling anak.'}</p>
-          <div class="sd-chip-row">
-            <span>${lang === 'en' ? 'CALM RHYTHM' : 'RITMA TENANG'}</span>
-            <span>${lang === 'en' ? 'CLEAR LIMITS' : 'BATAS JELAS'}</span>
-            <span>${lang === 'en' ? 'TRUSTED ALLIES' : 'SAHABAT AMANAH'}</span>
+          <div class="open-list">
+            <div class="open-item"><div class="open-num" style="color:#1E5A47">01 · ${lang === 'en' ? 'CALM RHYTHM' : 'RITMA TENANG'}</div></div>
+            <div class="open-item"><div class="open-num" style="color:#1E5A47">02 · ${lang === 'en' ? 'CLEAR LIMITS' : 'BATAS JELAS'}</div></div>
+            <div class="open-item"><div class="open-num" style="color:#1E5A47">03 · ${lang === 'en' ? 'TRUSTED ALLIES' : 'SAHABAT AMANAH'}</div></div>
           </div>
         </div>
       </div>
@@ -721,14 +788,14 @@ function buildStageDignity(id, mod, lang) {
   const st = mod.SEX_ED_STAGES[idx];
   const meta = mod.SEX_ED_STAGE_META[slug];
   const inner = `
-    <div class="sd-grid">
-      <div class="sd-visual">${renderSexEdRingsSvg(idx)}</div>
-      <div class="sd-copy">
-        <div class="sd-age-badge">${esc(cleanText(st.ageRange[lang]))}</div>
+    <div class="split-spread">
+      <div class="split-art">${renderBlendedArt('dignity-bloom')}</div>
+      <div class="split-copy">
+        <div class="open-num" style="color:#1E5A47">${esc(cleanText(st.ageRange[lang]))}</div>
         <h1 class="serif-title-adab">${esc(cleanText(st.title[lang]))}</h1>
         <p class="adab-body">${esc(trimWords(st.coreTheme[lang], 22, true))}</p>
-        <div class="sd-list">
-          ${(meta?.points || []).slice(0, 3).map((p, i) => `<div class="sd-row"><span>0${i + 1}</span> ${esc(trimWords(p[lang], 12, true))}</div>`).join('')}
+        <div class="open-list">
+          ${(meta?.points || []).slice(0, 3).map((p, i) => `<div class="open-item"><div class="open-num" style="color:#1E5A47">0${i + 1}</div><p class="open-txt">${esc(trimWords(p[lang], 12, true))}</p></div>`).join('')}
         </div>
       </div>
     </div>
@@ -817,120 +884,59 @@ function buildCss() {
     html, body { width:${W}px; height:${H}px; overflow:hidden; background:#F7F3EA; color:#1A211E; font-family:'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing:antialiased; }
     .plate-full { width:${W}px; height:${H}px; overflow:hidden; }
     .plate { position:relative; width:${W}px; height:${H}px; background:#F7F3EA; overflow:hidden; }
+    .wash-top, .wash-bot { position:absolute; inset:0; pointer-events:none; z-index:1; }
     .grain { position:absolute; inset:0; pointer-events:none; z-index:2; }
-    .mat-outer { position:relative; z-index:3; width:100%; height:100%; padding:30px; }
-    .mat-inner { position:relative; width:100%; height:100%; border:1.25px solid rgba(26,33,30,0.16); outline:1px solid rgba(26,33,30,0.07); outline-offset:6px; padding:34px 48px 28px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
-    .corner { position:absolute; width:9px; height:9px; border:1px solid rgba(26,33,30,0.28); transform:rotate(45deg); background:#F7F3EA; }
-    .tl { top:-5px; left:-5px; } .tr { top:-5px; right:-5px; } .bl { bottom:-5px; left:-5px; } .br { bottom:-5px; right:-5px; }
+    .editorial-frame { position:relative; width:100%; height:100%; padding:44px 58px 36px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
 
-    .top-bar { display:flex; align-items:center; gap:14px; flex:0 0 auto; }
-    .pill { font-size:12px; font-weight:700; letter-spacing:1.6px; padding:6px 14px; border-radius:999px; border:1px solid; white-space:nowrap; }
-    .rule { flex:1; height:1px; background:rgba(26,33,30,0.14); }
-    .meta-dot { width:8px; height:8px; border-radius:999px; }
+    .top-bar { display:flex; align-items:center; gap:16px; flex:0 0 auto; }
+    .eyebrow { font-size:12px; font-weight:800; letter-spacing:2.2px; white-space:nowrap; }
+    .rule { flex:1; height:1px; background:rgba(26,33,30,0.12); }
+    .meta-dot { width:7px; height:7px; border-radius:999px; opacity:0.85; }
 
-    .body { flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; padding:18px 0; overflow:hidden; min-height:0; }
+    .body { flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; padding:20px 0; overflow:hidden; min-height:0; }
 
-    .foot { flex:0 0 auto; display:flex; align-items:center; gap:16px; padding-top:14px; border-top:1px solid rgba(26,33,30,0.12); font-size:11px; font-weight:700; letter-spacing:2.2px; color:#5A635E; }
+    .foot { flex:0 0 auto; display:flex; align-items:center; gap:16px; padding-top:16px; border-top:1px solid rgba(26,33,30,0.10); font-size:11px; font-weight:700; letter-spacing:2.2px; color:#5A635E; }
     .foot-mid { flex:1; height:1px; opacity:0.35; }
 
-    .serif-title-md { font-family:'Newsreader', serif; font-size:44px; font-weight:600; line-height:1.12; letter-spacing:-0.6px; color:#1A211E; }
-    .serif-title-book { font-family:'Newsreader', serif; font-size:42px; font-weight:600; line-height:1.12; letter-spacing:-0.6px; color:#1A211E; }
-    .serif-title-spark { font-family:'Newsreader', serif; font-size:46px; font-weight:600; line-height:1.12; letter-spacing:-0.6px; text-align:center; margin-bottom:26px; }
-    .serif-title-adab { font-family:'Newsreader', serif; font-size:38px; font-weight:600; line-height:1.16; letter-spacing:-0.4px; color:#1A211E; }
-    .serif-title-sci { font-family:'Newsreader', serif; font-size:36px; font-weight:600; line-height:1.14; letter-spacing:-0.4px; color:#1A211E; text-align:center; }
-    .serif-title-shift { font-family:'Newsreader', serif; font-size:38px; font-weight:600; line-height:1.16; letter-spacing:-0.4px; color:#1A211E; text-align:center; margin-bottom:24px; }
+    /* Organic Unboxed Editorial Spread with Feathered Seamless Nano Banana Art */
+    .split-spread { display:flex; align-items:center; gap:40px; height:100%; }
+    .split-art { flex:0 0 430px; display:flex; align-items:center; justify-content:center; }
+    .art-wrap { width:100%; overflow:visible; }
+    .art-img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; mix-blend-mode:multiply; filter:contrast(1.06) brightness(0.99); -webkit-mask-image:radial-gradient(ellipse 64% 64% at 50% 50%, #000 38%, transparent 88%); mask-image:radial-gradient(ellipse 64% 64% at 50% 50%, #000 38%, transparent 88%); }
+    .split-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:11px; justify-content:center; }
 
-    /* Crisis Flow */
-    .cf-head { display:flex; align-items:center; justify-content:space-between; gap:28px; margin-bottom:34px; }
-    .cf-head-text { flex:1; }
-    .sub-hook { font-family:'Newsreader', serif; font-style:italic; font-size:23px; margin-top:12px; line-height:1.35; }
-    .cf-motif { flex:0 0 auto; }
-    .cf-steps { display:flex; align-items:stretch; gap:14px; margin-bottom:30px; }
-    .cf-step { flex:1; background:#EFE9DC; border-top:4px solid; border-radius:10px; padding:22px 20px; display:flex; flex-direction:column; gap:12px; }
-    .cf-step-num { font-size:11.5px; font-weight:800; letter-spacing:1.3px; }
-    .cf-step-txt { font-size:17.5px; line-height:1.48; color:#1A211E; font-weight:500; }
-    .cf-arrow { display:flex; align-items:center; font-size:28px; font-weight:300; opacity:0.65; }
-    .cf-footer-bar { background:#1E5A470E; border:1px solid #1E5A4733; border-radius:10px; padding:16px 24px; display:flex; align-items:center; gap:18px; }
-    .cf-bar-lbl { font-size:10.5px; font-weight:800; letter-spacing:1.5px; color:#1E5A47; white-space:nowrap; }
-    .cf-bar-txt { font-family:'Newsreader', serif; font-style:italic; font-size:20px; color:#1A211E; line-height:1.35; }
+    .serif-title-md { font-family:'Newsreader', serif; font-size:35px; font-weight:600; line-height:1.14; letter-spacing:-0.4px; color:#1A211E; }
+    .serif-title-book { font-family:'Newsreader', serif; font-size:34px; font-weight:600; line-height:1.14; letter-spacing:-0.4px; color:#1A211E; }
+    .serif-title-adab { font-family:'Newsreader', serif; font-size:34px; font-weight:600; line-height:1.16; letter-spacing:-0.4px; color:#1A211E; }
+    .sub-hook { font-family:'Newsreader', serif; font-style:italic; font-size:19.5px; line-height:1.32; }
+    .bk-author { font-size:13.5px; font-weight:600; color:#5A635E; letter-spacing:0.3px; }
+    .bk-essence { font-family:'Newsreader', serif; font-style:italic; font-size:18px; line-height:1.36; color:#2C3430; }
 
-    /* Book Framework */
-    .bk-top { display:flex; align-items:center; justify-content:space-between; gap:26px; margin-bottom:26px; }
-    .bk-info { flex:1; }
-    .bk-author { font-size:15px; font-weight:600; color:#5A635E; margin-top:10px; letter-spacing:0.3px; }
-    .bk-essence { font-family:'Newsreader', serif; font-style:italic; font-size:21px; line-height:1.38; color:#2C3430; margin-top:14px; }
-    .bk-emblem { flex:0 0 auto; }
-    .bk-divider { height:1px; width:100%; position:relative; margin:16px 0 28px; display:flex; align-items:center; justify-content:center; }
-    .bk-divider span { font-size:10.5px; font-weight:800; letter-spacing:1.8px; padding:5px 16px; border-radius:999px; }
-    .bk-nodes { display:grid; gap:18px; }
-    .bk-nodes-3 { grid-template-columns:repeat(3, 1fr); }
-    .bk-nodes-2 { grid-template-columns:repeat(2, 1fr); }
-    .bk-nodes-1 { grid-template-columns:1fr; }
-    .bk-node { background:#EFE9DC; border-left:4px solid; border-radius:8px; padding:18px 20px; display:flex; flex-direction:column; gap:8px; }
-    .bk-node-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
-    .bk-node-num { font-size:12px; font-weight:800; letter-spacing:1px; }
-    .ar-term { font-family:'Amiri', serif; font-size:18px; font-weight:700; }
-    .lat-term { font-family:'Newsreader', serif; font-style:italic; font-size:14.5px; font-weight:600; }
-    .bk-node-title { font-family:'Newsreader', serif; font-size:20px; font-weight:600; line-height:1.22; color:#1A211E; }
-    .bk-node-body { font-size:14.5px; line-height:1.48; color:#3A423E; }
+    .open-list { display:flex; flex-direction:column; gap:10px; margin-top:2px; }
+    .open-item { padding-top:9px; border-top:1px solid rgba(26,33,30,0.10); display:flex; flex-direction:column; gap:3px; }
+    .open-item:first-child { border-top:none; padding-top:0; }
+    .open-head { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+    .open-num { font-size:11px; font-weight:800; letter-spacing:1.4px; }
+    .open-title { font-family:'Newsreader', serif; font-size:18.5px; font-weight:600; color:#1A211E; line-height:1.2; }
+    .open-txt { font-size:14.5px; line-height:1.42; color:#333B37; }
+    .ar-term { font-family:'Amiri', serif; font-size:17px; font-weight:700; margin-left:auto; }
+    .lat-term { font-family:'Newsreader', serif; font-style:italic; font-size:14px; font-weight:600; margin-left:auto; }
 
-    /* Myth vs Truth */
-    .mt-grid { display:flex; align-items:center; gap:18px; margin-bottom:26px; }
-    .mt-card { flex:1; border-radius:14px; padding:28px 26px; display:flex; flex-direction:column; gap:16px; min-height:255px; justify-content:center; }
-    .mt-myth { background:#EFE7DF; border:1.2px solid rgba(184,59,29,0.22); }
-    .mt-truth { background:#E8EFEA; border:1.4px solid rgba(30,90,71,0.30); }
-    .mt-badge { display:inline-flex; align-items:center; gap:8px; font-size:11.5px; font-weight:800; letter-spacing:1.6px; }
-    .mt-badge-myth { color:#B83B1D; }
-    .mt-badge-truth { color:#1E5A47; }
-    .mt-text { font-size:20.5px; line-height:1.46; }
-    .mt-text-myth { color:#5A4B45; text-decoration:line-through; text-decoration-color:rgba(184,59,29,0.38); text-decoration-thickness:1.5px; }
-    .mt-text-truth { color:#1A211E; font-weight:600; }
-    .mt-shift { flex:0 0 auto; display:flex; align-items:center; justify-content:center; }
-    .mt-action { background:#EFE9DC; border-left:4px solid #1E5A47; border-radius:8px; padding:16px 22px; display:flex; align-items:center; gap:18px; }
-    .mt-action-lbl { font-size:11px; font-weight:800; letter-spacing:1.6px; color:#1E5A47; white-space:nowrap; }
-    .mt-action-txt { font-family:'Newsreader', serif; font-style:italic; font-size:20.5px; color:#1A211E; line-height:1.35; }
+    .myth-txt { font-size:15.5px; line-height:1.4; color:#6D5B54; text-decoration:line-through; text-decoration-color:rgba(184,59,29,0.42); }
+    .truth-txt { font-family:'Newsreader', serif; font-size:19.5px; font-weight:600; line-height:1.32; color:#1A211E; }
 
-    /* Adab Geometric */
-    .adab-grid { display:flex; align-items:center; gap:44px; height:100%; }
-    .adab-art { flex:0 0 380px; display:flex; align-items:center; justify-content:center; }
-    .adab-copy { flex:1; display:flex; flex-direction:column; gap:16px; justify-content:center; }
-    .adab-ar { font-family:'Amiri', serif; font-size:34px; font-weight:700; line-height:1.7; text-align:right; }
-    .adab-rule { height:2px; width:88px; }
-    .adab-body { font-size:18.5px; line-height:1.56; color:#333B37; }
-    .adab-ref { font-size:12px; font-weight:700; letter-spacing:1.4px; color:#6D665B; margin-top:4px; }
+    .pull-quote { margin-top:4px; padding:3px 0 3px 16px; border-left:3px solid; display:flex; flex-direction:column; gap:3px; }
+    .pq-lbl { font-size:10.5px; font-weight:800; letter-spacing:1.6px; }
+    .pq-txt { font-family:'Newsreader', serif; font-style:italic; font-size:18.5px; line-height:1.32; color:#1A211E; }
 
-    /* Science Diagram */
-    .sci-head { text-align:center; margin-bottom:14px; }
-    .sci-sub { font-family:'Newsreader', serif; font-style:italic; font-size:19px; color:#5A635E; margin-top:6px; }
-    .sci-chart { background:#EFE9DC66; border:1px solid rgba(26,33,30,0.09); border-radius:14px; padding:12px 18px; display:flex; align-items:center; justify-content:center; margin-bottom:20px; }
-    .sci-points { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-    .sci-pt { background:#EFE9DC; border-left:4px solid; border-radius:8px; padding:14px 18px; display:flex; gap:12px; align-items:baseline; font-size:15.5px; line-height:1.42; color:#1A211E; font-weight:500; }
-    .sci-pt-num { font-size:12px; font-weight:800; letter-spacing:0.8px; }
+    .adab-ar { font-family:'Amiri', serif; font-size:32px; font-weight:700; line-height:1.7; text-align:right; }
+    .adab-rule { height:2px; width:72px; }
+    .adab-body { font-size:17.5px; line-height:1.52; color:#333B37; }
+    .adab-ref { font-size:11.5px; font-weight:700; letter-spacing:1.4px; color:#6D665B; margin-top:2px; }
 
-    /* Script Shift */
-    .ss-flow { display:flex; flex-direction:column; gap:8px; align-items:stretch; max-width:900px; margin:0 auto; width:100%; }
-    .ss-box { border-radius:12px; padding:20px 26px; display:flex; flex-direction:column; gap:6px; }
-    .ss-reactive { background:#F2E7E3; border:1.2px solid rgba(184,59,29,0.24); }
-    .ss-impact { background:#E8EEF1; border:1.2px solid rgba(36,76,96,0.22); }
-    .ss-calm { background:#E6EFEA; border:1.6px solid rgba(30,90,71,0.34); }
-    .ss-lbl { font-size:11px; font-weight:800; letter-spacing:1.6px; }
-    .ss-txt { font-size:19.5px; line-height:1.4; color:#232A27; }
-    .ss-txt-calm { font-family:'Newsreader', serif; font-size:23px; font-weight:600; color:#143C2F; line-height:1.36; }
-    .ss-conn { text-align:center; font-size:22px; color:#8C867B; line-height:1; }
-
-    /* Stage / Dignity / Compass / Village */
-    .pure-art-shell { width:${W}px; height:${H}px; background:#F7F3EA; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 56px 26px; gap:10px; }
-    .pure-art-shell svg { max-width:100%; height:auto; display:block; }
-    .pure-art-cap { font-family:'Newsreader',Georgia,serif; font-style:italic; font-size:26px; line-height:1.3; color:#38403B; text-align:center; margin:0; max-width:780px; }
-    .sd-grid { display:flex; align-items:center; gap:44px; height:100%; }
-    .sd-visual { flex:0 0 380px; display:flex; align-items:center; justify-content:center; }
-    .sd-copy { flex:1; display:flex; flex-direction:column; gap:14px; }
-    .sd-age-badge { align-self:flex-start; background:#1E5A4718; color:#1E5A47; font-size:12px; font-weight:800; letter-spacing:1.5px; padding:5px 14px; border-radius:999px; }
-    .sd-list { display:flex; flex-direction:column; gap:8px; margin-top:6px; }
-    .sd-row { background:#EFE9DC; border-radius:8px; padding:10px 14px; font-size:15.5px; line-height:1.35; display:flex; gap:10px; align-items:baseline; }
-    .sd-row span { font-size:11.5px; font-weight:800; color:#1E5A47; letter-spacing:0.8px; }
-    .sd-chip-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
-    .sd-chip-row span { background:#EFE9DC; border:1px solid rgba(30,90,71,0.28); color:#1E5A47; font-size:11.5px; font-weight:800; letter-spacing:1.2px; padding:8px 14px; border-radius:999px; }
+    .stage-grid-open { display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; margin-top:6px; padding-top:12px; border-top:1px solid rgba(26,33,30,0.10); }
+    .stage-open-item { font-size:15px; color:#1A211E; display:flex; gap:8px; align-items:baseline; }
+    .stage-open-item span { font-size:11.5px; font-weight:800; color:#8C511F; letter-spacing:0.8px; }
   `;
 }
 
@@ -993,9 +999,9 @@ async function main() {
         await page.setContent(buildHtmlDoc(inner, css), { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
 
-        // Overflow check on mat-inner & body
+        // Overflow check on editorial-frame & body
         const overflow = await page.evaluate(() => {
-          const el = document.querySelector('.mat-inner') || document.body;
+          const el = document.querySelector('.editorial-frame') || document.body;
           const bodyEl = document.querySelector('.body');
           return {
             docW: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,

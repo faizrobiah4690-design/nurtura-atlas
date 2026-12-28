@@ -193,7 +193,7 @@ export function AtlasPage({
     > = {
       'curriculum-age': ['start', 'compass', 'convergence'],
       'studio-crisis': ['studio', 'playbooks'],
-      'family-special': ['library', 'abi-ummi', 'special-needs'],
+      'family-special': ['library', 'abi-ummi', 'special-needs', 'kitchen'],
       'quick-guide': ['quick-guide'],
     };
     const allowed = sectionMap[flagshipFilter];

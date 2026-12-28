@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Clock,
   Copy,
+  Download,
   RotateCcw,
   Search,
   Share2,
@@ -1654,6 +1655,74 @@ export function KitchenPage({
               />
             </div>
           )}
+
+          {/* Downloadable Kitchen Infographic Posters Gallery */}
+          <div className="space-y-5 border-t border-[var(--border-hairline)] pt-8">
+            <div className="max-w-3xl">
+              <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
+                {lang === 'bm'
+                  ? 'Poster Infografik Dapur Untuk Disimpan & Ditampal Di Peti Sejuk'
+                  : 'Printable Kitchen Infographic Posters for Your Fridge'}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                {lang === 'bm'
+                  ? 'Muat turun poster rujukan pantas berilustrasi ini untuk simpanan telefon atau cetak sebagai panduan harian seisi keluarga.'
+                  : 'Download these illustrated reference posters to save on your phone or pin to the fridge for daily family meals.'}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {[
+                {
+                  src: '/media/topic-posters/flagship/flagship-dapur-suku-suku-separuh.jpg',
+                  file: 'nurtura-pinggan-sihat-suku-suku-separuh.jpg',
+                  title: {
+                    bm: 'Pinggan Sihat: Suku-Suku Separuh',
+                    en: 'Healthy Plate: Suku-Suku Separuh',
+                  },
+                },
+                {
+                  src: '/media/topic-posters/flagship/flagship-potongan-selamat-tercekik.jpg',
+                  file: 'nurtura-potongan-selamat-elak-tercekik.jpg',
+                  title: {
+                    bm: 'Potongan Selamat Elak Tercekik',
+                    en: 'Choking-Safe Cut Guide',
+                  },
+                },
+                {
+                  src: '/media/topic-posters/flagship/flagship-prep-1-jam-menu.jpg',
+                  file: 'nurtura-prep-1-jam-hujung-minggu.jpg',
+                  title: {
+                    bm: 'Pelan Prep 1 Jam Hujung Minggu',
+                    en: '1-Hour Weekend Prep Plan',
+                  },
+                },
+              ].map((poster) => (
+                <figure key={poster.file} className="flex flex-col gap-3">
+                  <div className="overflow-hidden rounded-lg bg-[var(--bg-recess)]">
+                    <img
+                      src={poster.src}
+                      alt={poster.title[lang]}
+                      loading="lazy"
+                      className="aspect-[3/4] w-full object-cover"
+                    />
+                  </div>
+                  <figcaption className="flex items-center justify-between gap-2">
+                    <span className="font-display text-base font-semibold text-[var(--ink-primary)]">
+                      {poster.title[lang]}
+                    </span>
+                    <a
+                      href={poster.src}
+                      download={poster.file}
+                      className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1.5 text-[13px] font-semibold text-[var(--accent-primary)] hover:border-[var(--border-strong)]"
+                    >
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{lang === 'bm' ? 'Muat Turun' : 'Download'}</span>
+                    </a>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
         </section>
       )}
 

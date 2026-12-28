@@ -592,6 +592,7 @@ export type FlagshipPosterSection =
   | 'abi-ummi'
   | 'convergence'
   | 'special-needs'
+  | 'kitchen'
   | 'quick-guide';
 
 export interface FlagshipTopicPoster {
@@ -935,6 +936,114 @@ export const FLAGSHIP_TOPIC_POSTERS: FlagshipTopicPoster[] = [
       view: 'special-needs',
       specialNeedsSubpage: 'malaysia-pathway',
     },
+  },
+  {
+    id: 'flagship-dapur-suku-suku-separuh',
+    section: 'kitchen',
+    title: {
+      en: 'Malaysian Healthy Plate: Suku-Suku Separuh',
+      bm: 'Pinggan Sihat Keluarga: Suku-Suku Separuh',
+    },
+    subtitle: {
+      en: 'Half colorful greens and fruit, a quarter steady carbs, a quarter halal protein, plus plain water.',
+      bm: 'Separuh sayur dan buah berwarna, suku karbohidrat stabil, suku protein halal, bersama air kosong.',
+    },
+    imageSrc: '/media/topic-posters/flagship/flagship-dapur-suku-suku-separuh.jpg',
+    imageAlt: {
+      en: 'Hand-painted Malaysian Suku-Suku Separuh healthy family plate infographic with halal everyday dishes.',
+      bm: 'Poster infografik lukisan cat air Pinggan Sihat Keluarga Suku-Suku Separuh dengan lauk halal Malaysia.',
+    },
+    keyTakeaways: [
+      {
+        en: 'Fill half every plate with crisp vegetables, ulam, and whole fruits.',
+        bm: 'Isi separuh pinggan dengan sayur segar, ulam, dan buah-buahan.',
+      },
+      {
+        en: 'Pair a quarter rice or sweet potato with a quarter fish, chicken, egg, or tofu.',
+        bm: 'Gandingkan suku nasi atau keledek bersama suku ikan, ayam, telur, atau tauhu.',
+      },
+      {
+        en: 'Choose plain water at family meals to keep energy steady all day.',
+        bm: 'Utamakan air kosong di meja makan untuk tenaga stabil sepanjang hari.',
+      },
+    ],
+    shareCaption: {
+      en: `Malaysian Healthy Plate: Suku-Suku Separuh\n\nSimple visual plate guide for balanced halal family meals every day.\n\nRecipes: ${SITE_URL}/kitchen/safety`,
+      bm: `Pinggan Sihat Keluarga: Suku-Suku Separuh\n\nPanduan visual mudah menyusun pinggan seimbang halal untuk seisi rumah setiap hari.\n\nResepi: ${SITE_URL}/kitchen/safety`,
+    },
+    targetRoute: { view: 'kitchen', kitchenTab: 'safety' },
+  },
+  {
+    id: 'flagship-potongan-selamat-tercekik',
+    section: 'kitchen',
+    title: {
+      en: 'Choking-Safe Cuts & Under-1 Food Safety',
+      bm: 'Potongan Selamat Elak Anak Tercekik',
+    },
+    subtitle: {
+      en: 'Quarter grapes lengthwise, steam carrots soft for squish test, flatten berries, and zero honey or salt under age 1.',
+      bm: 'Belah empat memanjang anggur, kukus lembut lobak, picit leper beri, dan tiada madu atau garam bawah setahun.',
+    },
+    imageSrc: '/media/topic-posters/flagship/flagship-potongan-selamat-tercekik.jpg',
+    imageAlt: {
+      en: 'Illustrated Malaysian visual guide showing choking-safe food cutting shapes for babies and toddlers.',
+      bm: 'Poster ilustrasi panduan potongan selamat makanan bagi mengelakkan anak kecil tercekik.',
+    },
+    keyTakeaways: [
+      {
+        en: 'Quarter round slippery fruits like grapes and cherry tomatoes lengthwise.',
+        bm: 'Belah 4 memanjang buah bulat licin seperti anggur dan tomato ceri.',
+      },
+      {
+        en: 'Steam firm veggies until easily squishable between thumb and forefinger.',
+        bm: 'Kukus sayur keras sehingga mudah dipicit antara ibu jari dan telunjuk.',
+      },
+      {
+        en: 'Zero honey, added salt, or refined sugar for babies under 12 months.',
+        bm: 'Tiada madu, garam tambahan, atau gula untuk bayi bawah 12 bulan.',
+      },
+    ],
+    shareCaption: {
+      en: `Choking-Safe Cuts for Babies & Toddlers\n\nSave and keep this visual cutting guide near your kitchen counter.\n\nFull guide: ${SITE_URL}/kitchen/safety`,
+      bm: `Potongan Selamat Elak Anak Tercekik\n\nSimpan dan rujuk poster panduan potongan selamat ini di dapur rumah.\n\nPanduan penuh: ${SITE_URL}/kitchen/safety`,
+    },
+    targetRoute: { view: 'kitchen', kitchenTab: 'safety' },
+  },
+  {
+    id: 'flagship-prep-1-jam-menu',
+    section: 'kitchen',
+    title: {
+      en: '1-Hour Weekend Kitchen Prep Blueprint',
+      bm: 'Pelan Prep 1 Jam Hujung Minggu',
+    },
+    subtitle: {
+      en: 'Four calm 15-minute blocks that erase weekday 6 PM cooking stress for busy parents.',
+      bm: 'Empat blok ringkas 15 minit yang menghilangkan stres memasak pukul 6 petang sepanjang minggu.',
+    },
+    imageSrc: '/media/topic-posters/flagship/flagship-prep-1-jam-menu.jpg',
+    imageAlt: {
+      en: 'Illustrated winding ribbon timeline showing four 15-minute weekend kitchen prep steps.',
+      bm: 'Poster infografik garis masa berliku menunjukkan empat langkah prep dapur 1 jam hujung minggu.',
+    },
+    keyTakeaways: [
+      {
+        en: 'Blend garlic, shallot, and mild chilli pastes first to save 10 minutes nightly.',
+        bm: 'Kisar pes bawang, halia, dan cili ringan dahulu untuk jimat 10 minit setiap malam.',
+      },
+      {
+        en: 'Portion and marinate halal chicken packs so dinners hit the pan immediately.',
+        bm: 'Bahagi dan perap pek ayam halal supaya lauk terus masuk kuali atau air fryer.',
+      },
+      {
+        en: 'Dry washed greens on paper towels and prep baby puree cubes plus boiled eggs.',
+        bm: 'Lap kering sayur berdaun dan siapkan kiub puri bayi serta telur rebus.',
+      },
+    ],
+    shareCaption: {
+      en: `1-Hour Weekend Kitchen Prep\n\nSave hours every weeknight with these four simple Sunday prep steps.\n\nPlan: ${SITE_URL}/kitchen/pantry`,
+      bm: `Prep 1 Jam Hujung Minggu\n\nJimat berjam-jam masa memasak hari bekerja dengan 4 langkah ringkas Ahad ini.\n\nPanduan: ${SITE_URL}/kitchen/pantry`,
+    },
+    targetRoute: { view: 'kitchen', kitchenTab: 'pantry' },
   },
 ];
 
