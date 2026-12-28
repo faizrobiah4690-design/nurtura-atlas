@@ -15,6 +15,7 @@ export type CookingGear =
 export interface KitchenVideoRef {
   id: string;
   youtubeId: string;
+  origin: 'malaysia' | 'international';
   format?: 'video' | 'short';
   title: string;
   channel: string;
@@ -57,7 +58,7 @@ export interface KitchenRecipe {
   safetyNote?: BilingualText;
   tags: string[];
   artSrc: string;
-  video: KitchenVideoRef;
+  videos: KitchenVideoRef[];
 }
 
 export interface StageKitchenMeta {
@@ -70,7 +71,7 @@ export interface StageKitchenMeta {
   artSrc: string;
   artAlt: BilingualText;
   textureNote: BilingualText;
-  stageVideo: KitchenVideoRef;
+  stageVideos: KitchenVideoRef[];
 }
 
 export interface CookingGuideTip {

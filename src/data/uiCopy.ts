@@ -938,8 +938,8 @@ export const UI_COPY = {
       bm: 'Dapur Keluarga: Bayi Hingga Dewasa',
     },
     atlasSubtitle: {
-      en: '36 healthy halal Malaysian recipes, 8 parent-relief cooking & kitchen guides, smart storage, 5-day meal plans, and YouTube, Shorts & TikTok clips in every section.',
-      bm: '36 resepi halal sihat Malaysia, 8 panduan tip masak & dapur meringankan beban ibu bapa, simpan bahan, pelan menu 5 hari, serta video YouTube, Shorts & TikTok di setiap bahagian.',
+      en: '36 100% halal healthy recipes, 8 parent-relief cooking & kitchen guides, smart storage, 5-day meal plans, and side-by-side Malaysian & International YouTube, Shorts & TikTok videos in every section.',
+      bm: '36 resepi sihat 100% halal, 8 panduan tip masak & dapur meringankan beban ibu bapa, simpan bahan, pelan menu 5 hari, serta video kreator Malaysia & Luar Negara bersebelahan di setiap bahagian.',
     },
     openRecipes: {
       en: 'Open Recipes (36)',
@@ -950,8 +950,8 @@ export const UI_COPY = {
       bm: 'Panduan Rasa & Pantas',
     },
     exploreDesc: {
-      en: '36 stage-tailored recipes, 5-pillar flavor & speed guide, smart pantry checklist, safety & picky-eater playbook.',
-      bm: '36 resepi mengikut usia, panduan rasa & pantas 5 tunggak, senarai pantri pintar, keselamatan & anak cerewet.',
+      en: '36 halal stage-tailored recipes, 8-pillar cooking & kitchen guide, smart pantry & 5-day plan, with side-by-side Malaysian & International videos.',
+      bm: '36 resepi halal mengikut usia, 8 panduan tip masak & dapur, pantri & menu 5 hari, dengan pasangan video Malaysia & Luar Negara bersebelahan.',
     },
   },
 } as const;

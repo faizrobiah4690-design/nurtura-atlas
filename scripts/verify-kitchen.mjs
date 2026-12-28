@@ -35,6 +35,10 @@ const YT_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
 const INDONESIAN_REGEX =
   /\b(kelekatan|perilaku|memicu|mengelola|kesadaran|berbeda|karena|orang tua|siklus|pemicu|memvalidasi)\b/gi;
 const ABI_UMMI_REGEX = /\b(Abi|Ummi)\b/g;
+const HARAM_VIDEO_REGEX =
+  /\b(ham|pork|bacon|lard|prosciutto|pancetta|pepperoni|salami|chorizo|spam|babi|khinzir|wine|shaoxing|shao\s*xing|mirin|sake|beer|rum|vodka|whiskey|whisky|brandy|bourbon|alcohol|gelatin|gelatine)\b/gi;
+const HARAM_RECIPE_REGEX =
+  /\b(ham|pork|bacon|lard|prosciutto|pancetta|pepperoni|salami|chorizo|spam|babi|khinzir|shaoxing|sake|beer|rum|vodka|whiskey|whisky|brandy|bourbon|gelatin|gelatine)\b/gi;
 
 function normalizeMeta(str) {
   if (typeof str !== 'string') return '';
@@ -51,6 +55,38 @@ function checkText(val, ctx, errors) {
   if (indo) errors.push(`${ctx}: contains Indonesianism (${[...new Set(indo)].join(', ')})`);
   const abi = val.match(ABI_UMMI_REGEX);
   if (abi) errors.push(`${ctx}: contains Abi/Ummi (${[...new Set(abi)].join(', ')})`);
+  const haram = val.match(HARAM_RECIPE_REGEX);
+  if (haram) errors.push(`${ctx}: contains non-halal term (${[...new Set(haram)].join(', ')})`);
+}
+
+function checkVideoPair(videos, ctx, videoEntries, errors) {
+  if (!Array.isArray(videos) || videos.length < 2) {
+    errors.push(`${ctx}: expected >=2 paired videos (Malaysia + International), got ${videos?.length ?? 0}`);
+    return;
+  }
+  const hasMalaysia = videos.some((v) => v.origin === 'malaysia');
+  const hasIntl = videos.some((v) => v.origin === 'international');
+  if (!hasMalaysia || !hasIntl) {
+    errors.push(`${ctx}: must pair both 'malaysia' and 'international' videos side-by-side`);
+  }
+  for (const v of videos) {
+    if (!v || !YT_ID_REGEX.test(v.youtubeId)) {
+      errors.push(`${ctx}: invalid youtubeId '${v?.youtubeId}'`);
+      continue;
+    }
+    if (v.origin !== 'malaysia' && v.origin !== 'international') {
+      errors.push(`${ctx}:${v.id}: invalid origin '${v.origin}'`);
+    }
+    checkText(v.title, `${ctx}:${v.id}.title`, errors);
+    checkText(v.channel, `${ctx}:${v.id}.channel`, errors);
+    checkText(v.tiktokSearchQuery, `${ctx}:${v.id}.tiktokSearchQuery`, errors);
+    checkBilingual(v.whyItHelps, `${ctx}:${v.id}.whyItHelps`, errors);
+    const haramMeta = `${v.title} ${v.channel}`.match(HARAM_VIDEO_REGEX);
+    if (haramMeta) {
+      errors.push(`${ctx}:${v.id}: video metadata contains non-halal term (${[...new Set(haramMeta)].join(', ')})`);
+    }
+    videoEntries.push({ ctx: `${ctx}:${v.id}`, video: v });
+  }
 }
 
 function checkBilingual(obj, ctx, errors) {
@@ -103,10 +139,14 @@ async function verifyVideoLive(entry) {
   const v = entry.video;
   const failures = [];
   const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${v.youtubeId}`)}&format=json`;
-  const [oResp, tResp, eResp] = await Promise.all([
+  const [oResp, tResp, eResp, wResp] = await Promise.all([
     fetchWithTimeout(oembedUrl),
     fetchWithTimeout(`https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`),
     fetchWithTimeout(`https://www.youtube.com/embed/${v.youtubeId}`),
+    fetch(`https://www.youtube.com/watch?v=${v.youtubeId}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Accept-Language': 'en-US,en;q=0.9' },
+      signal: AbortSignal.timeout(15000),
+    }).catch(() => null),
   ]);
 
   if (oResp.status !== 200) {
@@ -133,6 +173,21 @@ async function verifyVideoLive(entry) {
     const html = await eResp.text();
     if (/"status":"UNPLAYABLE"|"status":"ERROR"|"status":"LOGIN_REQUIRED"/i.test(html)) {
       failures.push('embed reports UNPLAYABLE/ERROR/LOGIN_REQUIRED');
+    }
+  }
+
+  if (wResp && wResp.status === 200) {
+    const wHtml = await wResp.text();
+    const mDesc = wHtml.match(/"shortDescription":"((?:\\.|[^"\\])*)"/);
+    let desc = '';
+    try {
+      desc = mDesc ? JSON.parse(`"${mDesc[1]}"`) : '';
+    } catch {}
+    const mKeys = wHtml.match(/"keywords":\[([^\]]*)\]/);
+    const keys = mKeys ? mKeys[1] : '';
+    const hits = `${desc}\n${keys}`.match(HARAM_VIDEO_REGEX);
+    if (hits) {
+      failures.push(`halal gate flagged live YouTube metadata: ${[...new Set(hits.map((x) => x.toLowerCase()))].join(', ')}`);
     }
   }
 
@@ -222,12 +277,7 @@ async function main() {
       for (const step of r.steps) {
         checkBilingual(step, `recipe:${r.id}.step`, errors);
       }
-      if (!r.video || !YT_ID_REGEX.test(r.video.youtubeId)) {
-        errors.push(`recipe:${r.id}: invalid youtubeId '${r.video?.youtubeId}'`);
-      } else {
-        checkText(r.video.tiktokSearchQuery, `recipe:${r.id}.video.tiktokSearchQuery`, errors);
-        videoEntries.push({ ctx: `recipe:${r.id}`, video: r.video });
-      }
+      checkVideoPair(r.videos, `recipe:${r.id}`, videoEntries, errors);
     }
     for (const s of REQUIRED_STAGES) {
       if (stageCounts[s] !== 6) errors.push(`Stage '${s}' expected 6 recipes, got ${stageCounts[s] ?? 0}`);
@@ -237,12 +287,7 @@ async function main() {
     for (const s of KITCHEN_STAGE_META) {
       checkBilingual(s.headline, `stage:${s.stage}.headline`, errors);
       checkBilingual(s.summary, `stage:${s.stage}.summary`, errors);
-      if (!s.stageVideo || !YT_ID_REGEX.test(s.stageVideo.youtubeId)) {
-        errors.push(`stage:${s.stage}: missing or invalid stageVideo`);
-      } else {
-        checkText(s.stageVideo.tiktokSearchQuery, `stage:${s.stage}.stageVideo.tiktokSearchQuery`, errors);
-        videoEntries.push({ ctx: `stage:${s.stage}`, video: s.stageVideo });
-      }
+      checkVideoPair(s.stageVideos, `stage:${s.stage}`, videoEntries, errors);
     }
 
     if (COOKING_GUIDE_PILLARS.length !== 8) errors.push(`Expected 8 COOKING_GUIDE_PILLARS, got ${COOKING_GUIDE_PILLARS.length}`);
@@ -256,14 +301,7 @@ async function main() {
         checkBilingual(tip.whyItWorks, `guide:${p.id}.tip:${tip.id}.why`, errors);
         checkBilingual(tip.howToDoIt, `guide:${p.id}.tip:${tip.id}.how`, errors);
       }
-      if (!p.videos || p.videos.length < 2) errors.push(`guide:${p.id}: expected >=2 videos (full + Short)`);
-      for (const v of p.videos) {
-        if (!YT_ID_REGEX.test(v.youtubeId)) errors.push(`guide:${p.id}: invalid youtubeId`);
-        else {
-          checkText(v.tiktokSearchQuery, `guide:${p.id}:${v.id}.tiktokSearchQuery`, errors);
-          videoEntries.push({ ctx: `guide:${p.id}:${v.id}`, video: v });
-        }
-      }
+      checkVideoPair(p.videos, `guide:${p.id}`, videoEntries, errors);
     }
 
     if (PANTRY_CATEGORIES.length !== 4) errors.push(`Expected 4 PANTRY_CATEGORIES`);
@@ -297,17 +335,7 @@ async function main() {
       ['mealtime-adab', MEALTIME_ADAB_VIDEOS],
     ];
     for (const [label, list] of sectionVideoBuckets) {
-      if (!Array.isArray(list) || list.length < 2) {
-        errors.push(`section:${label}: expected >=2 videos (YouTube + Short/guide)`);
-        continue;
-      }
-      for (const v of list) {
-        if (!YT_ID_REGEX.test(v.youtubeId)) errors.push(`section:${label}: invalid youtubeId`);
-        else {
-          checkText(v.tiktokSearchQuery, `section:${label}:${v.id}.tiktokSearchQuery`, errors);
-          videoEntries.push({ ctx: `section:${label}:${v.id}`, video: v });
-        }
-      }
+      checkVideoPair(list, `section:${label}`, videoEntries, errors);
     }
 
     if (SAFETY_RULES.length < 4) errors.push(`Expected >=4 SAFETY_RULES`);

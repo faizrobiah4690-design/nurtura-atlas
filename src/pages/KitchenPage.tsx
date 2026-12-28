@@ -285,18 +285,18 @@ export function KitchenPage({
             </h1>
             <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
               {lang === 'bm'
-                ? '36 resepi sihat berkhasiat, 8 panduan memasak & tip dapur meringankan beban ibu bapa, sistem simpan bahan & pelan menu 5 hari, serta pautan video YouTube, Shorts & klip TikTok di setiap bahagian.'
-                : '36 nutritious everyday halal recipes, 8 parent-relief cooking & kitchen tip guides, smart storage & 5-day meal plans, plus verified YouTube, Shorts & TikTok video links in every section.'}
+                ? '36 resepi sihat 100% halal, 8 panduan memasak & tip dapur meringankan beban ibu bapa, sistem simpan bahan & pelan menu 5 hari, serta pasangan video kreator Malaysia & Luar Negara bersebelahan (YouTube, Shorts & TikTok) di setiap bahagian.'
+                : '36 nutritious 100% halal recipes, 8 parent-relief cooking & kitchen tip guides, smart storage & 5-day meal plans, plus side-by-side Malaysian & International creator videos (YouTube, Shorts & TikTok) in every section.'}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--ink-muted)] tabular-nums">
               <span>
-                {lang === 'bm' ? '36 resepi sihat 6 fasa usia' : '36 stage-tailored healthy recipes'}
+                {lang === 'bm' ? '36 resepi sihat 100% halal' : '36 halal healthy recipes'}
               </span>
               <span>
                 {lang === 'bm' ? '8 panduan tip masak & dapur' : '8 cooking & kitchen guides'}
               </span>
               <span>
-                {lang === 'bm' ? 'YouTube, Shorts & TikTok di setiap bahagian' : 'YouTube, Shorts & TikTok in every section'}
+                {lang === 'bm' ? 'Video Malaysia & Luar Negara bersebelahan' : 'Malaysian & International videos side-by-side'}
               </span>
             </div>
           </div>
@@ -432,14 +432,13 @@ export function KitchenPage({
               </div>
 
               <KitchenVideoBlock
-                videos={[stageMeta.stageVideo]}
+                videos={stageMeta.stageVideos}
                 lang={lang}
                 fallbackArtSrc={stageMeta.artSrc}
-                compact
                 onBeforePlay={onBeforePlayVideo}
                 heading={{
-                  en: `Stage video guide: ${stageMeta.label.en}`,
-                  bm: `Panduan video fasa ${stageMeta.label.bm}`,
+                  en: `Stage video guide (Malaysia & International): ${stageMeta.label.en}`,
+                  bm: `Panduan video fasa ${stageMeta.label.bm} (Malaysia & Luar Negara)`,
                 }}
               />
             </div>
@@ -578,7 +577,9 @@ export function KitchenPage({
                             {recipe.gear.map((g) => GEAR_LABELS[g][lang]).join(', ')}
                           </span>
                           <span className="text-[var(--pillar-islamic)]">
-                            YouTube · Shorts · TikTok
+                            {lang === 'bm'
+                              ? 'Video Malaysia & Luar Negara · YouTube · Shorts · TikTok'
+                              : 'Malaysia & Global Videos · YouTube · Shorts · TikTok'}
                           </span>
                           {searchQuery.trim() && (
                             <span className="text-[var(--pillar-science)]">
@@ -862,16 +863,15 @@ export function KitchenPage({
                           )}
                         </div>
 
-                        {/* Inline Verified YouTube + TikTok Clips */}
+                        {/* Inline Verified YouTube (Malaysia + International) + Shorts + TikTok Clips */}
                         <KitchenVideoBlock
-                          videos={[recipe.video]}
+                          videos={recipe.videos}
                           lang={lang}
                           fallbackArtSrc={recipe.artSrc}
-                          compact
                           onBeforePlay={onBeforePlayVideo}
                           heading={{
-                            en: 'Watch tutorial & quick clips',
-                            bm: 'Tonton video panduan & klip pantas',
+                            en: 'Watch tutorials side-by-side (Malaysia & International)',
+                            bm: 'Tonton video panduan bersebelahan (Malaysia & Luar Negara)',
                           }}
                         />
                       </div>
@@ -1040,8 +1040,8 @@ export function KitchenPage({
                   compact={pillar.videos.length === 1}
                   onBeforePlay={onBeforePlayVideo}
                   heading={{
-                    en: 'Watch video guide, Shorts & TikTok clips',
-                    bm: 'Tonton panduan video, Shorts & klip TikTok',
+                    en: 'Watch video guides side-by-side (Malaysia & International)',
+                    bm: 'Tonton panduan video bersebelahan (Malaysia & Luar Negara)',
                   }}
                 />
               </div>

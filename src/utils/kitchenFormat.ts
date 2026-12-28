@@ -71,21 +71,37 @@ export function buildRecipeWhatsAppText(
     .map((step, i) => `${i + 1}. ${step[lang]}`)
     .join('\n');
   const tipLabel = lang === 'bm' ? 'Rahsia lebih sedap' : 'Make it tastier';
-  const ytUrl =
-    recipe.video.format === 'short'
-      ? `https://www.youtube.com/shorts/${recipe.video.youtubeId}`
-      : `https://www.youtube.com/watch?v=${recipe.video.youtubeId}`;
-  const shortsUrl =
-    recipe.video.format === 'short'
-      ? ytUrl
-      : getYouTubeShortsSearchUrl(
-          recipe.video.youtubeShortsQuery ?? recipe.video.tiktokSearchQuery
-        );
-  const ttUrl = recipe.video.tiktokUrl ?? getTikTokSearchUrl(recipe.video.tiktokSearchQuery);
-  const videoLine =
-    lang === 'bm'
-      ? `Video YouTube: ${ytUrl}\nYouTube Shorts: ${shortsUrl}\nKlip TikTok: ${ttUrl}`
-      : `YouTube Video: ${ytUrl}\nYouTube Shorts: ${shortsUrl}\nTikTok Clips: ${ttUrl}`;
+  const primaryVideo = recipe.videos[0];
+  const videoLines = recipe.videos.map((v) => {
+    const url =
+      v.format === 'short'
+        ? `https://www.youtube.com/shorts/${v.youtubeId}`
+        : `https://www.youtube.com/watch?v=${v.youtubeId}`;
+    const originTag =
+      v.origin === 'malaysia'
+        ? 'Malaysia'
+        : lang === 'bm'
+          ? 'Luar Negara'
+          : 'International';
+    return `YouTube (${originTag} - ${v.channel}): ${url}`;
+  });
+  const shortsUrl = primaryVideo
+    ? getYouTubeShortsSearchUrl(
+        primaryVideo.youtubeShortsQuery ?? primaryVideo.tiktokSearchQuery
+      )
+    : '';
+  const ttUrl = primaryVideo
+    ? primaryVideo.tiktokUrl ?? getTikTokSearchUrl(primaryVideo.tiktokSearchQuery)
+    : '';
+  const videoLine = [
+    ...videoLines,
+    shortsUrl ? `YouTube Shorts: ${shortsUrl}` : '',
+    ttUrl
+      ? `${lang === 'bm' ? 'Klip TikTok' : 'TikTok Clips'}: ${ttUrl}`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
   const footer = 'Nurtura Atlas: https://nurtura-atlas.myedulab.workers.dev/kitchen';
 
   return [

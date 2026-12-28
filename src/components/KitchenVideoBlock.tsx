@@ -72,9 +72,26 @@ export function KitchenVideoBlock({
               </div>
               <div className="flex min-w-0 flex-col justify-between gap-3">
                 <div>
-                  <p className="text-[13px] font-semibold text-[var(--accent-primary)] tabular-nums">
-                    YouTube Shorts · {activeVideo.durationLabel} ·{' '}
-                    {activeVideo.videoLang === 'bm' ? 'Bahasa Melayu' : 'English (CC)'}
+                  <p className="text-[13px] font-semibold tabular-nums">
+                    <span
+                      className={
+                        activeVideo.origin === 'malaysia'
+                          ? 'text-[var(--pillar-islamic)]'
+                          : 'text-[var(--pillar-science)]'
+                      }
+                    >
+                      {activeVideo.origin === 'malaysia'
+                        ? lang === 'bm'
+                          ? 'Kreator Malaysia'
+                          : 'Malaysian Creator'
+                        : lang === 'bm'
+                          ? 'Kreator Luar Negara'
+                          : 'International Creator'}
+                    </span>
+                    <span className="text-[var(--accent-primary)]">
+                      {' · '}YouTube Shorts · {activeVideo.durationLabel} ·{' '}
+                      {activeVideo.videoLang === 'bm' ? 'Bahasa Melayu' : 'English (CC)'}
+                    </span>
                   </p>
                   <p className="mt-1 font-display text-lg font-semibold text-[var(--ink-primary)]">
                     {activeVideo.title}
@@ -135,6 +152,20 @@ export function KitchenVideoBlock({
                     {activeVideo.title}
                   </p>
                   <p className="text-[13px] text-[var(--ink-secondary)] tabular-nums">
+                    <span
+                      className={
+                        activeVideo.origin === 'malaysia'
+                          ? 'font-semibold text-[var(--pillar-islamic)]'
+                          : 'font-semibold text-[var(--pillar-science)]'
+                      }
+                    >
+                      {activeVideo.origin === 'malaysia'
+                        ? 'Malaysia'
+                        : lang === 'bm'
+                          ? 'Luar Negara'
+                          : 'International'}
+                    </span>
+                    {' · '}
                     {activeVideo.channel} · {activeVideo.durationLabel} ·{' '}
                     {activeVideo.videoLang === 'bm' ? 'Bahasa Melayu' : 'English (CC)'}
                   </p>
@@ -213,6 +244,20 @@ export function KitchenVideoBlock({
               <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                 <div>
                   <p className="text-[13px] font-medium text-[var(--ink-secondary)] tabular-nums">
+                    <span
+                      className={
+                        video.origin === 'malaysia'
+                          ? 'font-semibold text-[var(--pillar-islamic)]'
+                          : 'font-semibold text-[var(--pillar-science)]'
+                      }
+                    >
+                      {video.origin === 'malaysia'
+                        ? 'Malaysia'
+                        : lang === 'bm'
+                          ? 'Luar Negara'
+                          : 'International'}
+                    </span>
+                    {' · '}
                     {isShort ? 'YouTube Shorts · ' : ''}
                     {video.channel} · {video.durationLabel} ·{' '}
                     {video.videoLang === 'bm' ? 'BM' : 'EN'}
