@@ -15,11 +15,13 @@ export type CookingGear =
 export interface KitchenVideoRef {
   id: string;
   youtubeId: string;
+  format?: 'video' | 'short';
   title: string;
   channel: string;
   durationLabel: string;
   videoLang: 'bm' | 'en';
   whyItHelps: BilingualText;
+  youtubeShortsQuery?: string;
   tiktokSearchQuery: string;
   tiktokUrl?: string;
 }
@@ -68,6 +70,7 @@ export interface StageKitchenMeta {
   artSrc: string;
   artAlt: BilingualText;
   textureNote: BilingualText;
+  stageVideo: KitchenVideoRef;
 }
 
 export interface CookingGuideTip {
@@ -99,7 +102,10 @@ export interface CookingGuidePillar {
     | 'speed-gear'
     | 'healthy-swaps'
     | 'kids-in-kitchen'
-    | 'fridge-rescue';
+    | 'fridge-rescue'
+    | 'kitchen-cleanup'
+    | 'tired-parent-system'
+    | 'cooking-basics';
   title: BilingualText;
   subtitle: BilingualText;
   summary: BilingualText;
@@ -138,6 +144,25 @@ export interface IngredientSwapRow {
   original: BilingualText;
   swap: BilingualText;
   bestFor: BilingualText;
+}
+
+export interface StorageFreshnessItem {
+  id: string;
+  category: BilingualText;
+  items: BilingualText;
+  method: BilingualText;
+  shelfLife: BilingualText;
+  safetyTip: BilingualText;
+}
+
+export interface WeeklyMealPlanDay {
+  id: string;
+  day: BilingualText;
+  theme: BilingualText;
+  breakfast: BilingualText;
+  dinner: BilingualText;
+  nextDayBekal: BilingualText;
+  linkedRecipeId: string;
 }
 
 export interface SafetyRuleCard {

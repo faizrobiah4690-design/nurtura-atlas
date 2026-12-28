@@ -173,14 +173,24 @@ async function main() {
       COOKING_GUIDE_PILLARS,
       PANTRY_CATEGORIES,
       WEEKEND_PREP_STEPS,
+      STORAGE_FRESHNESS_GUIDES,
+      WEEKLY_MEAL_PLAN_TEMPLATE,
       INGREDIENT_SWAPS,
-      PANTRY_PREP_VIDEOS,
+      PANTRY_CHECKLIST_VIDEOS,
+      WEEKEND_PREP_VIDEOS,
+      STORAGE_FRESHNESS_VIDEOS,
+      MEAL_PLAN_VIDEOS,
+      INGREDIENT_SWAPS_VIDEOS,
       SAFETY_RULES,
       CHOKING_CUT_GUIDE,
       PLATE_PROPORTIONS,
       PICKY_EATER_STRATEGIES,
       MEALTIME_DUAS,
-      SAFETY_NUTRITION_VIDEOS,
+      SAFETY_RULES_VIDEOS,
+      CHOKING_CUT_VIDEOS,
+      PLATE_PROPORTION_VIDEOS,
+      PICKY_EATER_VIDEOS,
+      MEALTIME_ADAB_VIDEOS,
     } = kitchen;
 
     if (ALL_KITCHEN_RECIPES.length !== 36) {
@@ -224,20 +234,80 @@ async function main() {
     }
 
     if (KITCHEN_STAGE_META.length !== 6) errors.push(`Expected 6 KITCHEN_STAGE_META, got ${KITCHEN_STAGE_META.length}`);
-    if (COOKING_GUIDE_PILLARS.length !== 5) errors.push(`Expected 5 COOKING_GUIDE_PILLARS, got ${COOKING_GUIDE_PILLARS.length}`);
+    for (const s of KITCHEN_STAGE_META) {
+      checkBilingual(s.headline, `stage:${s.stage}.headline`, errors);
+      checkBilingual(s.summary, `stage:${s.stage}.summary`, errors);
+      if (!s.stageVideo || !YT_ID_REGEX.test(s.stageVideo.youtubeId)) {
+        errors.push(`stage:${s.stage}: missing or invalid stageVideo`);
+      } else {
+        checkText(s.stageVideo.tiktokSearchQuery, `stage:${s.stage}.stageVideo.tiktokSearchQuery`, errors);
+        videoEntries.push({ ctx: `stage:${s.stage}`, video: s.stageVideo });
+      }
+    }
+
+    if (COOKING_GUIDE_PILLARS.length !== 8) errors.push(`Expected 8 COOKING_GUIDE_PILLARS, got ${COOKING_GUIDE_PILLARS.length}`);
     for (const p of COOKING_GUIDE_PILLARS) {
       checkBilingual(p.title, `guide:${p.id}.title`, errors);
+      checkBilingual(p.subtitle, `guide:${p.id}.subtitle`, errors);
+      checkBilingual(p.summary, `guide:${p.id}.summary`, errors);
+      if (!p.tips || p.tips.length < 3) errors.push(`guide:${p.id}: expected >=3 tips, got ${p.tips?.length ?? 0}`);
+      for (const tip of p.tips) {
+        checkBilingual(tip.title, `guide:${p.id}.tip:${tip.id}.title`, errors);
+        checkBilingual(tip.whyItWorks, `guide:${p.id}.tip:${tip.id}.why`, errors);
+        checkBilingual(tip.howToDoIt, `guide:${p.id}.tip:${tip.id}.how`, errors);
+      }
+      if (!p.videos || p.videos.length < 2) errors.push(`guide:${p.id}: expected >=2 videos (full + Short)`);
       for (const v of p.videos) {
         if (!YT_ID_REGEX.test(v.youtubeId)) errors.push(`guide:${p.id}: invalid youtubeId`);
-        else videoEntries.push({ ctx: `guide:${p.id}`, video: v });
+        else {
+          checkText(v.tiktokSearchQuery, `guide:${p.id}:${v.id}.tiktokSearchQuery`, errors);
+          videoEntries.push({ ctx: `guide:${p.id}:${v.id}`, video: v });
+        }
       }
     }
 
     if (PANTRY_CATEGORIES.length !== 4) errors.push(`Expected 4 PANTRY_CATEGORIES`);
     if (WEEKEND_PREP_STEPS.length !== 4) errors.push(`Expected 4 WEEKEND_PREP_STEPS`);
+    if (!STORAGE_FRESHNESS_GUIDES || STORAGE_FRESHNESS_GUIDES.length < 6) errors.push(`Expected >=6 STORAGE_FRESHNESS_GUIDES`);
+    for (const sf of STORAGE_FRESHNESS_GUIDES) {
+      checkBilingual(sf.category, `storage:${sf.id}.category`, errors);
+      checkBilingual(sf.method, `storage:${sf.id}.method`, errors);
+      checkBilingual(sf.safetyTip, `storage:${sf.id}.safetyTip`, errors);
+    }
+    if (!WEEKLY_MEAL_PLAN_TEMPLATE || WEEKLY_MEAL_PLAN_TEMPLATE.length !== 5) errors.push(`Expected 5 WEEKLY_MEAL_PLAN_TEMPLATE days`);
+    for (const mp of WEEKLY_MEAL_PLAN_TEMPLATE) {
+      checkBilingual(mp.theme, `mealplan:${mp.id}.theme`, errors);
+      checkBilingual(mp.dinner, `mealplan:${mp.id}.dinner`, errors);
+      if (!recipeIds.has(mp.linkedRecipeId)) {
+        errors.push(`mealplan:${mp.id}: unknown linkedRecipeId '${mp.linkedRecipeId}'`);
+      }
+    }
     if (INGREDIENT_SWAPS.length < 8) errors.push(`Expected >=8 INGREDIENT_SWAPS`);
-    for (const v of PANTRY_PREP_VIDEOS) {
-      videoEntries.push({ ctx: `pantry:${v.id}`, video: v });
+
+    const sectionVideoBuckets = [
+      ['pantry-checklist', PANTRY_CHECKLIST_VIDEOS],
+      ['weekend-prep', WEEKEND_PREP_VIDEOS],
+      ['storage-freshness', STORAGE_FRESHNESS_VIDEOS],
+      ['meal-plan', MEAL_PLAN_VIDEOS],
+      ['ingredient-swaps', INGREDIENT_SWAPS_VIDEOS],
+      ['safety-rules', SAFETY_RULES_VIDEOS],
+      ['choking-cut', CHOKING_CUT_VIDEOS],
+      ['plate-proportion', PLATE_PROPORTION_VIDEOS],
+      ['picky-eater', PICKY_EATER_VIDEOS],
+      ['mealtime-adab', MEALTIME_ADAB_VIDEOS],
+    ];
+    for (const [label, list] of sectionVideoBuckets) {
+      if (!Array.isArray(list) || list.length < 2) {
+        errors.push(`section:${label}: expected >=2 videos (YouTube + Short/guide)`);
+        continue;
+      }
+      for (const v of list) {
+        if (!YT_ID_REGEX.test(v.youtubeId)) errors.push(`section:${label}: invalid youtubeId`);
+        else {
+          checkText(v.tiktokSearchQuery, `section:${label}:${v.id}.tiktokSearchQuery`, errors);
+          videoEntries.push({ ctx: `section:${label}:${v.id}`, video: v });
+        }
+      }
     }
 
     if (SAFETY_RULES.length < 4) errors.push(`Expected >=4 SAFETY_RULES`);
@@ -248,9 +318,6 @@ async function main() {
       if (!validPlaybookIds.has(st.relatedPlaybookId)) {
         errors.push(`picky:${st.id}: unknown relatedPlaybookId '${st.relatedPlaybookId}'`);
       }
-    }
-    for (const v of SAFETY_NUTRITION_VIDEOS) {
-      videoEntries.push({ ctx: `safety:${v.id}`, video: v });
     }
   } finally {
     await vite.close();
@@ -275,7 +342,7 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`[PASS] Structural & copy check: 36 recipes, 5 guide pillars, 11 art plates, ${videoEntries.length} globally unique YouTube videos (0 collisions vs ${existingIds.size} atlas IDs).`);
+  console.log(`[PASS] Structural & copy check: 36 recipes, 6 stage guides, 8 cooking/kitchen pillars, 5 pantry/prep/storage/plan/swap sections, 5 safety/nutrition/adab sections, 11 art plates, ${videoEntries.length} globally unique YouTube videos & Shorts (0 collisions vs ${existingIds.size} atlas IDs).`);
 
   if (STRUCTURE_ONLY) return;
 

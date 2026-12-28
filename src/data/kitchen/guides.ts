@@ -9,7 +9,9 @@ import type {
   PlateProportionItem,
   SafetyRuleCard,
   StageKitchenMeta,
+  StorageFreshnessItem,
   WeekendPrepStep,
+  WeeklyMealPlanDay,
 } from './types';
 
 export const KITCHEN_STAGE_META: StageKitchenMeta[] = [
@@ -35,6 +37,19 @@ export const KITCHEN_STAGE_META: StageKitchenMeta[] = [
       bm: 'Mangkuk puri bayi keledek, avokado, dan bubur ayam',
       en: 'Ceramic bowls of baby sweet potato puree, avocado mash, and chicken porridge',
     },
+    stageVideo: {
+      id: 'kv-stage-newborn-overview',
+      youtubeId: 'wrBoWwTkCsI',
+      title: '6 Months Baby Food Ideas | Easy BLW Breakfast',
+      channel: 'Bites by Hamsa',
+      durationLabel: '5:00',
+      videoLang: 'en',
+      whyItHelps: {
+        bm: 'Idea praktikal makanan pertama bayi 6-12 bulan yang lembut, kaya nutrien, dan mudah disediakan ibu bapa.',
+        en: 'Practical first-food ideas for 6-12 month babies covering soft textures and nutrient-rich pairings.',
+      },
+      tiktokSearchQuery: 'idea makanan bayi 6 bulan pertama sihat tanpa garam',
+    },
   },
   {
     stage: 'toddler',
@@ -57,6 +72,19 @@ export const KITCHEN_STAGE_META: StageKitchenMeta[] = [
     artAlt: {
       bm: 'Pinggan bersekat anak kecil dengan jejari ayam oat, nasi goreng telur, lobak dan anggur belah empat',
       en: 'Divided toddler plate with oat chicken strips, veggie egg rice, carrots, and quartered grapes',
+    },
+    stageVideo: {
+      id: 'kv-stage-toddler-overview',
+      youtubeId: 'MVww-p68Tpg',
+      title: '8 Dinner Recipes For (1 - 3 years)Toddlers & Kids | White Pot',
+      channel: 'White Pot',
+      durationLabel: '19 min',
+      videoLang: 'en',
+      whyItHelps: {
+        bm: 'Himpunan 8 idea makan malam anak kecil 1-3 tahun yang lembut, seimbang, dan tidak pedas.',
+        en: 'Collection of 8 gentle, balanced dinner ideas tailored to 1-3 year old toddlers.',
+      },
+      tiktokSearchQuery: 'idea menu anak 1 hingga 3 tahun mudah sihat',
     },
   },
   {
@@ -81,6 +109,19 @@ export const KITCHEN_STAGE_META: StageKitchenMeta[] = [
       bm: 'Bekas bekal bento dengan wrap ayam, mufin telur brokoli, telur rebus dan oren',
       en: 'Open kid bento lunchbox with chicken wraps, broccoli egg muffins, egg, and orange slices',
     },
+    stageVideo: {
+      id: 'kv-stage-early-overview',
+      youtubeId: 'jHlliyT176o',
+      title: 'What I Pack for School Lunch All Week | Healthy Bento Boxes for Kids',
+      channel: 'HealthNut Nutrition',
+      durationLabel: '17:27',
+      videoLang: 'en',
+      whyItHelps: {
+        bm: 'Inspirasi bekal bento sihat seminggu yang ceria dan mudah disediakan pagi sekolah tanpa kalut.',
+        en: 'Full week of colorful, balanced bento lunchbox ideas that keep school mornings calm.',
+      },
+      tiktokSearchQuery: 'idea bekal sekolah tadika sihat cepat malaysia',
+    },
   },
   {
     stage: 'middle',
@@ -103,6 +144,19 @@ export const KITCHEN_STAGE_META: StageKitchenMeta[] = [
     artAlt: {
       bm: 'Mangkuk nasi ayam periuk nasi bersama sup sawi dan smoothie pisang kurma',
       en: 'One-pot chicken rice bowl with clear greens soup and date-banana smoothie',
+    },
+    stageVideo: {
+      id: 'kv-stage-middle-overview',
+      youtubeId: 'LmBI4aMi1ck',
+      title: '30 Easy Recipes Kids Will Love | Kid Friendly Recipe Super Comp | Well Done',
+      channel: 'Well Done',
+      durationLabel: '26 min',
+      videoLang: 'en',
+      whyItHelps: {
+        bm: 'Pelbagai idea masakan mesra kanak-kanak sekolah yang mengenyangkan dan mudah diolah sihat di rumah.',
+        en: 'Wide bank of kid-approved everyday recipes parents can adapt for school-age nutrition.',
+      },
+      tiktokSearchQuery: 'idea menu bekal makan malam anak sekolah sihat mudah',
     },
   },
   {
@@ -127,6 +181,19 @@ export const KITCHEN_STAGE_META: StageKitchenMeta[] = [
       bm: 'Kuali nasi ayam teriyaki halal bersama kacang panjang, bijan dan telur rebus',
       en: 'Skillet halal teriyaki chicken rice bowl with crisp long beans, sesame, and boiled egg',
     },
+    stageVideo: {
+      id: 'kv-stage-teen-overview',
+      youtubeId: 'izWRBNSVlc0',
+      title: 'HEALTHY FOOD IS NOT BORING! Let me show you how',
+      channel: 'growingannanas',
+      durationLabel: '6:00',
+      videoLang: 'en',
+      whyItHelps: {
+        bm: 'Membuktikan hidangan sihat tinggi protein boleh kelihatan moden, sedap, dan mudah remaja masak sendiri.',
+        en: 'Shows teens how high-protein healthy meals can look fresh, tasty, and effortless to cook solo.',
+      },
+      tiktokSearchQuery: 'resepi sihat tinggi protein remaja mudah masak sendiri',
+    },
   },
   {
     stage: 'adult',
@@ -149,6 +216,19 @@ export const KITCHEN_STAGE_META: StageKitchenMeta[] = [
     artAlt: {
       bm: 'Hidangan keluarga Malaysia: ayam masak halia, ikan bakar, ulam, dan dalca',
       en: 'Malaysian family spread with ginger chicken, grilled fish, ulam greens, and lentil dalca',
+    },
+    stageVideo: {
+      id: 'kv-stage-adult-overview',
+      youtubeId: 'cRDjxbd3XQ8',
+      title: 'Ayam Masak Sos Cili Thai | Resipi Che Nom',
+      channel: 'Che Nom',
+      durationLabel: '6:00',
+      videoLang: 'bm',
+      whyItHelps: {
+        bm: 'Contoh lauk keluarga Malaysia beraroma segar dan seimbang yang cepat disediakan di dapur harian.',
+        en: 'Bright, aromatic Malaysian family dish showing how home-cooked meals stay flavorful and balanced.',
+      },
+      tiktokSearchQuery: 'resepi lauk sihat harian keluarga malaysia mudah',
     },
   },
 ];
@@ -225,6 +305,20 @@ export const COOKING_GUIDE_PILLARS: CookingGuidePillar[] = [
         },
         tiktokSearchQuery: 'how to make healthy food taste amazing cooking tips',
       },
+      {
+        id: 'kv-guide-flavor-short',
+        youtubeId: 'gZsclS1ucko',
+        format: 'short',
+        title: 'Healthy Cooking That Actually Tastes Great #shorts',
+        channel: 'Kammy Burnett',
+        durationLabel: '0:15',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: 'Klip pantas 15 saat mengingatkan cara menaikkan rasa masakan sihat tanpa bergantung pada sos berat.',
+          en: 'Quick 15-second reminder on making healthy everyday cooking genuinely delicious.',
+        },
+        tiktokSearchQuery: 'tip sedapkan masakan sihat kurang garam gula',
+      },
     ],
   },
   {
@@ -297,6 +391,20 @@ export const COOKING_GUIDE_PILLARS: CookingGuidePillar[] = [
           en: 'Shows realistic fast weeknight cooking rhythm from chopping to plating.',
         },
         tiktokSearchQuery: '15 minute healthy malaysian dinner air fryer',
+      },
+      {
+        id: 'kv-guide-speed-short',
+        youtubeId: 'e0hZZUlDuBE',
+        format: 'short',
+        title: 'Air Fryer Cleaning Hack | Basket Stays Clean While Cooking 😱',
+        channel: 'Our Food Lab',
+        durationLabel: '0:46',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: 'Tip ringkas 46 saat memastikan bakul air fryer kekal bersih supaya ibu bapa jimat masa menyental.',
+          en: 'Practical 46-second air fryer hack that cuts post-dinner scrubbing dramatically.',
+        },
+        tiktokSearchQuery: 'tip air fryer jimat masa mudah basuh',
       },
     ],
   },
@@ -371,6 +479,20 @@ export const COOKING_GUIDE_PILLARS: CookingGuidePillar[] = [
         },
         tiktokSearchQuery: 'healthy cooking swaps tasty kids meals',
       },
+      {
+        id: 'kv-guide-swaps-short',
+        youtubeId: '__sVp0x8nY0',
+        format: 'short',
+        title: 'Cooking Ingredients Swaps | Top 5 Healthy Swaps for Cooking Ingredients #shorts #healthycooking .',
+        channel: 'Healthybite',
+        durationLabel: '0:33',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: '5 pertukaran bahan masakan paling ringkas dalam 33 saat untuk hidangan keluarga lebih berkhasiat.',
+          en: 'Top 5 simple healthy cooking ingredient swaps summarized in 33 seconds.',
+        },
+        tiktokSearchQuery: 'healthy cooking ingredient swaps tips',
+      },
     ],
   },
   {
@@ -403,6 +525,30 @@ export const COOKING_GUIDE_PILLARS: CookingGuidePillar[] = [
         howToDoIt: {
           bm: 'Sediakan tisu dapur basah di sebelah dan beri pujian khusus ("Rajin adik basuh sawi sampai bersih").',
           en: 'Keep a damp cloth nearby and name their exact contribution aloud.',
+        },
+      },
+      {
+        id: 'kk-station-setup',
+        title: { bm: 'Sediakan Stesen Rendah Yang Selamat', en: 'Set Up a Safe Low Prep Station' },
+        whyItWorks: {
+          bm: 'Anak yang mempunyai ruang stabil pada paras pinggang bekerja lebih tenang tanpa mengganggu dapur api.',
+          en: 'A stable waist-high station away from stove heat lets kids help safely while parents cook.',
+        },
+        howToDoIt: {
+          bm: 'Guna kerusi kukuh atau meja makan untuk tugasan membasuh sayur, mengoyak daun, atau menyusun bekal.',
+          en: 'Use the dining table or a sturdy stool for washing greens, tearing leaves, or packing bento boxes.',
+        },
+      },
+      {
+        id: 'kk-one-job-rule',
+        title: { bm: 'Beri 1 Tugasan Jelas Pada Hari Sibuk', en: 'Assign One Clear Job on Busy Nights' },
+        whyItWorks: {
+          bm: 'Tidak perlu ajak anak memasak dari awal hingga akhir setiap hari; satu tugasan 3 minit sudah mencukupi.',
+          en: 'You do not need a full cooking class every night; one 3-minute job still builds pride and appetite.',
+        },
+        howToDoIt: {
+          bm: 'Lantik anak sebagai "Ketua Basuh Beras", "Pengacau Telur", atau "Penyusun Sudu" sebelum makan.',
+          en: 'Make them the official rice rinser, egg whisker, or table setter while you handle the stove.',
         },
       },
     ],
@@ -458,8 +604,22 @@ export const COOKING_GUIDE_PILLARS: CookingGuidePillar[] = [
     ],
     videos: [
       {
+        id: 'kv-guide-kids-full',
+        youtubeId: 'S1Mp561gopg',
+        title: 'Why we love Montessori - practical life #cookingwithkids #montessoriathome #montessoritoddler',
+        channel: 'Home and on the Way',
+        durationLabel: '6:00',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: 'Menunjukkan bagaimana kerja dapur harian membina fokus, keyakinan, dan selera makan sihat anak kecil.',
+          en: 'Shows how everyday practical kitchen work builds focus, confidence, and healthy eating habits.',
+        },
+        tiktokSearchQuery: 'ajar anak memasak dapur montessori selamat',
+      },
+      {
         id: 'kv-guide-kids-in-kitchen',
         youtubeId: 'lhXfIGx153w',
+        format: 'short',
         title: 'What age do you think kids should start learning how to cook? 👀 #kidapproved #shorts #kidscooking',
         channel: 'Lunch by kyla',
         durationLabel: '0:28',
@@ -502,6 +662,30 @@ export const COOKING_GUIDE_PILLARS: CookingGuidePillar[] = [
         howToDoIt: {
           bm: 'Kumpulkan sayur berbaki, separuh tomato, dan tauhu terbuka di satu dulang hadapan paras mata.',
           en: 'Group opened veggies, herbs, and proteins in one eye-level tray at the front.',
+        },
+      },
+      {
+        id: 'fr-stock-bag',
+        title: { bm: 'Beg Stok Sayur & Tulang Dalam Freezer', en: 'Freezer Stock Bag for Scraps' },
+        whyItWorks: {
+          bm: 'Hujung lobak, batang daun sup, kulit bawang bersih, dan tulang ayam menghasilkan stok sup manis percuma.',
+          en: 'Clean carrot ends, celery stems, and chicken bones simmer into rich, free homemade broth.',
+        },
+        howToDoIt: {
+          bm: 'Simpan dalam satu beg zip di bahagian beku; bila penuh, rebus 45 minit dan tapis untuk sup anak.',
+          en: 'Collect in one freezer bag; once full, simmer 45 minutes and strain for nourishing family soups.',
+        },
+      },
+      {
+        id: 'fr-wilted-revive',
+        title: { bm: 'Segarkan Sayur Layu Dengan Ais 10 Minit', en: 'Revive Wilted Greens in Ice Water' },
+        whyItWorks: {
+          bm: 'Sayur berdaun yang lembik biasanya hanya kekurangan air, bukan sudah rosak.',
+          en: 'Limp leafy greens and carrots are usually just dehydrated, not spoiled.',
+        },
+        howToDoIt: {
+          bm: 'Rendam sawi, salad, atau lobak merah dalam air sejuk berais selama 10-15 minit sebelum dimasak.',
+          en: 'Soak wilted greens or soft carrots in an ice-water bath for 10-15 minutes to restore crispness.',
         },
       },
     ],
@@ -548,6 +732,281 @@ export const COOKING_GUIDE_PILLARS: CookingGuidePillar[] = [
           en: 'Real-life zero-waste pantry and fridge clean-out inspiration to stretch groceries.',
         },
         tiktokSearchQuery: 'zero waste fridge clean out budget meals',
+      },
+      {
+        id: 'kv-guide-fridge-short',
+        youtubeId: '1yXFMPLX_7A',
+        format: 'short',
+        title: 'Leftover Roast Vegetables Are Gold, Not Garbage #shorts',
+        channel: 'Pantry Nest',
+        durationLabel: '0:44',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: 'Idea pantas 44 saat menukar baki sayur semalam menjadi sos atau hidangan lazat tanpa membazir.',
+          en: '44-second spark for turning leftover veggies into rich meals instead of bin waste.',
+        },
+        tiktokSearchQuery: 'cara olah baki sayur peti sejuk jimat',
+      },
+    ],
+  },
+  {
+    id: 'kitchen-cleanup',
+    title: {
+      bm: '6. Tip Dapur, Asas Pisau & "Kemas Sambil Masak"',
+      en: '6. Kitchen Hacks, Knife Safety & Clean-As-You-Go',
+    },
+    subtitle: {
+      bm: 'Kurangkan beban menyental periuk dan gunungan pinggan selepas makan malam.',
+      en: 'Slash sink piles, speed up chopping safely, and finish dinner with a calm kitchen.',
+    },
+    summary: {
+      bm: 'Ramai ibu bapa bukan penat memasak, tetapi penat mengemas dapur selepas itu. Tiga tabiat dapur ini mengurangkan kerja basuh separuh.',
+      en: 'Most parents are not exhausted by cooking itself, but by the mountain of cleanup afterward. These habits cut sink time in half.',
+    },
+    artSrc: '/media/kitchen/guide-speed-gear.jpg',
+    artAlt: {
+      bm: 'Alatan dapur tersusun kemas untuk kerja memasak pantas',
+      en: 'Organized kitchen prep tools for calm clean-as-you-go cooking',
+    },
+    tips: [
+      {
+        id: 'kc-scrap-bowl',
+        title: { bm: 'Mangkuk Sisa & Basuh Waktu Mereneh', en: 'Counter Scrap Bowl & Simmer-Wait Wash' },
+        whyItWorks: {
+          bm: 'Mengelakkan ulang-alik ke tong sampah dan memanfaatkan 5 minit menunggu sup mendidih untuk mencuci papan potong.',
+          en: 'Eliminates constant bin trips and turns 5-minute simmer waits into effortless washing windows.',
+        },
+        howToDoIt: {
+          bm: 'Letak satu mangkuk besar di sebelah papan potong untuk kulit bawang dan sayur; bilas pisau dan papan sebaik lauk masuk kuali.',
+          en: 'Keep one scrap bowl beside your board and rinse knife, board, and prep bowls the moment food hits the pan.',
+        },
+      },
+      {
+        id: 'kc-damp-towel-claw',
+        title: { bm: 'Tuala Basah Bawah Papan & "Claw Grip"', en: 'Damp Towel Anchor & Claw Grip' },
+        whyItWorks: {
+          bm: 'Papan potong yang tidak licin menghalang kemalangan manakala lipatan hujung jari ("claw grip") menggandakan kelajuan menghiris.',
+          en: 'An anchored board prevents slips while curling fingertips inward protects hands and speeds up chopping.',
+        },
+        howToDoIt: {
+          bm: 'Lapik tisu atau tuala lembap di bawah papan potong, gunakan pisau tajam, dan potong bahagian rata sayur dahulu supaya stabil.',
+          en: 'Place a damp cloth under your board, halve round veggies flat-side down, and tuck fingertips safely.',
+        },
+      },
+      {
+        id: 'kc-odor-grease',
+        title: { bm: 'Hilang Bau Hanyir Ikan, Bawang & Sinki Berminyak', en: 'Erase Fish Smells, Garlic Hands & Grease' },
+        whyItWorks: {
+          bm: 'Asid semula jadi dan tepung gandum mengikat minyak hanyir tanpa bahan kimia keras yang tidak selamat untuk keluarga.',
+          en: 'Natural acid and flour lift fishy oils and kitchen odors gently without harsh chemicals.',
+        },
+        howToDoIt: {
+          bm: 'Gaul ikan dengan tepung gandum atau air asam jawa 5 minit sebelum bilas; gosok tangan pada sudu keluli tahan karat di bawah air paip untuk hilangkan bau bawang putih.',
+          en: 'Rub fish with tamarind water or flour for 5 minutes before rinsing; rub hands on stainless steel under cool water to remove garlic smell.',
+        },
+      },
+    ],
+    videos: [
+      {
+        id: 'kv-guide-cleanup-full',
+        youtubeId: 'ruBukI1lyaQ',
+        title: 'Little Chef Kitchen Tips - Clean As You Go',
+        channel: 'Armed Services YMCA Killeen',
+        durationLabel: '1:29',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: 'Penerangan jelas amalan "Clean As You Go" supaya dapur kekal terurus dari mula potong hingga hidang.',
+          en: 'Clear walkthrough of Clean-As-You-Go habits so the counter stays calm from prep to plating.',
+        },
+        tiktokSearchQuery: 'tip kemas dapur sambil masak jimat masa',
+      },
+      {
+        id: 'kv-guide-cleanup-short',
+        youtubeId: '-YE9lzWpOBw',
+        format: 'short',
+        title: 'Clean As You Go! CAYG! Restaurant tips for home cooks #shorts',
+        channel: 'Wolters World Eats',
+        durationLabel: '0:36',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: 'Rahsia cef restoran dalam 36 saat bagaimana mengemas sambil memasak agar malam ibu bapa lebih lapang.',
+          en: '36-second restaurant secret for wiping and washing as you cook so parents actually rest at night.',
+        },
+        tiktokSearchQuery: 'clean as you go kitchen hacks parents',
+      },
+    ],
+  },
+  {
+    id: 'tired-parent-system',
+    title: {
+      bm: '7. Sistem "Malam Penat 0% Tenaga" & Masak Sekali Makan 2 Kali',
+      en: '7. Zero-Energy Night Survival & Cook-Once Systems',
+    },
+    subtitle: {
+      bm: 'Pelan sandaran sihat tanpa rasa bersalah apabila ibu bapa demam, penat kerja, atau balik lewat.',
+      en: 'Guilt-free 5-minute backup meals and double-batch tricks for nights when parental energy is at zero.',
+    },
+    summary: {
+      bm: 'Ibu bapa yang letih tidak perlukan resepi rumit. Makanan ringkas dan berkhasiat yang siap 5-10 minit jauh lebih baik daripada stres atau memesan makanan segera setiap hari.',
+      en: 'Exhausted parents do not need gourmet recipes. A calm 5-minute nourishing plate beats burnout or nightly fast food every time.',
+    },
+    artSrc: '/media/kitchen/guide-pantry-prep.jpg',
+    artAlt: {
+      bm: 'Bekas lauk siap masak untuk makan malam dan bekal esok',
+      en: 'Batch-cooked family meal containers for stress-free busy nights',
+    },
+    tips: [
+      {
+        id: 'tp-5min-backup',
+        title: { bm: 'Formula Makan Malam 5 Minit Tanpa Rasa Bersalah', en: 'Guilt-Free 5-Minute Backup Formula' },
+        whyItWorks: {
+          bm: 'Gabungan protein pantas + karbohidrat sedia ada + sayur/buah mentah sudah cukup memenuhi khasiat KKM.',
+          en: 'Pairing an instant protein + easy carb + zero-chop fruit or cucumber still hits balanced nutrition.',
+        },
+        howToDoIt: {
+          bm: 'Cth: Nasi panas + telur mata/dadar kicap + timun & tomato ceri belah 4; atau roti gandum penuh + tuna yogurt + pisang.',
+          en: 'Ex: Hot rice + quick omelette + sliced cucumber; or wholemeal toast + yogurt tuna + banana.',
+        },
+      },
+      {
+        id: 'tp-cook-once-morph',
+        title: { bm: 'Masak Protein Berganda, Olah 2 Hidangan', en: 'Cook Protein Double, Morph Tomorrow' },
+        whyItWorks: {
+          bm: 'Memasak 2 kali ganda ayam panggang atau sup malam ini menghapuskan separuh kerja memasak esok pagi.',
+          en: 'Cooking double chicken or broth tonight erases half of tomorrow morning lunchbox and dinner work.',
+        },
+        howToDoIt: {
+          bm: 'Malam ini makan Ayam Air Fryer + nasi; baki ayam dicarik terus jadi inti Wrap Bekal atau Sup Makaroni 8 minit esok.',
+          en: 'Serve Air-Fryer Chicken with rice tonight; shred the extra batch into 6-minute wraps or noodle soup tomorrow.',
+        },
+      },
+      {
+        id: 'tp-theme-nights',
+        title: { bm: 'Putaran Tema 5 Malam (Tamat Pening "Masak Apa?")', en: '5-Night Theme Rotation (End Decision Fatigue)' },
+        whyItWorks: {
+          bm: 'Keletihan paling besar di dapur ialah memikirkan menu pada pukul 6 petang. Tema tetap menjimatkan tenaga otak.',
+          en: 'The hardest part of dinner is deciding at 6 PM. Simple theme nights eliminate daily decision fatigue.',
+        },
+        howToDoIt: {
+          bm: 'Isnin: Sup/Mi 1 Periuk · Selasa: Air Fryer + Sayur · Rabu: Nasi Goreng/1 Kuali · Khamis: Ikan Singgang/Bakar · Jumaat: Selamatkan Peti Sejuk.',
+          en: 'Mon: 1-Pot Soup · Tue: Air Fryer + Veg · Wed: 1-Pan Stir-Fry · Thu: Fish Night · Fri: Fridge Rescue.',
+        },
+      },
+    ],
+    videos: [
+      {
+        id: 'kv-guide-tired-full',
+        youtubeId: '_iSZABJ59ss',
+        title: "The Laziest Healthy Meal for When You're Too Tired To Cook",
+        channel: 'Dan Martin',
+        durationLabel: '3:04',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: 'Contoh sebenar hidangan sihat paling ringkas dalam 3 minit apabila ibu bapa terlalu penat untuk memasak.',
+          en: 'Realistic 3-minute demonstration of a wholesome meal built for zero-energy evenings.',
+        },
+        tiktokSearchQuery: 'menu malas sihat 5 minit ibu bapa penat',
+      },
+      {
+        id: 'kv-guide-tired-short',
+        youtubeId: '8PRu1CnrEJE',
+        format: 'short',
+        title: 'Black Bean Quesadillas, Pantry Hero 🌮 #shorts',
+        channel: 'Easy Dinner Club',
+        durationLabel: '0:48',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: 'Idea pantas 48 saat menggunakan stok pantri menjadi makan malam hangat rangup yang digemari anak-anak.',
+          en: '48-second pantry-hero dinner idea that turns shelf staples into a warm kid favorite fast.',
+        },
+        tiktokSearchQuery: '5 minute lazy healthy family dinner #tiktok',
+      },
+    ],
+  },
+  {
+    id: 'cooking-basics',
+    title: {
+      bm: '8. Asas Memasak Harian & Kawalan Api Untuk Ibu Bapa Baru',
+      en: '8. Everyday Cooking Basics & Heat Control for Beginners',
+    },
+    subtitle: {
+      bm: 'Panduan asas tanpa istilah rumit supaya sesiapa pun boleh memasak makanan rumah yang menjadi.',
+      en: 'Friendly, jargon-free cooking fundamentals so any parent can cook confident home meals from scratch.',
+    },
+    summary: {
+      bm: 'Tidak pernah lewat belajar memasak untuk keluarga. Kuasai tiga asas ini: kawalan api, masa masak bahan utama, dan ujian rasa 3 langkah.',
+      en: 'It is never too late to learn home cooking for your family. Master heat control, core cook times, and the 3-step taste check.',
+    },
+    artSrc: '/media/kitchen/guide-flavor.jpg',
+    artAlt: {
+      bm: 'Bahan masakan asas segar untuk panduan memasak di rumah',
+      en: 'Fresh everyday staples for beginner home cooking confidence',
+    },
+    tips: [
+      {
+        id: 'cb-heat-control',
+        title: { bm: 'Kenali 3 Tahap Api & Jangan Penuhkan Kuali', en: 'Master 3 Heat Levels & Avoid Crowding' },
+        whyItWorks: {
+          bm: 'Bawang putih hangus menjadi pahit pada api besar, manakala kuali terlalu penuh menjadikan ayam rebus lembik dan tidak garing.',
+          en: 'High heat scorches garlic bitter, while an overcrowded pan steams meat gray instead of browning it.',
+        },
+        howToDoIt: {
+          bm: 'Tumis bawang pada api sederhana-perlahan, kuatkan api seketika bila sayur berdaun masuk supaya kekal hijau rangup, dan masak ayam dalam ruang lapang.',
+          en: 'Saute aromatics on medium-low, bump heat briefly for crisp greens, and give protein room to sear.',
+        },
+      },
+      {
+        id: 'cb-cook-times',
+        title: { bm: 'Panduan Masa Masak Bahan Harian', en: 'Cheat Sheet for Everyday Cook Times' },
+        whyItWorks: {
+          bm: 'Mengetahui masa anggaran mengelakkan sayur terlalu lembik hilang zat atau ayam masih mentah di tengah.',
+          en: 'Knowing reliable cook windows prevents mushy overcooked veggies or undercooked centers.',
+        },
+        howToDoIt: {
+          bm: 'Telur rebus: 6 min (cair) / 9 min (keras) · Brokoli/sawi kukus: 3-4 min · Isi ayam dadu: 8-10 min · Isi ikan air fryer 180C: 10-12 min.',
+          en: 'Boiled eggs: 6m soft / 9m hard · Steamed broccoli: 3-4m · Diced chicken: 8-10m · Fish fillet air fryer 180C: 10-12m.',
+        },
+      },
+      {
+        id: 'cb-taste-3step',
+        title: { bm: 'Uji Rasa 3 Langkah Sebelum Tambah Garam', en: '3-Step Taste Check Before Adding More Salt' },
+        whyItWorks: {
+          bm: 'Masakan yang rasa "kurang sesuatu" selalunya perlukan asid (limau), kehangatan (lada/halia), atau umami, bukan garam semata-mata.',
+          en: 'Dishes that taste flat usually need bright acid, peppery warmth, or herbs rather than extra salt.',
+        },
+        howToDoIt: {
+          bm: 'Rasa kuah sebelum tutup api: semak cukup masin ringan dahulu, jika masih mendatar tambah perahan limau, secubit lada sulah, atau daun sup.',
+          en: 'Taste before serving: check gentle salt first, then brighten with lime, white pepper, or fresh herbs.',
+        },
+      },
+    ],
+    videos: [
+      {
+        id: 'kv-guide-basics-full',
+        youtubeId: 'aopS3q6f1GY',
+        title: 'Cooking Tips For Kitchen Beginners | Epicurious 101',
+        channel: 'Epicurious',
+        durationLabel: '8:11',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: 'Panduan lengkap asas dapur dalam 8 minit merangkumi suhu kuali, minyak, perasa, dan teknik mudah untuk pemula.',
+          en: 'Friendly 8-minute beginner masterclass covering pan heat, seasoning, oil, and core cooking confidence.',
+        },
+        tiktokSearchQuery: 'asas belajar memasak untuk pemula dapur rumah',
+      },
+      {
+        id: 'kv-guide-basics-short',
+        youtubeId: 'MklKZjL4ZJU',
+        format: 'short',
+        title: 'Garlic Burnout? Keep Your Aromatics Perfect!',
+        channel: 'Clever Cookware Corner',
+        durationLabel: '0:15',
+        videoLang: 'en',
+        whyItHelps: {
+          bm: 'Tip kilat 15 saat mengawal api semasa menumis bawang putih supaya wangi manis dan tidak pahit hangus.',
+          en: '15-second heat-control tip so sautéed garlic stays sweet and aromatic, never burnt.',
+        },
+        tiktokSearchQuery: 'tip menumis bawang kawalan api memasak',
       },
     ],
   },
@@ -669,7 +1128,172 @@ export const INGREDIENT_SWAPS: IngredientSwapRow[] = [
   { id: 'sw-10', original: { bm: 'Daun ketumbar / selasih', en: 'Fresh cilantro / basil' }, swap: { bm: 'Daun sup atau daun bawang tempatan', en: 'Local celery leaf or spring onion' }, bestFor: { bm: 'Sup, bubur & kemasan lauk', en: 'Soups, porridge & dish finishes' } },
 ];
 
-export const PANTRY_PREP_VIDEOS: KitchenVideoRef[] = [
+export const STORAGE_FRESHNESS_GUIDES: StorageFreshnessItem[] = [
+  {
+    id: 'sf-leafy',
+    category: { bm: 'Sayur Berdaun & Ulam', en: 'Leafy Greens & Herbs' },
+    items: { bm: 'Sawi, bayam, salad, daun sup, daun bawang, daun limau purut', en: 'Choy sum, spinach, lettuce, celery leaf, spring onions, kaffir lime' },
+    method: {
+      bm: 'Basuh bersih, keringkan betul-betul, kemudian simpan dalam bekas kedap udara beralas tisu dapur kering (tukar tisu jika lembap).',
+      en: 'Wash, spin or pat thoroughly dry, then store in an airtight box lined with dry paper towels (swap towel if damp).',
+    },
+    shelfLife: { bm: '7-12 hari rangup', en: '7-12 days crisp' },
+    safetyTip: {
+      bm: 'Kelembapan berlebihan punca sayur cepat lembik berlendir; jangan simpan bersama buah epal/pisang yang membebaskan gas etilena.',
+      en: 'Trapped moisture causes slimy rot; keep separate from ethylene-releasing apples and bananas.',
+    },
+  },
+  {
+    id: 'sf-aromatics',
+    category: { bm: 'Halia, Serai, Lengkuas & Cili', en: 'Ginger, Lemongrass & Chillies' },
+    items: { bm: 'Halia, kunyit hidup, serai, lengkuas, cili padi/merah', en: 'Ginger, fresh turmeric, lemongrass, galangal, chillies' },
+    method: {
+      bm: 'Rendam serai/halia bersih dalam bekas air bertutup di peti sejuk (tukar air seminggu sekali), atau hiris dan bekukan terus dalam beg zip.',
+      en: 'Submerge cleaned ginger/lemongrass in a lidded water jar in the fridge (change water weekly), or slice and freeze flat.',
+    },
+    shelfLife: { bm: '3-4 minggu (chiller) / 3 bulan (beku)', en: '3-4 weeks chilled / 3 months frozen' },
+    safetyTip: {
+      bm: 'Buang tangkai cili dan letak seulas bawang putih di dalam bekas beralas tisu untuk melambatkan kulat.',
+      en: 'Remove chilli stems and store dry on paper towel with one peeled garlic clove to slow spoilage.',
+    },
+  },
+  {
+    id: 'sf-protein',
+    category: { bm: 'Ayam, Ikan & Daging Segar', en: 'Fresh Chicken, Fish & Meat' },
+    items: { bm: 'Isi ayam, ikan kembung/siakap, udang, daging hiris', en: 'Chicken cuts, mackerel/sea bass, prawns, sliced beef' },
+    method: {
+      bm: 'Bersihkan sebaik pulang dari pasar, bahagi terus mengikut saiz 1 kali masak (250-350g), leperkan dalam bekas/beg, dan tulis tarikh.',
+      en: 'Clean right after shopping, portion into single-meal packs (250-350g), press flat, and label the date.',
+    },
+    shelfLife: { bm: '1-2 hari (chiller) / 2-3 bulan (beku)', en: '1-2 days fridge / 2-3 months freezer' },
+    safetyTip: {
+      bm: 'Jangan pernah bekukan semula daging mentah yang sudah dinyahbeku sepenuhnya; bahagi pek kecil mengelakkan pembaziran.',
+      en: 'Never refreeze fully thawed raw meat; small meal-sized packs prevent waste and speed thawing.',
+    },
+  },
+  {
+    id: 'sf-defrost',
+    category: { bm: 'Teknik Nyahbeku Selamat', en: 'Safe Defrosting Rules' },
+    items: { bm: 'Semua lauk beku, pes kisar, dan stok bubur bayi', en: 'All frozen proteins, blended pastes, and baby puree cubes' },
+    method: {
+      bm: 'Pindahkan lauk dari freezer ke rak bawah peti sejuk malam sebelumnya. Jika terdesak, rendam pek bertutup rapat dalam mangkuk air paip sejuk (tukar air setiap 30 minit).',
+      en: 'Move frozen packs to the bottom fridge shelf the night before. In a hurry, submerge sealed pack in cold tap water, refreshing every 30 min.',
+    },
+    shelfLife: { bm: 'Masak dalam 24 jam selepas cair', en: 'Cook within 24 hours of thawing' },
+    safetyTip: {
+      bm: 'Elakkan meninggalkan ayam/ikan beku di atas kaunter suhu bilik melebihi 2 jam kerana bakteria membiak pantas pada suhu 5-60C.',
+      en: 'Never leave frozen meat thawing on the counter over 2 hours; bacteria multiply rapidly between 5-60C.',
+    },
+  },
+  {
+    id: 'sf-leftovers',
+    category: { bm: 'Baki Lauk, Nasi & Bekal Selamat', en: 'Leftovers & Lunchbox Food Safety' },
+    items: { bm: 'Nasi masak, sup, lauk berkuah, bekal sekolah', en: 'Cooked rice, soups, stews, school lunchboxes' },
+    method: {
+      bm: 'Sejukkan makanan panas dalam bekas leper cetek dan masukkan ke peti sejuk dalam tempoh 2 jam (1 jam jika cuaca panas).',
+      en: 'Cool hot food in shallow containers and refrigerate within 2 hours (1 hour in hot weather).',
+    },
+    shelfLife: { bm: '2-3 hari (chiller) / panaskan sekali sahaja', en: '2-3 days chilled / reheat once only' },
+    safetyTip: {
+      bm: 'Nasi sejuk mesti disimpan di peti sejuk (bukan dibiar semalaman di luar) untuk mengelakkan keracunan bakteria Bacillus cereus.',
+      en: 'Always refrigerate leftover rice promptly rather than leaving it out overnight to prevent Bacillus cereus.',
+    },
+  },
+  {
+    id: 'sf-dry-fridge',
+    category: { bm: 'Makanan Bayi Kiub & Santan Baki', en: 'Baby Puree Cubes & Leftover Coconut Milk' },
+    items: { bm: 'Puri keledek/labu, stok ayam tanpa garam, baki santan kotak', en: 'Sweet potato/pumpkin cubes, unsalted broth, leftover coconut milk' },
+    method: {
+      bm: 'Bekukan dalam dulang kiub ais silikon bertutup, kemudian pindahkan kiub beku ke beg zip berlabel tarikh dan bahan.',
+      en: 'Freeze in covered silicone ice-cube trays, then pop frozen cubes into dated freezer bags.',
+    },
+    shelfLife: { bm: '1-2 bulan dalam freezer', en: '1-2 months frozen' },
+    safetyTip: {
+      bm: 'Panaskan kiub bayi hingga benar-benar berwap, kacau rata elak bahagian panas tersembunyi, dan uji suhu sebelum suap.',
+      en: 'Reheat baby cubes until piping hot, stir thoroughly to eliminate hot spots, and cool to warm before serving.',
+    },
+  },
+];
+
+export const WEEKLY_MEAL_PLAN_TEMPLATE: WeeklyMealPlanDay[] = [
+  {
+    id: 'mp-mon',
+    day: { bm: 'Isnin', en: 'Monday' },
+    theme: { bm: '1 Periuk Sup & Hangat', en: '1-Pot Comfort Soup' },
+    breakfast: { bm: 'Oat semalaman pisang mentega kacang + buah potong', en: 'Banana peanut-butter overnight oats + fresh fruit' },
+    dinner: { bm: 'Sup Ayam Rempah Periuk Nasi + nasi putih + sawi celur', en: 'Rice Cooker Spiced Chicken Soup + steamed rice + greens' },
+    nextDayBekal: { bm: 'Asingkan sedikit isi ayam & kuah sup untuk mi sup ringkas esok pagi.', en: 'Set aside extra chicken & broth for fast morning noodle soup.' },
+    linkedRecipeId: 'adult-rice-cooker-spiced-chicken-soup',
+  },
+  {
+    id: 'mp-tue',
+    day: { bm: 'Selasa', en: 'Tuesday' },
+    theme: { bm: 'Air Fryer Pantas & Segar', en: 'Fast Air-Fryer Night' },
+    breakfast: { bm: 'Roti bakar pisang kayu manis + telur rebus prep Ahad', en: 'Cinnamon banana toast + Sunday boiled eggs' },
+    dinner: { bm: 'Ayam Madu Limau Air Fryer (masak 2x) + brokoli kukus', en: 'Air-Fryer Honey Lime Chicken (double batch) + steamed broccoli' },
+    nextDayBekal: { bm: 'Carik baki ayam air fryer terus masuk wrap tortilla + timun untuk bekal Rabu.', en: 'Shred extra air-fryer chicken straight into Wednesday lunchbox wraps.' },
+    linkedRecipeId: 'middle-airfryer-honey-lime-chicken',
+  },
+  {
+    id: 'mp-wed',
+    day: { bm: 'Rabu', en: 'Wednesday' },
+    theme: { bm: '1 Kuali Penuh Sayur', en: '1-Pan Colorful Stir-Fry' },
+    breakfast: { bm: 'Sandwic telur yogurt (guna baki telur rebus) + oren', en: 'Yogurt egg salad sandwich + orange slices' },
+    dinner: { bm: 'Ayam Paprik Ringkas 1 Kuali (guna pes kisar Ahad) + nasi panas', en: '1-Pan Healthy Chicken Paprik (using weekend paste) + rice' },
+    nextDayBekal: { bm: 'Bungkus lebihan nasi dan paprik sedikit untuk bekalan kerja ibu bapa.', en: 'Pack leftover paprik and rice as an easy parent work lunch.' },
+    linkedRecipeId: 'middle-onepan-chicken-paprik',
+  },
+  {
+    id: 'mp-thu',
+    day: { bm: 'Khamis', en: 'Thursday' },
+    theme: { bm: 'Malam Ikan & Omega-3', en: 'Omega-3 Fish Night' },
+    breakfast: { bm: 'Smoothie kurma pisang oat 5 minit', en: '5-minute date, banana & oat smoothie' },
+    dinner: { bm: 'Ikan Singgang Kunyit + telur dadar + ulam timun', en: 'Turmeric Fish Singgang + quick omelette + crunchy cucumber' },
+    nextDayBekal: { bm: 'Mufin telur brokoli bakar 15 minit atau roti bakar telur hancur.', en: 'Quick broccoli egg muffins or scrambled egg wholemeal toast.' },
+    linkedRecipeId: 'early-turmeric-fish-singgang',
+  },
+  {
+    id: 'mp-fri',
+    day: { bm: 'Jumaat', en: 'Friday' },
+    theme: { bm: 'Selamatkan Peti Sejuk (Sifar Bazir)', en: 'Zero-Waste Fridge Rescue' },
+    breakfast: { bm: 'Lempeng oat pisang lembut tanpa gula', en: 'Soft no-sugar banana oat pancakes' },
+    dinner: { bm: 'Nasi Goreng Telur Sayur (kosongkan semua baki sayur minggu ini)', en: 'Veggie Egg Fried Rice (clearing every leftover veggie from the week)' },
+    nextDayBekal: { bm: 'Hujung minggu: semak senarai pantri dan prep 1 jam untuk minggu depan.', en: 'Weekend reset: check pantry list and run the 1-hour prep loop.' },
+    linkedRecipeId: 'toddler-veggie-egg-fried-rice',
+  },
+];
+
+export const PANTRY_CHECKLIST_VIDEOS: KitchenVideoRef[] = [
+  {
+    id: 'kv-pantry-budget-grocery-smart',
+    youtubeId: 'ZW9f3rYKoIY',
+    title: 'PANTRY ESSENTIALS » + printable grocery shopping list',
+    channel: 'Pick Up Limes',
+    durationLabel: '8:33',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Menyusun stok kering sihat di rumah agar mudah masak tanpa bergantung makanan proses.',
+      en: 'Clear guide to stocking versatile healthy pantry staples on a calm budget.',
+    },
+    tiktokSearchQuery: 'healthy pantry essentials budget family',
+  },
+  {
+    id: 'kv-pantry-checklist-short',
+    youtubeId: 'D8d0cjcNhUg',
+    format: 'short',
+    title: '5 Pantry Staples for Easy Dinners #shorts',
+    channel: 'Healthy Wise Daily',
+    durationLabel: '0:20',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Ringkasan 20 saat 5 bahan asas pantri penyelamat makan malam cepat keluarga.',
+      en: '20-second checklist of 5 pantry staples that unlock effortless weeknight dinners.',
+    },
+    tiktokSearchQuery: 'barang asas dapur wajib ada keluarga malaysia',
+  },
+];
+
+export const WEEKEND_PREP_VIDEOS: KitchenVideoRef[] = [
   {
     id: 'kv-pantry-malaysian-pes-prep',
     youtubeId: '_ZMRWTvs5Xg',
@@ -696,19 +1320,101 @@ export const PANTRY_PREP_VIDEOS: KitchenVideoRef[] = [
     },
     tiktokSearchQuery: '1 hour healthy family meal prep week',
   },
+];
+
+export const STORAGE_FRESHNESS_VIDEOS: KitchenVideoRef[] = [
   {
-    id: 'kv-pantry-budget-grocery-smart',
-    youtubeId: 'ZW9f3rYKoIY',
-    title: 'PANTRY ESSENTIALS » + printable grocery shopping list',
-    channel: 'Pick Up Limes',
-    durationLabel: '8:33',
+    id: 'kv-pantry-storage-full',
+    youtubeId: 'SPXcLw8b_0M',
+    title: 'TIPS SIMPAN SAYUR AGAR TAHAN BERMINGGU BERBULAN | Tips to store vegetables to stay fresh longer',
+    channel: 'Limau Nipis',
+    durationLabel: '4:27',
+    videoLang: 'bm',
+    whyItHelps: {
+      bm: 'Panduan praktikal dapur Malaysia cara menyimpan sawi, cili, halia, dan sayur segar supaya tahan berminggu tanpa cepat layu.',
+      en: 'Practical Malaysian guide to storing greens, chillies, and fresh produce so nothing wilts early.',
+    },
+    tiktokSearchQuery: 'cara simpan sayur tahan lama peti sejuk malaysia',
+  },
+  {
+    id: 'kv-pantry-storage-short',
+    youtubeId: 'f9Q-DBI6k60',
+    format: 'short',
+    title: 'DO THESE TIPS TO KEEP YOUR VEGETABLES FRESH LONGER!! #shorts #tips',
+    channel: 'Delish Tube',
+    durationLabel: '0:54',
     videoLang: 'en',
     whyItHelps: {
-      bm: 'Menyusun stok kering sihat di rumah agar mudah masak tanpa bergantung makanan proses.',
-      en: 'Clear guide to stocking versatile healthy pantry staples on a calm budget.',
+      bm: 'Klip 54 saat menunjukkan teknik simpan sayur yang menjimatkan duit pasar setiap bulan.',
+      en: '54-second visual produce-storage checklist that stretches your weekly grocery budget.',
     },
-    tiktokSearchQuery: 'healthy pantry essentials budget family',
+    tiktokSearchQuery: 'hack simpan sayur bawang tahan lama dapur',
   },
+];
+
+export const MEAL_PLAN_VIDEOS: KitchenVideoRef[] = [
+  {
+    id: 'kv-pantry-mealplan-full',
+    youtubeId: '_qBSueCMNoc',
+    title: '7 Easy Family Dinners | Weekly Meal Plan for Busy Families',
+    channel: 'Simple Home Edit',
+    durationLabel: '5:00',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Contoh perancangan menu mingguan keluarga sibuk supaya tidak lagi pening memikirkan lauk setiap petang.',
+      en: 'Step-by-step weekly dinner planning blueprint designed for busy parents.',
+    },
+    tiktokSearchQuery: 'rancang menu mingguan keluarga jimat masa malaysia',
+  },
+  {
+    id: 'kv-pantry-mealplan-short',
+    youtubeId: 'w7XCFhbH_O4',
+    format: 'short',
+    title: 'Meal Prep for a week. #shorts #mealprep',
+    channel: 'Ulrich Ntaky',
+    durationLabel: '1:00',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Gambaran pantas 1 minit susunan menu dan bahan seminggu yang mengurangkan tekanan hari bekerja.',
+      en: 'Fast 1-minute overview of organizing a calm week of home-cooked meals.',
+    },
+    tiktokSearchQuery: 'weekly family meal plan easy healthy #tiktok',
+  },
+];
+
+export const INGREDIENT_SWAPS_VIDEOS: KitchenVideoRef[] = [
+  {
+    id: 'kv-pantry-swaps-full',
+    youtubeId: 'o0Wy2kQ3J0Y',
+    title: "37 MUST-KNOW Ingredient Substitutions - What To Use When You're OUT!",
+    channel: 'Melissa K. Norris - Modern Homesteading',
+    durationLabel: '5:00',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Rujukan lengkap 37 ganti bahan dapur apabila bahan habis di tengah memasak tanpa perlu keluar ke kedai.',
+      en: 'Comprehensive 37-swap kitchen reference so missing one ingredient never derails dinner.',
+    },
+    tiktokSearchQuery: 'ganti bahan masakan habis di dapur tips',
+  },
+  {
+    id: 'kv-pantry-swaps-short',
+    youtubeId: 'd3EO72EOyaw',
+    format: 'short',
+    title: 'Substitute THESE for red or white wine in recipes! #shorts',
+    channel: 'Come on Over with Christine Schaub',
+    durationLabel: '0:56',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Panduan pantas 56 saat pengganti halal bebas alkohol untuk resepi antarabangsa di rumah.',
+      en: '56-second alcohol-free halal substitution guide for adapting international recipes safely.',
+    },
+    tiktokSearchQuery: 'pengganti bahan halal dalam masakan jepun barat',
+  },
+];
+
+export const PANTRY_PREP_VIDEOS: KitchenVideoRef[] = [
+  ...WEEKEND_PREP_VIDEOS,
+  ...PANTRY_CHECKLIST_VIDEOS,
 ];
 
 export const SAFETY_RULES: SafetyRuleCard[] = [
@@ -942,7 +1648,7 @@ export const MEALTIME_DUAS: MealtimeDuaItem[] = [
   },
 ];
 
-export const SAFETY_NUTRITION_VIDEOS: KitchenVideoRef[] = [
+export const SAFETY_RULES_VIDEOS: KitchenVideoRef[] = [
   {
     id: 'kv-safety-starting-solids-6m',
     youtubeId: 'LAfn4s8Jcps',
@@ -957,6 +1663,23 @@ export const SAFETY_NUTRITION_VIDEOS: KitchenVideoRef[] = [
     tiktokSearchQuery: 'starting solids 6 months readiness signs baby',
   },
   {
+    id: 'kv-safety-rules-short',
+    youtubeId: '0uvIYRJJW7E',
+    format: 'short',
+    title: 'Starting Solids? 5 Hard Food Safety Rules Under 12 Months (AAP) #shorts',
+    channel: 'MaternalGuide',
+    durationLabel: '0:40',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Ringkasan pantas 40 saat 5 peraturan keselamatan makanan wajib untuk bayi bawah 12 bulan.',
+      en: '40-second rapid checklist of the 5 non-negotiable food safety rules under 12 months.',
+    },
+    tiktokSearchQuery: 'makanan dilarang bayi bawah 1 tahun madu garam',
+  },
+];
+
+export const CHOKING_CUT_VIDEOS: KitchenVideoRef[] = [
+  {
     id: 'kv-safety-choking-cut-sizes',
     youtubeId: 'wCjZLbejZm8',
     title: 'Preparing Food Safely for Young Children',
@@ -969,6 +1692,23 @@ export const SAFETY_NUTRITION_VIDEOS: KitchenVideoRef[] = [
     },
     tiktokSearchQuery: 'how to cut grapes carrots safely babies toddlers',
   },
+  {
+    id: 'kv-safety-choking-short',
+    youtubeId: 'KwGB7ZBINK4',
+    format: 'short',
+    title: 'How to Cut Grapes  For Your Little One🍇',
+    channel: 'Well Bebe',
+    durationLabel: '0:13',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Demonstrasi visual 13 saat memotong anggur belah empat memanjang dengan selamat untuk anak kecil.',
+      en: '13-second visual demonstration of safe lengthwise quartering for grapes.',
+    },
+    tiktokSearchQuery: 'cara potong anggur selamat elak anak tercekik',
+  },
+];
+
+export const PLATE_PROPORTION_VIDEOS: KitchenVideoRef[] = [
   {
     id: 'kv-safety-kkm-suku-suku-separuh',
     youtubeId: 'cGFdHj-yQy8',
@@ -983,6 +1723,23 @@ export const SAFETY_NUTRITION_VIDEOS: KitchenVideoRef[] = [
     tiktokSearchQuery: 'suku suku separuh kkm pinggan sihat malaysia',
   },
   {
+    id: 'kv-safety-plate-short',
+    youtubeId: 'jabRUvqXiFM',
+    format: 'short',
+    title: 'How the 10-Second Plate Method Makes Healthy Eating Easy',
+    channel: 'Slim & Simple',
+    durationLabel: '0:34',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Kaedah visual 34 saat menyusun separuh sayur, suku protein, dan suku karbohidrat tanpa menimbang makanan.',
+      en: '34-second visual plate proportion method for balanced family meals without calorie counting.',
+    },
+    tiktokSearchQuery: 'pinggan sihat suku suku separuh mudah keluarga',
+  },
+];
+
+export const PICKY_EATER_VIDEOS: KitchenVideoRef[] = [
+  {
     id: 'kv-safety-picky-eater-division',
     youtubeId: '93ZEhcr1BPE',
     title: 'How to Raise a Healthy Intuitive Eater & Stop Picky Eating (Division of Responsibility of Feeding)',
@@ -995,4 +1752,56 @@ export const SAFETY_NUTRITION_VIDEOS: KitchenVideoRef[] = [
     },
     tiktokSearchQuery: 'division of responsibility picky eaters calm meals',
   },
+  {
+    id: 'kv-safety-picky-short',
+    youtubeId: 'k2KFnQJLfm0',
+    format: 'short',
+    title: 'Toddler Picky Eater Tips: 8 to 15 Tries, No Pressure #shorts',
+    channel: 'HeartNest Family',
+    durationLabel: '0:36',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Peringatan lembut 36 saat mengapa anak perlukan 8-15 kali pendedahan tanpa paksaan sebelum berani merasa.',
+      en: '36-second calm reminder on pressure-free repeated food exposure for hesitant eaters.',
+    },
+    tiktokSearchQuery: 'tip anak cerewet makan picky eater tanpa paksa',
+  },
+];
+
+export const MEALTIME_ADAB_VIDEOS: KitchenVideoRef[] = [
+  {
+    id: 'kv-safety-adab-full',
+    youtubeId: 'kotO02XXhFc',
+    title: '📘 Etiquette of Eating and Drinking | Lesson for Kids | Grade 1 Islamic Studies – Chapter 25',
+    channel: 'Faith & Blossom Academy',
+    durationLabel: '6:17',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Panduan mesra kanak-kanak mengenai adab makan dan minum mengikut sunnah untuk ditonton bersama keluarga.',
+      en: 'Warm, child-friendly walkthrough of Islamic table manners and eating etiquettes to watch together.',
+    },
+    tiktokSearchQuery: 'adab makan minum sunnah nabi untuk kanak kanak',
+  },
+  {
+    id: 'kv-safety-adab-short',
+    youtubeId: '0NnxDKphKtk',
+    format: 'short',
+    title: 'The Sunnah Way of Eating | Islamic Table Manners for Kids by Aafia #shorts',
+    channel: 'YouQaria Kids Nursery Rhymes & Islamic Cartoons',
+    durationLabel: '1:06',
+    videoLang: 'en',
+    whyItHelps: {
+      bm: 'Klip ringkas ceria 1 minit mengajak anak mengamalkan Bismillah, tangan kanan, dan syukur di meja makan.',
+      en: 'Cheerful 1-minute clip helping young kids practice Bismillah, right-hand eating, and gratitude.',
+    },
+    tiktokSearchQuery: 'doa sebelum makan adab makan sunnah anak',
+  },
+];
+
+export const SAFETY_NUTRITION_VIDEOS: KitchenVideoRef[] = [
+  ...SAFETY_RULES_VIDEOS,
+  ...CHOKING_CUT_VIDEOS,
+  ...PLATE_PROPORTION_VIDEOS,
+  ...PICKY_EATER_VIDEOS,
+  ...MEALTIME_ADAB_VIDEOS,
 ];

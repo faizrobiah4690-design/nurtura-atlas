@@ -5,6 +5,10 @@ export function getTikTokSearchUrl(query: string): string {
   return `https://www.tiktok.com/search?q=${encodeURIComponent(query.trim())}`;
 }
 
+export function getYouTubeShortsSearchUrl(query: string): string {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query.trim())}&sp=EgIYAQ%253D%253D`;
+}
+
 export function formatScaledNumber(value: number): string {
   if (!Number.isFinite(value)) return '';
   if (Math.abs(value) < 0.01) return '';
@@ -67,12 +71,21 @@ export function buildRecipeWhatsAppText(
     .map((step, i) => `${i + 1}. ${step[lang]}`)
     .join('\n');
   const tipLabel = lang === 'bm' ? 'Rahsia lebih sedap' : 'Make it tastier';
-  const ytUrl = `https://www.youtube.com/watch?v=${recipe.video.youtubeId}`;
+  const ytUrl =
+    recipe.video.format === 'short'
+      ? `https://www.youtube.com/shorts/${recipe.video.youtubeId}`
+      : `https://www.youtube.com/watch?v=${recipe.video.youtubeId}`;
+  const shortsUrl =
+    recipe.video.format === 'short'
+      ? ytUrl
+      : getYouTubeShortsSearchUrl(
+          recipe.video.youtubeShortsQuery ?? recipe.video.tiktokSearchQuery
+        );
   const ttUrl = recipe.video.tiktokUrl ?? getTikTokSearchUrl(recipe.video.tiktokSearchQuery);
   const videoLine =
     lang === 'bm'
-      ? `Video YouTube: ${ytUrl}\nKlip TikTok: ${ttUrl}`
-      : `YouTube Video: ${ytUrl}\nTikTok Clips: ${ttUrl}`;
+      ? `Video YouTube: ${ytUrl}\nYouTube Shorts: ${shortsUrl}\nKlip TikTok: ${ttUrl}`
+      : `YouTube Video: ${ytUrl}\nYouTube Shorts: ${shortsUrl}\nTikTok Clips: ${ttUrl}`;
   const footer = 'Nurtura Atlas: https://nurtura-atlas.myedulab.workers.dev/kitchen';
 
   return [

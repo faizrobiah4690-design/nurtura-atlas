@@ -938,8 +938,8 @@ export const UI_COPY = {
       bm: 'Dapur Keluarga: Bayi Hingga Dewasa',
     },
     atlasSubtitle: {
-      en: '36 easy halal Malaysian recipes, flavor secrets, 1-hour weekend prep, choking safety, and verified YouTube & TikTok clips.',
-      bm: '36 resepi halal harian Malaysia, rahsia rasa sedap, prep 1 jam hujung minggu, panduan keselamatan, serta video YouTube & klip TikTok.',
+      en: '36 healthy halal Malaysian recipes, 8 parent-relief cooking & kitchen guides, smart storage, 5-day meal plans, and YouTube, Shorts & TikTok clips in every section.',
+      bm: '36 resepi halal sihat Malaysia, 8 panduan tip masak & dapur meringankan beban ibu bapa, simpan bahan, pelan menu 5 hari, serta video YouTube, Shorts & TikTok di setiap bahagian.',
     },
     openRecipes: {
       en: 'Open Recipes (36)',

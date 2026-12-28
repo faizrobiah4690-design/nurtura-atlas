@@ -24,17 +24,28 @@ import type { SpecialNeedsSubpage } from '../data/specialNeeds/types';
 import {
   ALL_KITCHEN_RECIPES,
   CHOKING_CUT_GUIDE,
+  CHOKING_CUT_VIDEOS,
   COOKING_GUIDE_PILLARS,
   INGREDIENT_SWAPS,
+  INGREDIENT_SWAPS_VIDEOS,
   KITCHEN_STAGE_META,
+  MEAL_PLAN_VIDEOS,
+  MEALTIME_ADAB_VIDEOS,
   MEALTIME_DUAS,
   PANTRY_CATEGORIES,
-  PANTRY_PREP_VIDEOS,
+  PANTRY_CHECKLIST_VIDEOS,
   PICKY_EATER_STRATEGIES,
+  PICKY_EATER_VIDEOS,
+  PLATE_PROPORTION_VIDEOS,
   PLATE_PROPORTIONS,
-  SAFETY_NUTRITION_VIDEOS,
   SAFETY_RULES,
+  SAFETY_RULES_VIDEOS,
+  STORAGE_FRESHNESS_GUIDES,
+  STORAGE_FRESHNESS_VIDEOS,
   WEEKEND_PREP_STEPS,
+  WEEKEND_PREP_VIDEOS,
+  WEEKLY_MEAL_PLAN_TEMPLATE,
+  getRecipeById,
   type CookingGear,
   type KitchenRecipe,
   type KitchenTab,
@@ -229,17 +240,35 @@ export function KitchenPage({
     },
     {
       id: 'guide',
-      label: lang === 'bm' ? 'Panduan Rasa & Pantas' : 'Flavor & Speed Guide',
+      label:
+        lang === 'bm'
+          ? `Tip Masak & Dapur (${COOKING_GUIDE_PILLARS.length})`
+          : `Cooking & Kitchen Tips (${COOKING_GUIDE_PILLARS.length})`,
     },
     {
       id: 'pantry',
-      label: lang === 'bm' ? 'Pantri & Prep 1 Jam' : 'Smart Pantry & Prep',
+      label: lang === 'bm' ? 'Pantri, Simpan & Menu' : 'Pantry, Storage & Plan',
     },
     {
       id: 'safety',
       label: lang === 'bm' ? 'Keselamatan & Cerewet' : 'Safety & Picky Eaters',
     },
   ];
+
+  const handleJumpToRecipe = (recipeId: string) => {
+    const target = getRecipeById(recipeId);
+    if (!target) return;
+    setSearchQuery('');
+    setMealFilter('all');
+    setGearFilter('all');
+    setQuickOnly(false);
+    onStageChange(target.stage);
+    onTabChange('recipes');
+    onSelectRecipe(target.id);
+    setExpandedRecipeIds((prev) =>
+      prev.includes(target.id) ? prev : [...prev, target.id]
+    );
+  };
 
   const kidPillar = COOKING_GUIDE_PILLARS.find((p) => p.id === 'kids-in-kitchen');
 
@@ -256,18 +285,18 @@ export function KitchenPage({
             </h1>
             <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
               {lang === 'bm'
-                ? '36 resepi sihat, lazat, dan mudah dicari di pasar Malaysia bersama panduan rasa, teknik jimat masa, keselamatan bayi, serta video YouTube & klip TikTok pilihan.'
-                : '36 healthy, delicious everyday halal recipes using easy-to-find Malaysian staples, paired with flavor secrets, fast prep systems, safety guides, and verified YouTube & TikTok videos.'}
+                ? '36 resepi sihat berkhasiat, 8 panduan memasak & tip dapur meringankan beban ibu bapa, sistem simpan bahan & pelan menu 5 hari, serta pautan video YouTube, Shorts & klip TikTok di setiap bahagian.'
+                : '36 nutritious everyday halal recipes, 8 parent-relief cooking & kitchen tip guides, smart storage & 5-day meal plans, plus verified YouTube, Shorts & TikTok video links in every section.'}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--ink-muted)] tabular-nums">
               <span>
-                {lang === 'bm' ? '36 resepi 6 fasa usia' : '36 stage-tailored recipes'}
+                {lang === 'bm' ? '36 resepi sihat 6 fasa usia' : '36 stage-tailored healthy recipes'}
               </span>
               <span>
-                {lang === 'bm' ? 'KKM Suku-Suku Separuh' : 'KKM Balanced Plate'}
+                {lang === 'bm' ? '8 panduan tip masak & dapur' : '8 cooking & kitchen guides'}
               </span>
               <span>
-                {lang === 'bm' ? 'Video YouTube & TikTok' : 'YouTube & TikTok clips'}
+                {lang === 'bm' ? 'YouTube, Shorts & TikTok di setiap bahagian' : 'YouTube, Shorts & TikTok in every section'}
               </span>
             </div>
           </div>
@@ -375,30 +404,44 @@ export function KitchenPage({
             </div>
           )}
 
-          {/* Stage Header Banner */}
+          {/* Stage Header Banner + Stage Video Guide */}
           {!searchQuery.trim() && (
-            <div className="flex flex-col gap-5 rounded-lg bg-[var(--bg-recess)] p-5 sm:p-6 md:flex-row md:items-center">
-              <div className="w-full shrink-0 overflow-hidden rounded-md bg-[var(--bg-canvas)] md:w-64">
-                <img
-                  src={stageMeta.artSrc}
-                  alt={stageMeta.artAlt[lang]}
-                  className="aspect-[4/3] w-full object-cover"
-                />
+            <div className="space-y-5 rounded-lg bg-[var(--bg-recess)] p-5 sm:p-6">
+              <div className="flex flex-col gap-5 md:flex-row md:items-center">
+                <div className="w-full shrink-0 overflow-hidden rounded-md bg-[var(--bg-canvas)] md:w-64">
+                  <img
+                    src={stageMeta.artSrc}
+                    alt={stageMeta.artAlt[lang]}
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-[var(--accent-primary)] tabular-nums">
+                    {stageMeta.ageRange[lang]}
+                  </p>
+                  <h2 className="mt-1 font-display text-2xl font-semibold text-[var(--ink-primary)]">
+                    {stageMeta.headline[lang]}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                    {stageMeta.summary[lang]}
+                  </p>
+                  <p className="mt-2 text-sm font-medium text-[var(--pillar-islamic)]">
+                    {stageMeta.textureNote[lang]}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-[var(--accent-primary)] tabular-nums">
-                  {stageMeta.ageRange[lang]}
-                </p>
-                <h2 className="mt-1 font-display text-2xl font-semibold text-[var(--ink-primary)]">
-                  {stageMeta.headline[lang]}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-                  {stageMeta.summary[lang]}
-                </p>
-                <p className="mt-2 text-sm font-medium text-[var(--pillar-islamic)]">
-                  {stageMeta.textureNote[lang]}
-                </p>
-              </div>
+
+              <KitchenVideoBlock
+                videos={[stageMeta.stageVideo]}
+                lang={lang}
+                fallbackArtSrc={stageMeta.artSrc}
+                compact
+                onBeforePlay={onBeforePlayVideo}
+                heading={{
+                  en: `Stage video guide: ${stageMeta.label.en}`,
+                  bm: `Panduan video fasa ${stageMeta.label.bm}`,
+                }}
+              />
             </div>
           )}
 
@@ -533,6 +576,9 @@ export function KitchenPage({
                           <span>{recipe.totalMinutes} {lang === 'bm' ? 'minit' : 'min'}</span>
                           <span>
                             {recipe.gear.map((g) => GEAR_LABELS[g][lang]).join(', ')}
+                          </span>
+                          <span className="text-[var(--pillar-islamic)]">
+                            YouTube · Shorts · TikTok
                           </span>
                           {searchQuery.trim() && (
                             <span className="text-[var(--pillar-science)]">
@@ -838,13 +884,30 @@ export function KitchenPage({
         </section>
       )}
 
-      {/* TAB 2: 5-PILLAR FLAVOR & SPEED COOKING GUIDE */}
+      {/* TAB 2: 8-PILLAR COOKING & KITCHEN TIPS GUIDE */}
       {activeTab === 'guide' && (
         <section className="mt-8 space-y-10">
+          {/* Quick pillar navigation */}
+          <nav
+            aria-label={lang === 'bm' ? 'Lompat ke topik tip dapur' : 'Jump to cooking tip pillar'}
+            className="flex flex-wrap gap-2 border-b border-[var(--border-hairline)] pb-5"
+          >
+            {COOKING_GUIDE_PILLARS.map((pillar) => (
+              <a
+                key={pillar.id}
+                href={`#pillar-${pillar.id}`}
+                className="inline-flex min-h-[38px] items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+              >
+                {pillar.title[lang]}
+              </a>
+            ))}
+          </nav>
+
           {COOKING_GUIDE_PILLARS.map((pillar) => (
             <div
               key={pillar.id}
-              className="border-b border-[var(--border-hairline)] pb-10 last:border-b-0"
+              id={`pillar-${pillar.id}`}
+              className="scroll-mt-24 border-b border-[var(--border-hairline)] pb-10 last:border-b-0"
             >
               <div className="flex flex-col gap-5 md:flex-row md:items-center">
                 {(pillar.id === 'flavor-alchemy' || pillar.id === 'speed-gear') && (
@@ -976,6 +1039,10 @@ export function KitchenPage({
                   fallbackArtSrc={pillar.artSrc}
                   compact={pillar.videos.length === 1}
                   onBeforePlay={onBeforePlayVideo}
+                  heading={{
+                    en: 'Watch video guide, Shorts & TikTok clips',
+                    bm: 'Tonton panduan video, Shorts & klip TikTok',
+                  }}
                 />
               </div>
             </div>
@@ -1094,14 +1161,25 @@ export function KitchenPage({
             ))}
           </div>
 
+          <KitchenVideoBlock
+            videos={PANTRY_CHECKLIST_VIDEOS}
+            lang={lang}
+            fallbackArtSrc="/media/kitchen/guide-pantry-prep.jpg"
+            onBeforePlay={onBeforePlayVideo}
+            heading={{
+              en: 'Watch smart pantry & grocery guides (YouTube, Shorts & TikTok)',
+              bm: 'Tonton panduan pantri & beli-belah pintar (YouTube, Shorts & TikTok)',
+            }}
+          />
+
           {/* 1-Hour Weekend Prep Timeline */}
-          <div className="border-t border-[var(--border-hairline)] pt-8">
+          <div className="space-y-5 border-t border-[var(--border-hairline)] pt-8">
             <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
               {lang === 'bm'
                 ? 'Rangka Kerja Prep 1 Jam Hujung Minggu'
                 : '1-Hour Weekend Prep Blueprint'}
             </h2>
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
               {WEEKEND_PREP_STEPS.map((step) => (
                 <div key={step.id} className="rounded-lg bg-[var(--bg-recess)] p-5">
                   <p className="text-[13px] font-semibold text-[var(--accent-primary)] tabular-nums">
@@ -1119,14 +1197,155 @@ export function KitchenPage({
                 </div>
               ))}
             </div>
+
+            <KitchenVideoBlock
+              videos={WEEKEND_PREP_VIDEOS}
+              lang={lang}
+              fallbackArtSrc="/media/kitchen/guide-pantry-prep.jpg"
+              onBeforePlay={onBeforePlayVideo}
+              heading={{
+                en: 'Watch 1-hour weekend prep & Malaysian paste tutorials',
+                bm: 'Tonton panduan prep 1 jam & pes kisar tahan lama',
+              }}
+            />
+          </div>
+
+          {/* Storage, Freshness & Safe Defrosting */}
+          <div className="space-y-5 border-t border-[var(--border-hairline)] pt-8">
+            <div className="max-w-3xl">
+              <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
+                {lang === 'bm'
+                  ? 'Panduan Simpan Bahan Basah, Peti Sejuk & Nyahbeku Selamat'
+                  : 'Food Storage, Freshness & Safe Defrosting Guide'}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                {lang === 'bm'
+                  ? 'Kurangkan sayur lembik dibuang dan jimat perbelanjaan dapur dengan teknik penyimpanan dan nyahbeku selamat untuk keluarga.'
+                  : 'Stop throwing away slimy greens and protect family food safety with proven chilling, freezing, and defrosting habits.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {STORAGE_FRESHNESS_GUIDES.map((item) => (
+                <div
+                  key={item.id}
+                  className="min-w-0 rounded-lg bg-[var(--bg-elevated)] p-5 border-t-[3px] border-t-[var(--pillar-science)]"
+                >
+                  <p className="text-[13px] font-semibold text-[var(--accent-primary)] tabular-nums">
+                    {item.shelfLife[lang]}
+                  </p>
+                  <h3 className="mt-1 font-display text-lg font-semibold text-[var(--ink-primary)]">
+                    {item.category[lang]}
+                  </h3>
+                  <p className="mt-1 text-[13px] font-medium text-[var(--ink-muted)]">
+                    {item.items[lang]}
+                  </p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-primary)]">
+                    {item.method[lang]}
+                  </p>
+                  <p className="mt-2 text-[13px] leading-relaxed text-[var(--pillar-islamic)]">
+                    <span className="font-semibold">
+                      {lang === 'bm' ? 'Tip selamat: ' : 'Safety tip: '}
+                    </span>
+                    {item.safetyTip[lang]}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <KitchenVideoBlock
+              videos={STORAGE_FRESHNESS_VIDEOS}
+              lang={lang}
+              fallbackArtSrc="/media/kitchen/guide-pantry-prep.jpg"
+              onBeforePlay={onBeforePlayVideo}
+              heading={{
+                en: 'Watch produce storage & freshness hacks (YouTube, Shorts & TikTok)',
+                bm: 'Tonton tip simpan sayur & bahan tahan lama (YouTube, Shorts & TikTok)',
+              }}
+            />
+          </div>
+
+          {/* 5-Day Family Meal Plan Template */}
+          <div className="space-y-5 border-t border-[var(--border-hairline)] pt-8">
+            <div className="max-w-3xl">
+              <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
+                {lang === 'bm'
+                  ? 'Pelan Menu 5 Hari Keluarga Sihat & Bebas Pening'
+                  : 'Stress-Free 5-Day Family Meal Plan'}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                {lang === 'bm'
+                  ? 'Putaran Isnin hingga Jumaat yang menyambungkan makan malam terus kepada bekal esok pagi supaya ibu bapa tidak lagi buntu pukul 6 petang.'
+                  : 'A ready-made Monday-to-Friday rhythm connecting tonight’s dinner to tomorrow’s lunchbox so 6 PM decision fatigue disappears.'}
+              </p>
+            </div>
+
+            <div className="divide-y divide-[var(--border-hairline)] border-t border-b border-[var(--border-hairline)]">
+              {WEEKLY_MEAL_PLAN_TEMPLATE.map((plan) => (
+                <div
+                  key={plan.id}
+                  className="grid grid-cols-1 gap-3 py-4 text-sm md:grid-cols-12 md:items-start md:gap-4"
+                >
+                  <div className="min-w-0 md:col-span-2">
+                    <p className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+                      {plan.day[lang]}
+                    </p>
+                    <p className="text-[13px] font-semibold text-[var(--accent-primary)]">
+                      {plan.theme[lang]}
+                    </p>
+                  </div>
+                  <div className="min-w-0 space-y-1.5 md:col-span-8">
+                    <p className="text-[var(--ink-secondary)]">
+                      <span className="font-semibold text-[var(--ink-primary)]">
+                        {lang === 'bm' ? 'Sarapan: ' : 'Breakfast: '}
+                      </span>
+                      {plan.breakfast[lang]}
+                    </p>
+                    <p className="text-[var(--ink-primary)]">
+                      <span className="font-semibold text-[var(--accent-primary)]">
+                        {lang === 'bm' ? 'Makan Malam: ' : 'Dinner: '}
+                      </span>
+                      {plan.dinner[lang]}
+                    </p>
+                    <p className="text-[var(--pillar-islamic)]">
+                      <span className="font-semibold">
+                        {lang === 'bm' ? 'Sambung Bekal Esok: ' : 'Next-Day Bekal: '}
+                      </span>
+                      {plan.nextDayBekal[lang]}
+                    </p>
+                  </div>
+                  <div className="md:col-span-2 md:text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleJumpToRecipe(plan.linkedRecipeId)}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-1.5 text-[13px] font-semibold text-[var(--accent-primary)] hover:border-[var(--border-strong)]"
+                    >
+                      <span>{lang === 'bm' ? 'Buka Resepi' : 'Open Recipe'}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <KitchenVideoBlock
+              videos={MEAL_PLAN_VIDEOS}
+              lang={lang}
+              fallbackArtSrc="/media/kitchen/guide-pantry-prep.jpg"
+              onBeforePlay={onBeforePlayVideo}
+              heading={{
+                en: 'Watch family meal planning guides (YouTube, Shorts & TikTok)',
+                bm: 'Tonton panduan rancang menu mingguan (YouTube, Shorts & TikTok)',
+              }}
+            />
           </div>
 
           {/* Ingredient Swaps Table */}
-          <div className="border-t border-[var(--border-hairline)] pt-8">
+          <div className="space-y-5 border-t border-[var(--border-hairline)] pt-8">
             <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
               {lang === 'bm' ? 'Jadual Ganti Bahan Pantas' : 'Missing Ingredient? Quick Swaps'}
             </h2>
-            <div className="mt-4 divide-y divide-[var(--border-hairline)] border-t border-b border-[var(--border-hairline)]">
+            <div className="divide-y divide-[var(--border-hairline)] border-t border-b border-[var(--border-hairline)]">
               {INGREDIENT_SWAPS.map((row) => (
                 <div
                   key={row.id}
@@ -1144,18 +1363,18 @@ export function KitchenPage({
                 </div>
               ))}
             </div>
-          </div>
 
-          <KitchenVideoBlock
-            videos={PANTRY_PREP_VIDEOS}
-            lang={lang}
-            fallbackArtSrc="/media/kitchen/guide-pantry-prep.jpg"
-            onBeforePlay={onBeforePlayVideo}
-            heading={{
-              en: 'Watch meal prep & pantry guides',
-              bm: 'Tonton panduan prep & stok dapur',
-            }}
-          />
+            <KitchenVideoBlock
+              videos={INGREDIENT_SWAPS_VIDEOS}
+              lang={lang}
+              fallbackArtSrc="/media/kitchen/guide-flavor.jpg"
+              onBeforePlay={onBeforePlayVideo}
+              heading={{
+                en: 'Watch kitchen swap & halal substitution clips (YouTube, Shorts & TikTok)',
+                bm: 'Tonton panduan ganti bahan & pengganti halal (YouTube, Shorts & TikTok)',
+              }}
+            />
+          </div>
         </section>
       )}
 
@@ -1163,13 +1382,13 @@ export function KitchenPage({
       {activeTab === 'safety' && (
         <section className="mt-8 space-y-10">
           {/* Safety Rule Cards */}
-          <div>
+          <div className="space-y-5">
             <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
               {lang === 'bm'
                 ? 'Peraturan Keselamatan Pemakanan Bayi & Anak Kecil'
                 : 'Core Infant & Toddler Feeding Safety Rules'}
             </h2>
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {SAFETY_RULES.map((rule) => (
                 <div
                   key={rule.id}
@@ -1198,10 +1417,21 @@ export function KitchenPage({
                 </div>
               ))}
             </div>
+
+            <KitchenVideoBlock
+              videos={SAFETY_RULES_VIDEOS}
+              lang={lang}
+              fallbackArtSrc="/media/kitchen/stage-baby.jpg"
+              onBeforePlay={onBeforePlayVideo}
+              heading={{
+                en: 'Watch starting solids & infant feeding safety (YouTube, Shorts & TikTok)',
+                bm: 'Tonton panduan mulakan makanan pejal & keselamatan bayi (YouTube, Shorts & TikTok)',
+              }}
+            />
           </div>
 
           {/* Choking-Safe Cut Guide */}
-          <div className="border-t border-[var(--border-hairline)] pt-8">
+          <div className="space-y-5 border-t border-[var(--border-hairline)] pt-8">
             <div className="flex flex-col gap-5 md:flex-row md:items-center">
               <div className="w-full shrink-0 overflow-hidden rounded-lg bg-[var(--bg-recess)] md:w-72">
                 <img
@@ -1228,7 +1458,7 @@ export function KitchenPage({
               </div>
             </div>
 
-            <div className="mt-5 divide-y divide-[var(--border-hairline)] border-t border-b border-[var(--border-hairline)]">
+            <div className="divide-y divide-[var(--border-hairline)] border-t border-b border-[var(--border-hairline)]">
               {CHOKING_CUT_GUIDE.map((item) => (
                 <div
                   key={item.id}
@@ -1254,16 +1484,27 @@ export function KitchenPage({
                 </div>
               ))}
             </div>
+
+            <KitchenVideoBlock
+              videos={CHOKING_CUT_VIDEOS}
+              lang={lang}
+              fallbackArtSrc="/media/kitchen/guide-safety-cuts.jpg"
+              onBeforePlay={onBeforePlayVideo}
+              heading={{
+                en: 'Watch safe cutting demos (YouTube, Shorts & TikTok)',
+                bm: 'Tonton demo potongan selamat (YouTube, Shorts & TikTok)',
+              }}
+            />
           </div>
 
           {/* KKM Suku-Suku Separuh */}
-          <div className="border-t border-[var(--border-hairline)] pt-8">
+          <div className="space-y-5 border-t border-[var(--border-hairline)] pt-8">
             <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
               {lang === 'bm'
                 ? 'Pinggan Sihat Malaysia: Suku-Suku Separuh'
                 : 'Malaysian Healthy Plate: Suku-Suku Separuh'}
             </h2>
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {PLATE_PROPORTIONS.map((prop) => (
                 <div key={prop.id} className="rounded-lg bg-[var(--bg-recess)] p-5">
                   <p className="text-sm font-bold text-[var(--accent-primary)] tabular-nums">
@@ -1281,16 +1522,27 @@ export function KitchenPage({
                 </div>
               ))}
             </div>
+
+            <KitchenVideoBlock
+              videos={PLATE_PROPORTION_VIDEOS}
+              lang={lang}
+              fallbackArtSrc="/media/kitchen/stage-adult.jpg"
+              onBeforePlay={onBeforePlayVideo}
+              heading={{
+                en: 'Watch KKM Suku-Suku Separuh & balanced plate clips',
+                bm: 'Tonton panduan KKM Suku-Suku Separuh & pinggan seimbang',
+              }}
+            />
           </div>
 
           {/* Picky Eater Calm Playbook + Bridges */}
-          <div className="border-t border-[var(--border-hairline)] pt-8">
+          <div className="space-y-5 border-t border-[var(--border-hairline)] pt-8">
             <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
               {lang === 'bm'
                 ? 'Tangani Anak Cerewet Makan Dengan Tenang'
                 : 'Calm Picky-Eater Playbook'}
             </h2>
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {PICKY_EATER_STRATEGIES.map((st) => (
                 <div
                   key={st.id}
@@ -1342,18 +1594,29 @@ export function KitchenPage({
                 </div>
               ))}
             </div>
+
+            <KitchenVideoBlock
+              videos={PICKY_EATER_VIDEOS}
+              lang={lang}
+              fallbackArtSrc="/media/kitchen/stage-toddler.jpg"
+              onBeforePlay={onBeforePlayVideo}
+              heading={{
+                en: 'Watch calm picky-eater guides (YouTube, Shorts & TikTok)',
+                bm: 'Tonton panduan tangani anak cerewet makan (YouTube, Shorts & TikTok)',
+              }}
+            />
           </div>
 
           {/* Mealtime Adab & Duas (respects traditionLens) */}
           {profile.traditionLens !== 'universal' && (
-            <div className="border-t border-[var(--border-hairline)] pt-8">
+            <div className="space-y-5 border-t border-[var(--border-hairline)] pt-8">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-[var(--pillar-islamic)]" aria-hidden="true" />
                 <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
                   {lang === 'bm' ? 'Adab & Doa Makan Keluarga' : 'Mealtime Adab & Duas'}
                 </h2>
               </div>
-              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {MEALTIME_DUAS.map((dua) => (
                   <div key={dua.id} className="rounded-lg bg-[var(--bg-recess)] p-5">
                     <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
@@ -1378,19 +1641,19 @@ export function KitchenPage({
                   </div>
                 ))}
               </div>
+
+              <KitchenVideoBlock
+                videos={MEALTIME_ADAB_VIDEOS}
+                lang={lang}
+                fallbackArtSrc="/media/kitchen/kitchen-hero.jpg"
+                onBeforePlay={onBeforePlayVideo}
+                heading={{
+                  en: 'Watch Sunnah mealtime adab & kids clips (YouTube, Shorts & TikTok)',
+                  bm: 'Tonton panduan adab & doa makan bersama anak (YouTube, Shorts & TikTok)',
+                }}
+              />
             </div>
           )}
-
-          <KitchenVideoBlock
-            videos={SAFETY_NUTRITION_VIDEOS}
-            lang={lang}
-            fallbackArtSrc="/media/kitchen/guide-safety-cuts.jpg"
-            onBeforePlay={onBeforePlayVideo}
-            heading={{
-              en: 'Watch starting solids, safety & picky-eater guides',
-              bm: 'Tonton panduan mulakan makanan pejal, keselamatan & anak cerewet',
-            }}
-          />
         </section>
       )}
 
