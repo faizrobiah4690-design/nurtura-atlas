@@ -99,9 +99,8 @@ export function PlaybooksPage({
   const [severityFilter, setSeverityFilter] = useState<
     'all' | 'everyday' | 'high-stakes'
   >('all');
-  const [rescueMode, setRescueMode] = useState<boolean>(
-    profile.learningStyle === 'quick'
-  );
+  // Tired parents land on the fastest path first; the full view is one tap away.
+  const [rescueMode, setRescueMode] = useState<boolean>(true);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const counts = useMemo(() => {
@@ -201,7 +200,7 @@ export function PlaybooksPage({
               type="button"
               aria-pressed={!rescueMode}
               onClick={() => setRescueMode(false)}
-              className={`min-h-[38px] rounded px-2.5 py-1.5 text-xs font-medium sm:min-h-[40px] sm:px-3 sm:text-sm ${
+              className={`min-h-[44px] rounded px-3 py-2 text-xs font-medium sm:px-3.5 sm:text-sm ${
                 !rescueMode
                   ? 'bg-[var(--accent-soft)] text-[var(--ink-primary)] font-semibold'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -213,7 +212,7 @@ export function PlaybooksPage({
               type="button"
               aria-pressed={rescueMode}
               onClick={() => setRescueMode(true)}
-              className={`min-h-[38px] rounded px-2.5 py-1.5 text-xs font-medium sm:min-h-[40px] sm:px-3 sm:text-sm ${
+              className={`min-h-[44px] rounded px-3 py-2 text-xs font-medium sm:px-3.5 sm:text-sm ${
                 rescueMode
                   ? 'bg-[var(--accent-primary)] text-[var(--on-accent)] font-semibold'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -516,6 +515,15 @@ export function PlaybooksPage({
 
               {rescueMode ? (
                 <div className="space-y-6">
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-sm leading-relaxed text-[var(--ink-secondary)]"
+                  >
+                    {lang === 'bm'
+                      ? 'Anda tidak perlukan ayat yang sempurna malam ini. Nafas dahulu, satu ayat tenang, kemudian sebab ia berkesan.'
+                      : 'You do not need perfect words tonight. Breathe first, one calm script, then why it works.'}
+                  </p>
                   <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h3 className="font-display text-xl font-semibold text-[var(--accent-primary)]">

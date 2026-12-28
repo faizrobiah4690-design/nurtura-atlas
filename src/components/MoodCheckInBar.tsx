@@ -216,8 +216,8 @@ export function MoodCheckInBar({
             </p>
             <p className="mt-1 text-sm leading-relaxed text-[var(--ink-primary)]">
               {lang === 'bm'
-                ? 'Tidak mengapa jika mata terlalu letih untuk membaca. Pejamkan mata sebentar dan dengar panduan 90 saat ini.'
-                : 'You do not need to read long paragraphs tonight. Rest your eyes and listen to this 90-second calm brief.'}
+                ? 'Tidak mengapa jika mata terlalu letih untuk membaca. Pejamkan mata sebentar dan dengar ringkasan tenang ini.'
+                : 'You do not need to read long paragraphs tonight. Rest your eyes and listen to this short calm brief.'}
             </p>
           </div>
           <button
@@ -227,7 +227,7 @@ export function MoodCheckInBar({
           >
             <Volume2 className="h-4 w-4" aria-hidden="true" />
             <span>
-              {lang === 'bm' ? 'Dengar Ringkasan 90 Saat' : 'Listen to 90s Brief'}
+              {lang === 'bm' ? 'Dengar Ringkasan Tenang' : 'Listen to Calm Brief'}
             </span>
           </button>
         </div>

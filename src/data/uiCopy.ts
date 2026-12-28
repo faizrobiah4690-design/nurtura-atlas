@@ -118,7 +118,7 @@ export const UI_COPY = {
     pinnedNote: { en: 'Saved in Field Notes', bm: 'Disimpan dalam Nota' },
     previousBook: { en: 'Previous book', bm: 'Buku sebelumnya' },
     nextBook: { en: 'Next book', bm: 'Buku seterusnya' },
-    listenBrief: { en: 'Listen to 90s Family Brief', bm: 'Dengar Ringkasan 90s' },
+    listenBrief: { en: 'Listen to Family Brief', bm: 'Dengar Ringkasan Keluarga' },
     listenAudioBrief: { en: 'Listen to Audio Brief', bm: 'Dengar Ringkasan Audio' },
     listenStageGuide: { en: 'Listen to Stage Guide', bm: 'Dengar Panduan Usia' },
     talkMeThrough: { en: 'Talk Me Through This', bm: 'Bimbing Saya Sekarang' },
@@ -138,7 +138,7 @@ export const UI_COPY = {
   momentum: {
     insightsAbsorbed: { en: 'Insights Absorbed', bm: 'Hikmah Dihadami' },
     stepsDone: { en: 'Curriculum Steps', bm: 'Langkah Kurikulum' },
-    streakDays: { en: 'Calm Streak', bm: 'Hari Istiqamah' },
+    streakDays: { en: 'Days You Showed Up', bm: 'Hari Anda Hadir' },
     daysUnit: { en: 'days', bm: 'hari' },
   },
   atlas: {
@@ -199,8 +199,16 @@ export const UI_COPY = {
       bm: 'Latihan nafas 4-4-6 bersama bunyi rahim 5 S, hujan, dan hutan yang menenangkan jiwa.',
     },
     labTranslatorTitle: {
-      en: 'Script Translator & Holistic Wheel',
-      bm: 'Penterjemah Skrip & Roda Tarbiyah',
+      en: 'Script Translator',
+      bm: 'Penterjemah Skrip',
+    },
+    labTarbiyahTitle: {
+      en: '7-Pillar Tarbiyah Wheel',
+      bm: 'Roda Tarbiyah 7 Teras',
+    },
+    labTarbiyahDesc: {
+      en: 'See the whole child across faith, character, body, mind, emotions, society, and dignity.',
+      bm: 'Lihat anak secara menyeluruh merentas iman, akhlak, jasmani, akal, emosi, masyarakat, dan maruah.',
     },
     labTranslatorDesc: {
       en: 'Turn reactive phrases into calm, brain-safe, and dignified words.',
@@ -467,7 +475,7 @@ export const UI_COPY = {
       bm: 'Perpustakaan Rujukan 50 Buku',
     },
     intro: {
-      en: 'Every book verified for real authors, authentic frameworks, bilingual parent scripts, and integration across science, practice, and tradition.',
+      en: 'Fifty curated books with bilingual parent scripts, integrated across science, practice, and tradition.',
       bm: 'Setiap buku disemak penulis sebenar, kerangka asli, skrip dwibahasa, serta penyepaduan sains, amalan, dan tradisi.',
     },
     recommendedHeading: {
@@ -655,16 +663,16 @@ export const UI_COPY = {
       bm: 'Tonton & dalami topik ini',
     },
     sectionSubtitle: {
-      en: 'Verified talks across all three traditions. Play right inside the app or open on YouTube.',
-      bm: 'Video sahih merangkumi ketiga-tiga tradisi. Mainkan terus di dalam aplikasi ini atau buka di YouTube.',
+      en: 'Curated talks across all three traditions. Play right inside the app or open on YouTube.',
+      bm: 'Video pilihan merangkumi ketiga-tiga tradisi. Mainkan terus di dalam aplikasi ini atau buka di YouTube.',
     },
     playbookSectionHeading: {
       en: 'Watch real examples for this situation',
       bm: 'Tonton contoh sebenar bagi situasi ini',
     },
     playbookSectionSubtitle: {
-      en: 'Three verified, practical talks across science, everyday practice, and Islamic wisdom so you can see these tips applied step by step.',
-      bm: 'Tiga video sahih dan praktikal merangkumi sains, amalan harian, dan hikmah Islam supaya Ibu & Ayah dapat melihat contoh penerapan setiap tip secara langsung.',
+      en: 'Curated, practical talks across science, everyday practice, and Islamic wisdom so you can see these tips applied step by step.',
+      bm: 'Video pilihan yang praktikal merangkumi sains, amalan harian, dan hikmah Islam supaya Ibu & Ayah dapat melihat contoh penerapan setiap tip secara langsung.',
     },
     filterAll: {
       en: 'All 3 Traditions',
@@ -715,8 +723,8 @@ export const UI_COPY = {
       bm: 'Tonton pertemuan ketiga-tiga tradisi',
     },
     convergenceSubtitle: {
-      en: 'One verified talk from each tradition supporting this shared principle.',
-      bm: 'Satu video sahih daripada setiap tradisi yang menyokong prinsip sepunya ini.',
+      en: 'Curated talks from the three traditions supporting this shared principle.',
+      bm: 'Video pilihan daripada tiga tradisi yang menyokong prinsip sepunya ini.',
     },
     fatherhoodHeading: {
       en: 'Watch on fatherhood & steady presence',
@@ -731,8 +739,8 @@ export const UI_COPY = {
       bm: 'Tonton & hayati tunggak keluarga ini',
     },
     parentSubtitle: {
-      en: 'Verified talks supporting your growth as a calmer, wiser parent.',
-      bm: 'Video sahih yang menyokong perjalanan anda sebagai Ibu & Ayah yang lebih tenang dan berhikmah.',
+      en: 'Curated talks supporting your growth as a calmer, wiser parent.',
+      bm: 'Video pilihan yang menyokong perjalanan anda sebagai Ibu & Ayah yang lebih tenang dan berhikmah.',
     },
     bookHeading: {
       en: 'Watch the author or lecture on this book',
@@ -803,8 +811,8 @@ export const UI_COPY = {
       bm: 'Tonton & belajar bersama pakar',
     },
     specialNeedsSubtitle: {
-      en: 'Verified talks across neurodevelopmental science, practical home support, and Islamic mercy for raising differently wired children.',
-      bm: 'Perkongsian sahih merentasi sains perkembangan neuro, sokongan praktikal di rumah, dan rahmah Islam untuk membesarkan anak istimewa.',
+      en: 'Curated talks across neurodevelopmental science, practical home support, and Islamic mercy for raising differently wired children.',
+      bm: 'Perkongsian pilihan merentasi sains perkembangan neuro, sokongan praktikal di rumah, dan rahmah Islam untuk membesarkan anak istimewa.',
     },
   },
   specialNeeds: {
@@ -839,8 +847,8 @@ export const UI_COPY = {
   },
   shorts: {
     heading: {
-      en: 'Start with sixty seconds',
-      bm: 'Mula dengan 60 saat',
+      en: 'Start with a short clip',
+      bm: 'Mula dengan klip pendek',
     },
     subtitle: {
       en: 'Seven short clips, each a doorway into a full guide. Watch one, then explore the topic.',

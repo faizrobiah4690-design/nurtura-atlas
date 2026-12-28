@@ -97,8 +97,8 @@ export function buildFamilyBriefTrack(
       {
         heading: { en: greetingEn, bm: greetingBm },
         text: {
-          en: `Welcome, ${whoEn}. Here is a 90-second calm brief ${childContextEn}. Remember: your child borrows your steady nervous system before they can regulate their own.`,
-          bm: `Selamat datang, ${whoBm}. Ini ialah ringkasan tenang 90 saat ${childContextBm}. Ingatlah: anak meminjam ketenangan sistem saraf anda sebelum mereka mampu mengawal diri sendiri.`,
+          en: `Welcome, ${whoEn}. Here is a short calm brief ${childContextEn}. Remember: your child borrows your steady nervous system before they can regulate their own.`,
+          bm: `Selamat datang, ${whoBm}. Ini ialah ringkasan tenang yang ringkas ${childContextBm}. Ingatlah: anak meminjam ketenangan sistem saraf anda sebelum mereka mampu mengawal diri sendiri.`,
         },
       },
       {
@@ -290,6 +290,7 @@ export function AtlasPage({
     { tab: 'brain', title: t(UI_COPY.atlas.labBrainTitle, lang) },
     { tab: 'scenario', title: t(UI_COPY.atlas.labScenarioTitle, lang) },
     { tab: 'reset', title: t(UI_COPY.atlas.labResetTitle, lang) },
+    { tab: 'tarbiyah', title: t(UI_COPY.atlas.labTarbiyahTitle, lang) },
     { tab: 'translator', title: t(UI_COPY.atlas.labTranslatorTitle, lang) },
     { tab: 'neurobiology', title: t(UI_COPY.atlas.labNeuroTitle, lang) },
   ];
@@ -1189,7 +1190,7 @@ export function AtlasPage({
                   desc:
                     lang === 'bm'
                       ? `${books.length} buku disemak merentasi tiga tunggak ilmu.`
-                      : `${books.length} verified books organized across three pillars.`,
+                      : `${books.length} curated books organized across three pillars.`,
                   primary: () => onNavigate('library'),
                   links: pillars.map((pillar) => ({
                     label: t(PILLAR_LABELS[pillar].name, lang),

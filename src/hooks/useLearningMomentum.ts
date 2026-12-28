@@ -48,12 +48,8 @@ function getLocalDateKey(date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-function getYesterdayDateKey(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return getLocalDateKey(d);
-}
-
+// Cumulative "days you showed up": a missed day never resets progress.
+// The stored field keeps its legacy name so existing local data still loads.
 function computeNextStreak(prev: LearningMomentumState): {
   streakDays: number;
   lastActiveDate: string;
@@ -62,11 +58,7 @@ function computeNextStreak(prev: LearningMomentumState): {
   if (prev.lastActiveDate === today) {
     return { streakDays: Math.max(1, prev.streakDays), lastActiveDate: today };
   }
-  const yesterday = getYesterdayDateKey();
-  if (prev.lastActiveDate === yesterday) {
-    return { streakDays: prev.streakDays + 1, lastActiveDate: today };
-  }
-  return { streakDays: 1, lastActiveDate: today };
+  return { streakDays: prev.streakDays + 1, lastActiveDate: today };
 }
 
 export function useLearningMomentum() {

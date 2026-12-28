@@ -152,6 +152,16 @@
   stroke-width: 3;
 }
 
+@media (pointer: coarse) {
+  button {
+    min-height: 44px;
+  }
+}
+
+body {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

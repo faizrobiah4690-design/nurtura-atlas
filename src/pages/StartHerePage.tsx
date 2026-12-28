@@ -491,6 +491,15 @@ export function StartHerePage({
                   {t(UI_COPY.startHere.progressLabel, lang)}: {completedCount}{' '}
                   {t(UI_COPY.startHere.stepsDoneUnit, lang)}
                 </p>
+                <p className="mt-1 text-[13px] leading-relaxed text-[var(--ink-muted)]">
+                  {completedCount >= CURRICULUM_MODULES.length
+                    ? lang === 'bm'
+                      ? 'Ketujuh-tujuh langkah selesai. Ulang mana-mana langkah bila-bila masa.'
+                      : 'All seven steps completed. Revisit any step whenever you like.'
+                    : lang === 'bm'
+                      ? `Langkah seterusnya: ${nextIncompleteStep}. Tiada tarikh akhir dan tiada hari yang terlepas — teruskan mengikut rentak anda.`
+                      : `Next step: ${nextIncompleteStep}. No deadline and no missed days — continue at your own pace.`}
+                </p>
                 <div
                   role="progressbar"
                   aria-label={t(UI_COPY.startHere.progressLabel, lang)}

@@ -290,8 +290,12 @@ export function getRecommendedBooks(
 
     if (matchedFocuses.length > 0) {
       const firstFocus = FOCUS_LABELS[matchedFocuses[0]];
-      matchedReasonsEn.push(firstFocus.en.toLowerCase());
-      matchedReasonsBm.push(firstFocus.bm.toLowerCase());
+      matchedReasonsEn.push(
+        `supports your focus on ${firstFocus.en.toLowerCase()}`
+      );
+      matchedReasonsBm.push(
+        `menyokong fokus anda pada ${firstFocus.bm.toLowerCase()}`
+      );
     }
 
     if (ROLE_BOOST_BOOKS[profile.role].includes(book.number)) {
@@ -299,14 +303,14 @@ export function getRecommendedBooks(
       if (matchedReasonsEn.length === 0) {
         const roleLabel =
           profile.role === 'abi'
-            ? { en: 'fatherhood lens', bm: 'lensa keayahan' }
+            ? { en: 'speaks to your fatherhood lens', bm: 'sesuai dengan lensa keayahan anda' }
             : profile.role === 'ummi'
-              ? { en: 'motherhood lens', bm: 'lensa keibuan' }
+              ? { en: 'speaks to your motherhood lens', bm: 'sesuai dengan lensa keibuan anda' }
               : profile.role === 'single-father'
-                ? { en: 'solo fatherhood & repair lens', bm: 'lensa ayah tunggal & pemulihan' }
+                ? { en: 'speaks to your solo-fatherhood and repair lens', bm: 'sesuai dengan lensa ayah tunggal dan pemulihan anda' }
                 : profile.role === 'single-mother'
-                  ? { en: 'solo motherhood & repair lens', bm: 'lensa ibu tunggal & pemulihan' }
-                  : { en: 'shared parents anchor', bm: 'teras bersama Ibu & Ayah' };
+                  ? { en: 'speaks to your solo-motherhood and repair lens', bm: 'sesuai dengan lensa ibu tunggal dan pemulihan anda' }
+                  : { en: 'supports your shared-parent anchor', bm: 'menyokong teras bersama Ibu dan Ayah' };
         matchedReasonsEn.push(roleLabel.en);
         matchedReasonsBm.push(roleLabel.bm);
       }
