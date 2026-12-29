@@ -30,13 +30,13 @@ export interface SpecialNeedsShortsRailProps {
 }
 
 const DEFAULT_HEADING: BilingualText = {
-  en: 'Sixty-second compassionate clips',
-  bm: 'Klip tenang 60 saat',
+  en: 'Short compassionate clips',
+  bm: 'Klip pendek pilihan',
 };
 
 const DEFAULT_SUBTITLE: BilingualText = {
-  en: 'Six short verified clips across neurodiversity, daily home calm, and rahmah reminders. Watch one, then open its guide.',
-  bm: 'Enam klip pendek sahih merangkumi neurodiversiti, ketenangan rumah harian, dan pesanan rahmah. Tonton satu, kemudian buka panduannya.',
+  en: 'Six short curated clips across neurodiversity, daily home calm, and rahmah reminders. Watch one, then open its guide.',
+  bm: 'Enam klip pendek pilihan merangkumi neurodiversiti, ketenangan rumah harian, dan pesanan rahmah. Tonton satu, kemudian buka panduannya.',
 };
 
 export function SpecialNeedsShortsRail({
